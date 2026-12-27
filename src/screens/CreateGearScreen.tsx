@@ -15,6 +15,8 @@ import { Gear, GearCategory } from '../types';
 import { gearCategories, manufacturers, getManufacturerName } from '../data/mockData';
 import ManufacturerSelectDrawer from '../components/ManufacturerSelectDrawer';
 import CategorySelectDrawer from '../components/CategorySelectDrawer';
+import GearPresetDrawer from '../components/GearPresetDrawer';
+import { GearPreset } from '../data/gearPresets';
 
 interface CreateGearScreenProps {
   onSave: (gear: Gear, localImageUri?: string) => void;
@@ -53,6 +55,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
   const [tags, setTags] = useState<string[]>(editingGear?.tags || []);
   const [showManufacturerDrawer, setShowManufacturerDrawer] = useState(false);
   const [showCategoryDrawer, setShowCategoryDrawer] = useState(false);
+  const [showPresetDrawer, setShowPresetDrawer] = useState(false);
   const [imageUri, setImageUri] = useState<string | null>(
     editingGear?.imageUrl || null,
   );
@@ -149,6 +152,13 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
     }
     setTagInput('');
     setShowTagSuggestions(false);
+  };
+
+  const applyPreset = (preset: GearPreset) => {
+    setName(i18n.language === 'en' ? preset.en : preset.ko);
+    setManufacturer(preset.brand);
+    setCategory(preset.category);
+    setWeight(preset.weight.toString());
   };
 
   const handleSelectImage = () => {
@@ -248,6 +258,16 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="none">
         <View style={styles.form}>
+          {!isEditMode && (
+            <Button
+              mode="contained-tonal"
+              icon="magnify"
+              onPress={() => setShowPresetDrawer(true)}
+              style={styles.presetButton}
+              contentStyle={{ height: 48 }}>
+              {t('gearPreset.open')}
+            </Button>
+          )}
           <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
             {t('createGear.gearName')}
           </Text>
@@ -554,6 +574,11 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
       </ScrollView>
 
       {/* Drawers */}
+      <GearPresetDrawer
+        visible={showPresetDrawer}
+        onClose={() => setShowPresetDrawer(false)}
+        onSelect={applyPreset}
+      />
       <ManufacturerSelectDrawer
         visible={showManufacturerDrawer}
         onClose={() => setShowManufacturerDrawer(false)}
@@ -575,6 +600,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
+  presetButton: { borderRadius: 12, marginBottom: 8 },
   container: {
     flex: 1,
   },

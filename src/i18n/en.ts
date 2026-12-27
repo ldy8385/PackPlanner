@@ -291,6 +291,14 @@ export default {
     selectBrand: 'Select Brand',
     searchPlaceholder: 'Search brand...',
   },
+  gearPreset: {
+    open: 'Find a product',
+    title: 'Find a Product',
+    searchPlaceholder: 'Brand or product name',
+    allBrands: 'All',
+    empty: 'No match. You can enter the gear yourself.',
+    weightNote: 'Weights are the published figures. Yours may differ by size or included parts.',
+  },
   legal: {
     termsEffectiveDate: 'Effective Date: January 1, 2025',
     termsContent: [

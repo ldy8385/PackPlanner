@@ -51,7 +51,8 @@ export const manufacturers: Manufacturer[] = [
   { key: 'astagear', ko: 'ASTA gear', en: 'ASTA Gear' },
   { key: 'zerogram', ko: '제로그램', en: 'Zerogram' },
   { key: 'blackdiamond', ko: '블랙다이아몬드', en: 'Black Diamond' },
-  { key: 'dustingear', ko: '더스틴기어', en: 'Dustin Gear' },
+  // 이미 저장된 장비가 이 key 를 쓰므로 이름만 고친다
+  { key: 'dustingear', ko: '더스턴기어', en: 'Durston Gear' },
   { key: 'hilleberg', ko: '힐레베르그', en: 'Hilleberg' },
   { key: 'bigagnes', ko: '빅아그네스', en: 'Big Agnes' },
   { key: 'nalgene', ko: '날진', en: 'Nalgene' },
@@ -111,6 +112,7 @@ export const manufacturers: Manufacturer[] = [
   { key: 'hellsport', ko: '헬스포츠', en: 'Helsport' },
   { key: 'helikontex', ko: '헬리콘텍스', en: 'Helikon-Tex' },
   { key: 'loboo', ko: '로부', en: 'Loboo' },
+  { key: 'mysteryranch', ko: '미스테리랜치', en: 'Mystery Ranch' },
 ];
 
 // 빠른 조회용 Map
