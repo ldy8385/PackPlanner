@@ -84,8 +84,11 @@ android {
         applicationId "com.packplanner"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 12
-        versionName "1.1.0"
+        versionCode 13
+        versionName "1.1.1"
+        ndk {
+            abiFilters "armeabi-v7a", "arm64-v8a"
+        }
     }
     signingConfigs {
         debug {
@@ -99,6 +102,11 @@ android {
             storePassword project.findProperty('PACKPLANNER_STORE_PASSWORD')
             keyAlias 'packplanner'
             keyPassword project.findProperty('PACKPLANNER_KEY_PASSWORD')
+        }
+    }
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging = true
         }
     }
     buildTypes {
