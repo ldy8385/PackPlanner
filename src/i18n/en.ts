@@ -297,7 +297,7 @@ export default {
     searchPlaceholder: 'Brand or product name',
     allBrands: 'All',
     empty: 'No match. You can enter the gear yourself.',
-    weightNote: 'Weights are the published figures. Yours may differ by size or included parts.',
+    weightNote: 'Full packed weights based on published figures. Add your stakes to items marked (no stakes).',
   },
   legal: {
     termsEffectiveDate: 'Effective Date: January 1, 2025',

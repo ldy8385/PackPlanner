@@ -296,7 +296,7 @@ export default {
     searchPlaceholder: '브랜드나 제품 이름',
     allBrands: '전체',
     empty: '찾는 제품이 없으면 직접 입력해 주세요.',
-    weightNote: '제조사가 공개한 무게입니다. 사이즈나 구성품에 따라 실제와 다를 수 있습니다.',
+    weightNote: '제조사 공개 수치로 넣은 풀패킹 무게입니다. (팩 제외) 제품은 팩 무게를 더해 주세요.',
   },
   legal: {
     termsEffectiveDate: '시행일: 2025년 1월 1일',

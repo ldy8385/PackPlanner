@@ -4,7 +4,9 @@ import { GearCategory } from '../types';
  * '제품에서 찾기'에 나오는 제품 목록.
  *
  * 무게(g)는 각 제조사(또는 국내 공식몰)가 공개한 값만 넣는다. 2026-12 확인.
- * - 총무게(폴, 팩, 수납 주머니 포함)를 따로 공개하면 그 값을 쓴다.
+ * - 풀패킹(폴, 팩, 그라운드시트, 수납 주머니 등 기본 구성품 전부) 기준이다.
+ *   부품별로만 공개하면 더해서 넣는다. 이너가 두 벌이면 솔리드 한 벌만 더한다.
+ * - 팩이나 부속 무게를 공개하지 않은 텐트는 이름에 '(팩 제외)'를 적는다.
  * - 사이즈가 여럿이면 이름에 사이즈를 적는다.
  * - 온스로만 공개한 값은 g으로 환산했다.
  */
@@ -230,28 +232,28 @@ const catalog: { [brand: string]: Row[] } = {
     ['센서 LED 헤드랜턴 650LM (본체)', 'Sensor LED Headlamp 650LM (Lamp only)', LIGHTING, 57],
   ],
 
-  // jhoutdoor.co.kr (제조사 제이에이치아웃도어). 텐트는 스킨, 이너, 폴을 합친 표기 무게다
+  // jhoutdoor.co.kr (제조사 제이에이치아웃도어)
   awesomeholiday: [
-    ['래디언스 2P UL (팩 제외)', 'Radiance 2P UL (no stakes)', TENT, 1495],
-    ['뉴 님버스 UL (팩 제외)', 'New Nimbus UL (no stakes)', TENT, 1900],
-    ['님버스 UL (팩 제외)', 'Nimbus UL (no stakes)', TENT, 1620],
-    ['테라패스 3P (팩 제외)', 'Terra Path 3P (no stakes)', TENT, 2040],
-    ['스위프트 UL 2 (팩 제외)', 'Swift UL 2 (no stakes)', TENT, 1160],
+    ['래디언스 2P UL', 'Radiance 2P UL', TENT, 1985],
+    ['뉴 님버스 UL', 'New Nimbus UL', TENT, 2450],
+    ['님버스 UL', 'Nimbus UL', TENT, 2275],
+    ['테라패스 3P', 'Terra Path 3P', TENT, 2605],
+    ['스위프트 UL 2', 'Swift UL 2', TENT, 1500],
     ['에토스 (팩 제외)', 'Ethos (no stakes)', TENT, 1200],
-    ['리토 (팩 제외)', 'Lito (no stakes)', TENT, 755],
-    ['리토-D (팩 제외)', 'Lito-D (no stakes)', TENT, 820],
+    ['리토', 'Lito', TENT, 1020],
+    ['리토-D', 'Lito-D', TENT, 1080],
     ['원 싱글월 텐트', 'One Single Wall Tent', TENT, 2300],
-    ['문헤일로 (팩 제외)', 'Moon Halo (no stakes)', TENT, 1770],
-    ['오아식스 (팩 제외)', 'Oasix (no stakes)', TENT, 1700],
+    ['문헤일로', 'Moon Halo', TENT, 2635],
+    ['오아식스', 'Oasix', TENT, 2020],
     ['이지스 쉘터', 'Aegis Shelter', TENT, 3650],
     ['실타프 350', 'Sil Tarp 350', TARP, 700],
     ['실타프 450', 'Sil Tarp 450', TARP, 800],
     ['싱글타프', 'Single Tarp', TARP, 415],
     ['슬라이드 폴 200', 'Slide Pole 200', ACCESSORIES, 270],
     ['사이드 폴 140', 'Side Pole 140', ACCESSORIES, 125],
-    ['힙노스 500 구스다운 침낭 (압축 주머니 포함)', 'Hypnos 500 Goose Down Sleeping Bag (with compression sack)', SLEEPING_BAG, 1050],
-    ['게브 에어', 'GEB Air', MAT, 570],
-    ['게브 에어 와이드', 'GEB Air Wide', MAT, 780],
+    ['힙노스 500 구스다운 침낭', 'Hypnos 500 Goose Down Sleeping Bag', SLEEPING_BAG, 1050],
+    ['게브 에어', 'GEB Air', MAT, 680],
+    ['게브 에어 와이드', 'GEB Air Wide', MAT, 870],
     ['타이벡 시트', 'Tyvek Sheet', MAT, 60],
     ['보틀 홀더', 'Bottle Holder', ACCESSORIES, 60],
     ['타이팩 I (보온·보냉)', 'Typack I (Insulated)', POUCH, 116],
@@ -311,23 +313,23 @@ const catalog: { [brand: string]: Row[] } = {
 
   // backcountry.co.kr
   backcountry: [
-    ['재너두 1.5P 익스패디션', 'Xanadu 1.5P Expedition', TENT, 1494],
-    ['재너두 1.5P 다이니마', 'Xanadu 1.5P Dyneema', TENT, 1290],
-    ['재너두 2P 익스패디션', 'Xanadu 2P Expedition', TENT, 1598],
-    ['재너두 2.5P 익스패디션', 'Xanadu 2.5P Expedition', TENT, 1920],
-    ['재너두 4P 익스패디션', 'Xanadu 4P Expedition', TENT, 3510],
-    ['써밋울프 1P', 'SummitWolf 1P', TENT, 1060],
-    ['써밋울프 2P', 'SummitWolf 2P', TENT, 1230],
-    ['프론토 2P', 'Pronto 2P', TENT, 2100],
+    ['재너두 1.5P 익스패디션 (팩 제외)', 'Xanadu 1.5P Expedition (no stakes)', TENT, 1494],
+    ['재너두 1.5P 다이니마 (팩 제외)', 'Xanadu 1.5P Dyneema (no stakes)', TENT, 1290],
+    ['재너두 2P 익스패디션 (팩 제외)', 'Xanadu 2P Expedition (no stakes)', TENT, 1598],
+    ['재너두 2.5P 익스패디션 (팩 제외)', 'Xanadu 2.5P Expedition (no stakes)', TENT, 1920],
+    ['재너두 4P 익스패디션 (팩 제외)', 'Xanadu 4P Expedition (no stakes)', TENT, 3510],
+    ['써밋울프 1P (팩 제외)', 'SummitWolf 1P (no stakes)', TENT, 1060],
+    ['써밋울프 2P (팩 제외)', 'SummitWolf 2P (no stakes)', TENT, 1230],
+    ['프론토 2P (팩 제외)', 'Pronto 2P (no stakes)', TENT, 2100],
     ['로제떼 2P 프리미엄', 'Rosette 2P Premium', TENT, 2200],
-    ['세틀라이트 2P', 'Satellite 2P', TENT, 1500],
-    ['시에스타 4P 익스패디션', 'Siesta 4P Expedition', TENT, 5660],
+    ['세틀라이트 2P (팩 제외)', 'Satellite 2P (no stakes)', TENT, 1500],
+    ['시에스타 4P 익스패디션 (팩 제외)', 'Siesta 4P Expedition (no stakes)', TENT, 5660],
     ['툰드라 얼티메이트', 'Tundra Ultimate', TENT, 3760],
-    ['오리손 얼티메이트', 'Orison Ultimate', TENT, 4700],
+    ['오리손 얼티메이트 (팩 제외)', 'Orison Ultimate (no stakes)', TENT, 4700],
     ['240 쉘터 라이트 에디션', '240 Shelter Light Edition', TENT, 1512],
-    ['280 쉘터 얼티메이트 DAC', '280 Shelter Ultimate DAC', TENT, 3720],
-    ['320 쉘터 얼티메이트 DAC 2.0', '320 Shelter Ultimate DAC 2.0', TENT, 5230],
-    ['실타프4 헥사', 'Sil-Tarp4 Hexa', TARP, 600],
+    ['280 쉘터 얼티메이트 DAC (팩 제외)', '280 Shelter Ultimate DAC (no stakes)', TENT, 3720],
+    ['320 쉘터 얼티메이트 DAC 2.0 (팩 제외)', '320 Shelter Ultimate DAC 2.0 (no stakes)', TENT, 5230],
+    ['실타프4 헥사', 'Sil-Tarp4 Hexa', TARP, 720],
     ['실타프 그란데 윙', 'Sil-Tarp Grande Wing', TARP, 1280],
     ['실타프 그란데 사각', 'Sil-Tarp Grande Square', TARP, 1380],
     ['D700', 'D700', SLEEPING_BAG, 1120],
@@ -372,21 +374,21 @@ const catalog: { [brand: string]: Row[] } = {
     ['캐리더썬 큐브 랜턴 M', 'Carry The Sun Cube Lantern M', LIGHTING, 86],
   ],
 
-  // durstongear.com
+  // durstongear.com (텐트 + 주머니 + DAC 팩 8개 92g. 프로 모델은 팩이 별매지만 더했다)
   dustingear: [
-    ['엑스미드 1', 'X-Mid 1', TENT, 835],
-    ['엑스미드 2', 'X-Mid 2', TENT, 975],
-    ['엑스미드 1 솔리드', 'X-Mid 1 Solid', TENT, 980],
-    ['엑스미드 2 솔리드', 'X-Mid 2 Solid', TENT, 1145],
-    ['엑스미드 프로 1 (실나일론 바닥, 팩 제외)', 'X-Mid Pro 1 (Silnylon floor, no stakes)', TENT, 485],
-    ['엑스미드 프로 1 (다이니마 바닥, 팩 제외)', 'X-Mid Pro 1 (Dyneema floor, no stakes)', TENT, 440],
-    ['엑스미드 프로 2 (실나일론 바닥, 팩 제외)', 'X-Mid Pro 2 (Silnylon floor, no stakes)', TENT, 565],
-    ['엑스미드 프로 2 (다이니마 바닥, 팩 제외)', 'X-Mid Pro 2 (Dyneema floor, no stakes)', TENT, 509],
-    ['엑스미드 프로 2+ (실나일론 바닥, 팩 제외)', 'X-Mid Pro 2+ (Silnylon floor, no stakes)', TENT, 610],
-    ['엑스미드 프로 2+ (다이니마 바닥, 팩 제외)', 'X-Mid Pro 2+ (Dyneema floor, no stakes)', TENT, 545],
-    ['엑스돔 1+ (카본 폴, 팩 제외)', 'X-Dome 1+ (Carbon poles, no stakes)', TENT, 985],
-    ['엑스돔 2 (카본 폴, 팩 제외)', 'X-Dome 2 (Carbon poles, no stakes)', TENT, 1260],
-    ['엑스돔 프로 1+ (팩 제외)', 'X-Dome Pro 1+ (no stakes)', TENT, 780],
+    ['엑스미드 1', 'X-Mid 1', TENT, 847],
+    ['엑스미드 2', 'X-Mid 2', TENT, 995],
+    ['엑스미드 1 솔리드', 'X-Mid 1 Solid', TENT, 994],
+    ['엑스미드 2 솔리드', 'X-Mid 2 Solid', TENT, 1172],
+    ['엑스미드 프로 1 (실나일론 바닥)', 'X-Mid Pro 1 (Silnylon floor)', TENT, 588],
+    ['엑스미드 프로 1 (다이니마 바닥)', 'X-Mid Pro 1 (Dyneema floor)', TENT, 540],
+    ['엑스미드 프로 2 (실나일론 바닥)', 'X-Mid Pro 2 (Silnylon floor)', TENT, 669],
+    ['엑스미드 프로 2 (다이니마 바닥)', 'X-Mid Pro 2 (Dyneema floor)', TENT, 609],
+    ['엑스미드 프로 2+ (실나일론 바닥)', 'X-Mid Pro 2+ (Silnylon floor)', TENT, 714],
+    ['엑스미드 프로 2+ (다이니마 바닥)', 'X-Mid Pro 2+ (Dyneema floor)', TENT, 645],
+    ['엑스돔 1+ (카본 폴)', 'X-Dome 1+ (Carbon poles)', TENT, 1102],
+    ['엑스돔 2 (카본 폴)', 'X-Dome 2 (Carbon poles)', TENT, 1377],
+    ['엑스돔 프로 1+', 'X-Dome Pro 1+', TENT, 888],
     ['카크와 40 M', 'Kakwa 40 M', BAG, 795],
     ['카크와 55 울트라 200X M', 'Kakwa 55 Ultra 200X M', BAG, 895],
     ['왑타 30 M', 'Wapta 30 M', BAG, 520],
@@ -419,14 +421,14 @@ const catalog: { [brand: string]: Row[] } = {
     ['RAD 35 ULTRA 배낭', 'RAD 35 ULTRA Pack', BAG, 580],
   ],
 
-  // zpacks.com
+  // zpacks.com (함께 오는 주머니 포함. 팩은 별매)
   zpacks: [
-    ['플렉스 솔로 프로', 'Plex Solo Pro', TENT, 373],
-    ['알타플렉스 프로', 'Altaplex Pro', TENT, 412],
-    ['듀플렉스 클래식', 'Duplex Classic', TENT, 504],
-    ['듀플렉스 XL 프로', 'DupleXL Pro', TENT, 541],
-    ['트리플렉스 프로', 'Triplex Pro', TENT, 616],
-    ['피벗 트리오', 'Pivot Trio', TENT, 631],
+    ['플렉스 솔로 프로 (팩 제외)', 'Plex Solo Pro (no stakes)', TENT, 381],
+    ['알타플렉스 프로 (팩 제외)', 'Altaplex Pro (no stakes)', TENT, 421],
+    ['듀플렉스 클래식 (팩 제외)', 'Duplex Classic (no stakes)', TENT, 513],
+    ['듀플렉스 XL 프로 (팩 제외)', 'DupleXL Pro (no stakes)', TENT, 550],
+    ['트리플렉스 프로 (팩 제외)', 'Triplex Pro (no stakes)', TENT, 626],
+    ['피벗 트리오 (팩 제외)', 'Pivot Trio (no stakes)', TENT, 669],
     ['네로 클래식', 'Nero Classic', BAG, 308],
     ['네로 프로', 'Nero Pro', BAG, 353],
     ['배거 30L', 'Bagger 30L', BAG, 359],
@@ -516,7 +518,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['G4-20 42', 'G4-20 42', BAG, 627],
     ['미니멀리스트 19', 'Minimalist 19', BAG, 329],
     ['베가본드 제트', 'Vagabond Jet', BAG, 694],
-    ['DCF 위스퍼', 'The DCF Whisper', TENT, 278],
+    ['DCF 위스퍼 (팩 제외)', 'The DCF Whisper (no stakes)', TENT, 284],
     ['LT5 카본 스틱 (1개)', 'LT5 Carbon Trekking Pole (Single)', HIKING_STICK, 139],
   ],
 
@@ -527,10 +529,10 @@ const catalog: { [brand: string]: Row[] } = {
     ['웨이포인트 35', 'Waypoint 35', BAG, 666],
     ['에어로 28', 'Aero 28', BAG, 506],
     ['데이브레이크 22', 'Daybreak 22', BAG, 544],
-    ['미드 1', 'Mid 1', TENT, 454],
-    ['언바운드 2 텐트', 'Unbound 2 Tent', TENT, 624],
-    ['크로스피크 2', 'CrossPeak 2', TENT, 964],
-    ['울타미드 2', 'UltaMid 2', TENT, 541],
+    ['미드 1 (팩 제외)', 'Mid 1 (no stakes)', TENT, 454],
+    ['언바운드 2 텐트 (팩 제외)', 'Unbound 2 Tent (no stakes)', TENT, 624],
+    ['크로스피크 2 (팩 제외)', 'CrossPeak 2 (no stakes)', TENT, 964],
+    ['울타미드 2 (팩 제외)', 'UltaMid 2 (no stakes)', TENT, 541],
   ],
 
   // naturehike.com
