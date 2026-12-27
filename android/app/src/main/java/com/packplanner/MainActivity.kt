@@ -4,9 +4,10 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
-import android.view.WindowInsetsController
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import com.facebook.react.ReactActivity
 import com.facebook.react.ReactActivityDelegate
 import com.facebook.react.defaults.DefaultNewArchitectureEntryPoint.fabricEnabled
@@ -34,24 +35,18 @@ class MainActivity : ReactActivity() {
 
   private fun applySystemBarColors() {
     val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    val controller = WindowInsetsControllerCompat(window, window.decorView)
 
     if (isDark) {
       window.statusBarColor = Color.parseColor("#111827")
       window.navigationBarColor = Color.parseColor("#1F2937")
-      window.insetsController?.setSystemBarsAppearance(
-        0,
-        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-          WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-      )
+      controller.isAppearanceLightStatusBars = false
+      controller.isAppearanceLightNavigationBars = false
     } else {
       window.statusBarColor = Color.parseColor("#F9FAFB")
       window.navigationBarColor = Color.parseColor("#FFFFFF")
-      window.insetsController?.setSystemBarsAppearance(
-        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-          WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-        WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or
-          WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS
-      )
+      controller.isAppearanceLightStatusBars = true
+      controller.isAppearanceLightNavigationBars = true
     }
   }
 
