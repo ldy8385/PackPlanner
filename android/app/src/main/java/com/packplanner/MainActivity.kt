@@ -36,6 +36,9 @@ class MainActivity : ReactActivity() {
   private fun applySystemBarColors() {
     val isDark = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
     val controller = WindowInsetsControllerCompat(window, window.decorView)
+    // Android 15 부터 statusBarColor 는 무시되고 시스템바 뒤로 이 배경이 비친다
+    findViewById<View>(android.R.id.content)
+      .setBackgroundColor(Color.parseColor(if (isDark) "#111827" else "#F9FAFB"))
 
     if (isDark) {
       window.statusBarColor = Color.parseColor("#111827")
