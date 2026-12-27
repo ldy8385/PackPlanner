@@ -1,17 +1,14 @@
 /**
  * @format
  */
+import {expect, it} from '@jest/globals';
 
-import 'react-native';
-import React from 'react';
-import App from '../App';
+import {launch} from '../jest/appDriver';
+import fake from '../jest/fakeFirebase';
 
-// Note: import explicitly to use the types shipped with jest.
-import {it} from '@jest/globals';
-
-// Note: test renderer must be required after react-native.
-import renderer from 'react-test-renderer';
-
-it('renders correctly', () => {
-  renderer.create(<App />);
+it('로그인 전에는 로그인 화면이 나온다', async () => {
+  fake.reset();
+  const app = await launch();
+  expect(app.has('Google로 계속하기')).toBe(true);
+  await app.close();
 });

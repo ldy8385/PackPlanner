@@ -1,0 +1,22 @@
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const pad = (n: number): string => String(n).padStart(2, '0');
+
+/** 기기 시간대 기준 YYYY-MM-DD. toISOString 은 UTC 라서 한국에서는 하루 밀릴 수 있다. */
+export const toDateKey = (date: Date): string =>
+  `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+
+/** YYYY-MM-DD 를 기기 시간대의 날짜로 되돌린다. */
+export const fromDateKey = (key: string): Date => {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day);
+};
+
+/** 시각은 무시하고 달력 날짜로만 센다. */
+export const getDday = (startDate: Date, now: Date = new Date()): string => {
+  const calendarDay = (d: Date) =>
+    Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / DAY_MS;
+  const diff = calendarDay(startDate) - calendarDay(now);
+  if (diff === 0) return 'D-Day';
+  return diff > 0 ? `D-${diff}` : `D+${-diff}`;
+};

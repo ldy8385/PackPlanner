@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import auth, { FirebaseAuthTypes } from '@react-native-firebase/auth';
-import database from '@react-native-firebase/database';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { firestoreService, getPhotoUrls } from '../utils/firestore';
 
 GoogleSignin.configure({
   webClientId: '1007252351630-60kddtk628l7p380459gpao4g9sivjt8.apps.googleusercontent.com',
@@ -54,14 +54,28 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
   const deleteAccount = async () => {
     const currentUser = auth().currentUser;
     if (!currentUser) { return; }
-    // Firebase Realtime Database에서 사용자 데이터 삭제
-    await database().ref(`users/${currentUser.uid}`).remove();
+    // 로그인한 지 오래되면 계정 삭제가 거절된다. 데이터만 지워지는 일이 없도록 먼저 다시 인증한다.
+    const silent = await GoogleSignin.signInSilently();
+    const idToken = silent.data?.idToken ?? (await GoogleSignin.signIn()).data?.idToken;
+    if (!idToken) {
+      throw new Error('Reauthentication failed: no idToken');
+    }
+    await currentUser.reauthenticateWithCredential(
+      auth.GoogleAuthProvider.credential(idToken),
+    );
+
+    const { uid } = currentUser;
+    const [plans, gears] = await Promise.all([
+      firestoreService.loadPlans(uid),
+      firestoreService.loadGears(uid),
+    ]);
+    await firestoreService.deleteAllPhotos(uid, getPhotoUrls(plans, gears));
+    await firestoreService.removeUserData(uid);
+    await currentUser.delete();
     // Google 연동 해제
     try {
       await GoogleSignin.revokeAccess();
     } catch {}
-    // Firebase Auth 계정 삭제
-    await currentUser.delete();
   };
 
   return (

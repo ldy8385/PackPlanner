@@ -21,6 +21,7 @@ interface GearScreenProps {
   onUpdateGears: (gears: Gear[]) => void;
   templates: GearTemplate[];
   onUpdateTemplates: (templates: GearTemplate[]) => void;
+  onDeleteTemplate: (templateId: string) => void;
   onCreateGear: () => void;
   onEditGear: (gear: Gear) => void;
   onDeleteGear?: (gearId: string, affectedPlans: string[]) => void;
@@ -33,6 +34,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
   onUpdateGears: _onUpdateGears,
   templates,
   onUpdateTemplates,
+  onDeleteTemplate,
   onCreateGear,
   onEditGear,
   onDeleteGear,
@@ -501,9 +503,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
                               confirmText: t('common.delete'),
                               cancelText: t('common.cancel'),
                               onConfirm: () => {
-                                onUpdateTemplates(
-                                  templates.filter(t => t.id !== template.id),
-                                );
+                                onDeleteTemplate(template.id);
                               },
                             });
                           }}

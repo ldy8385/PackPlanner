@@ -78,8 +78,32 @@ const snapshotToArray = <T>(
 const getGearImagePath = (userId: string, gearId: string) =>
   `users/${userId}/gears/${gearId}.jpg`;
 
-const getPlanPhotoPath = (userId: string, planId: string, index: number) =>
-  `users/${userId}/plans/${planId}/photo_${index}.jpg`;
+// 순번으로 이름을 지으면 중간 사진을 지운 뒤 새 사진이 남은 사진을 덮어쓴다
+const newPlanPhotoPath = (userId: string, planId: string) =>
+  `users/${userId}/plans/${planId}/photo_${Date.now()}_${Math.random().toString(36).slice(2, 8)}.jpg`;
+
+// 신호가 약한 곳에서 업로드가 몇 분씩 화면을 붙잡지 않게 한다 (기본 10분 / 2분)
+const STORAGE_RETRY_MS = 20000;
+storage().setMaxUploadRetryTime(STORAGE_RETRY_MS).catch(() => {});
+storage().setMaxOperationRetryTime(STORAGE_RETRY_MS).catch(() => {});
+
+const deleteFolder = async (path: string): Promise<void> => {
+  try {
+    const { items, prefixes } = await storage().ref(path).listAll();
+    await Promise.all([
+      ...items.map(item => item.delete().catch(() => {})),
+      ...prefixes.map(prefix => deleteFolder(prefix.fullPath)),
+    ]);
+  } catch {}
+};
+
+export const getPhotoUrls = (
+  plans: Pick<Plan, 'photos'>[],
+  gears: Pick<Gear, 'imageUrl'>[],
+): string[] => [
+  ...plans.flatMap(plan => plan.photos || []),
+  ...gears.flatMap(gear => (gear.imageUrl ? [gear.imageUrl] : [])),
+];
 
 export const firestoreService = {
   // ----- Gear Image -----
@@ -96,26 +120,28 @@ export const firestoreService = {
   },
 
   // ----- Plan Photo -----
-  uploadPlanPhoto: async (userId: string, planId: string, index: number, localUri: string): Promise<string> => {
-    const ref = storage().ref(getPlanPhotoPath(userId, planId, index));
+  uploadPlanPhoto: async (userId: string, planId: string, localUri: string): Promise<string> => {
+    const ref = storage().ref(newPlanPhotoPath(userId, planId));
     await ref.putFile(localUri);
     return ref.getDownloadURL();
   },
 
-  deletePlanPhoto: async (userId: string, planId: string, index: number): Promise<void> => {
+  // 예전 사진은 순번과 파일 이름이 어긋나 있을 수 있어 저장된 주소로 지운다
+  deletePhotoByUrl: async (url: string): Promise<void> => {
     try {
-      await storage().ref(getPlanPhotoPath(userId, planId, index)).delete();
+      await storage().refFromURL(url).delete();
     } catch {}
   },
 
-  deleteAllPlanPhotos: async (userId: string, planId: string, count: number): Promise<void> => {
-    const promises = [];
-    for (let i = 0; i < count; i++) {
-      promises.push(
-        storage().ref(getPlanPhotoPath(userId, planId, i)).delete().catch(() => {}),
-      );
-    }
-    await Promise.all(promises);
+  // ----- 사용자 전체 데이터 -----
+  // 보안 규칙이 목록 조회를 막아도 지워지도록 아는 주소를 먼저 지우고, 남은 파일을 폴더에서 찾는다
+  deleteAllPhotos: async (userId: string, urls: string[]): Promise<void> => {
+    await Promise.all(urls.map(url => firestoreService.deletePhotoByUrl(url)));
+    await deleteFolder(`users/${userId}`);
+  },
+
+  removeUserData: async (userId: string): Promise<void> => {
+    await database().ref(`users/${userId}`).remove();
   },
 
   // ----- Default Gears -----

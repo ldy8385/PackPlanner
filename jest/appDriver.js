@@ -1,0 +1,66 @@
+/* eslint-env jest */
+import React from 'react';
+import renderer, { act } from 'react-test-renderer';
+import { BackHandler } from 'react-native';
+import App from '../App';
+
+const wait = ms => new Promise(r => setTimeout(r, ms));
+export const settle = () => act(async () => { await wait(30); });
+
+const textOf = node =>
+  node.children.map(c => (typeof c === 'string' ? c : '')).join('');
+
+/** 앱을 켜고, 사람이 화면에서 하듯 글자나 아이콘을 눌러 움직인다. */
+export const launch = async () => {
+  let tree;
+  const backHandlers = [];
+  const spy = jest.spyOn(BackHandler, 'addEventListener').mockImplementation((_, h) => {
+    backHandlers.push(h);
+    return { remove: () => backHandlers.splice(backHandlers.indexOf(h), 1) };
+  });
+  await act(async () => { tree = renderer.create(<App />); });
+  await settle();
+
+  const nodes = label =>
+    tree.root.findAll(n => n.type === 'Text' && textOf(n) === label);
+  const app = {
+    has: label => nodes(label).length > 0,
+    texts: () => tree.root.findAll(n => n.type === 'Text').map(textOf),
+    images: () => tree.root.findAll(n => n.type === 'Image').map(n => n.props.source?.uri),
+    press: async (label, index = 0) => {
+      const found = nodes(label);
+      let node = found[index < 0 ? found.length + index : index];
+      if (!node) {
+        throw new Error(`화면에 없음: ${label}\n${app.texts().join(' | ')}`);
+      }
+      while (node && typeof node.props.onPress !== 'function') { node = node.parent; }
+      await act(async () => { node.props.onPress({}); });
+      await settle();
+    },
+    pressImage: async uri => {
+      // 공유용 숨은 화면에도 같은 사진이 있어 첫 번째(목록)를 누른다
+      let node = tree.root.findAll(n => n.type === 'Image' && n.props.source?.uri === uri)[0];
+      while (typeof node.props.onPress !== 'function') { node = node.parent; }
+      await act(async () => { node.props.onPress(); });
+      await settle();
+    },
+    type: async (placeholder, value) => {
+      const input = tree.root.findAll(n => n.props.placeholder === placeholder && n.props.onChangeText)[0];
+      await act(async () => { input.props.onChangeText(value); });
+    },
+    /** 앱이 처리했으면 true, 앱 밖으로 나가면 false */
+    back: async () => {
+      let handled = false;
+      await act(async () => {
+        handled = [...backHandlers].reverse().some(h => h());
+      });
+      await settle();
+      return handled;
+    },
+    close: async () => {
+      await act(async () => { tree.unmount(); });
+      spy.mockRestore();
+    },
+  };
+  return app;
+};

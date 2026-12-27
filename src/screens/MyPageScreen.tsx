@@ -19,18 +19,19 @@ import { useTranslation } from 'react-i18next';
 import { ThemeMode } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
-import { firestoreService } from '../utils/firestore';
 import { storage } from '../utils/storage';
 import database from '@react-native-firebase/database';
 
 interface MyPageScreenProps {
   themeMode: ThemeMode;
   onChangeThemeMode: (mode: ThemeMode) => void;
+  onResetData: () => void;
 }
 
 const MyPageScreen: React.FC<MyPageScreenProps> = ({
   themeMode,
   onChangeThemeMode,
+  onResetData,
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -97,18 +98,13 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
       icon: 'delete',
       confirmText: t('mypage.dataReset'),
       cancelText: t('common.cancel'),
-      onConfirm: async () => {
-        if (!user) return;
-        try {
-          await database().ref(`users/${user.uid}`).remove();
-          showAlert({
-            title: t('mypage.dataManagement'),
-            message: t('mypage.dataResetComplete'),
-            icon: 'success',
-          });
-        } catch {
-          showAlert({ title: t('common.error'), message: t('common.saveError'), icon: 'error' });
-        }
+      onConfirm: () => {
+        onResetData();
+        showAlert({
+          title: t('mypage.dataManagement'),
+          message: t('mypage.dataResetComplete'),
+          icon: 'success',
+        });
       },
     });
   };

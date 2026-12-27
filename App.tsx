@@ -30,8 +30,9 @@ import { Plan, Gear, GearTemplate, PlanItem } from './src/types';
 import { ThemeProvider, useThemeMode } from './src/contexts/ThemeContext';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { DialogProvider, useDialog } from './src/contexts/DialogContext';
-import { firestoreService } from './src/utils/firestore';
+import { firestoreService, getPhotoUrls } from './src/utils/firestore';
 import {
+  getAllGearIdsFromPlanItems,
   hydratePlanItemGears,
   restorePlanItemHierarchy,
 } from './src/utils/gearHierarchy';
@@ -228,150 +229,151 @@ const AppContent = () => {
     }
   };
 
+  const reportSaveError = (error: unknown) => {
+    console.warn('Error saving data:', error);
+    crashlytics().recordError(error instanceof Error ? error : new Error(String(error)));
+    showAlert({
+      title: t('common.error'),
+      message: t('common.saveError'),
+      icon: 'error',
+      confirmText: t('common.confirm'),
+    });
+  };
+
+  // 쓰기는 기기에 바로 반영되고 연결되면 서버로 전송된다.
+  // 오프라인에서는 서버 응답이 오지 않으므로 기다리지 않고, 거절된 경우만 알린다.
+  const saveInBackground = (write: Promise<void>) => {
+    write.catch(reportSaveError);
+  };
+
   // Plans 업데이트 및 저장
-  const handleUpdatePlans = async (newPlans: Plan[]) => {
+  const handleUpdatePlans = (newPlans: Plan[]) => {
     setPlans(newPlans);
     if (user) {
-      try {
-        await firestoreService.savePlans(user.uid, newPlans);
-      } catch (error) {
-        console.error('Error saving plans:', error);
-        crashlytics().recordError(error instanceof Error ? error : new Error(String(error)));
-        showAlert({
-          title: t('common.error'),
-          message: t('common.saveError'),
-          icon: 'error',
-          confirmText: t('common.confirm'),
-        });
-      }
+      saveInBackground(firestoreService.savePlans(user.uid, newPlans));
+    }
+  };
+
+  // 계획 삭제 (사진 파일도 삭제)
+  const handleDeletePlan = (plan: Plan) => {
+    setPlans(plans.filter(p => p.id !== plan.id));
+    if (user) {
+      saveInBackground(firestoreService.deletePlan(user.uid, plan.id));
+      getPhotoUrls([plan], []).forEach(firestoreService.deletePhotoByUrl);
     }
   };
 
   // Gears 업데이트 및 저장
-  const handleUpdateGears = async (newGears: Gear[]) => {
+  const handleUpdateGears = (newGears: Gear[]) => {
     setGears(newGears);
     if (user) {
-      try {
-        await firestoreService.saveGears(user.uid, newGears);
-      } catch (error) {
-        console.error('Error saving gears:', error);
-        crashlytics().recordError(error instanceof Error ? error : new Error(String(error)));
-        showAlert({
-          title: t('common.error'),
-          message: t('common.saveError'),
-          icon: 'error',
-          confirmText: t('common.confirm'),
-        });
-      }
+      saveInBackground(firestoreService.saveGears(user.uid, newGears));
     }
   };
 
   // Gear 삭제 및 연결된 계획에서도 제거
-  const handleDeleteGear = async (
+  const handleDeleteGear = (
     gearId: string,
     affectedPlanIds: string[],
   ) => {
-    setIsSaving(true);
-    try {
-      // 1. 장비 삭제 (Storage 이미지도 삭제)
-      const deletingGear = gears.find(gear => gear.id === gearId);
-      const updatedGears = gears.filter(gear => gear.id !== gearId);
-      setGears(updatedGears);
+    // 1. 장비 삭제 (Storage 이미지도 삭제)
+    const deletingGear = gears.find(gear => gear.id === gearId);
+    setGears(gears.filter(gear => gear.id !== gearId));
+    if (user) {
+      saveInBackground(firestoreService.deleteGear(user.uid, gearId));
+      if (deletingGear?.imageUrl) {
+        firestoreService.deleteGearImage(user.uid, gearId);
+      }
+    }
+
+    // 2. 연결된 계획에서 해당 장비 제거 (PlanItem 계층 구조 유지하며 제거)
+    if (affectedPlanIds.length > 0) {
+      const removeItemsFromPlan = (items: PlanItem[]): PlanItem[] => {
+        return items
+          .map(item => {
+            if (item.gearId === gearId) {
+              return item.children || null;
+            }
+            if (item.children) {
+              const updatedChildren = removeItemsFromPlan(item.children);
+              const filteredChildren = updatedChildren.filter(
+                (i): i is PlanItem => i !== null,
+              );
+              if (filteredChildren.length === 0) {
+                // eslint-disable-next-line @typescript-eslint/no-unused-vars
+                const { children: _, ...rest } = item;
+                return rest;
+              }
+              return { ...item, children: filteredChildren };
+            }
+            return item;
+          })
+          .flat()
+          .filter((i): i is PlanItem => i !== null);
+      };
+
+      const updatedPlans = plans.map(plan => {
+        if (affectedPlanIds.includes(plan.id)) {
+          return {
+            ...plan,
+            items: removeItemsFromPlan(plan.items),
+          };
+        }
+        return plan;
+      });
+      setPlans(updatedPlans);
       if (user) {
-        await firestoreService.deleteGear(user.uid, gearId);
-        if (deletingGear?.imageUrl) {
-          await firestoreService.deleteGearImage(user.uid, gearId);
-        }
+        const affectedPlans = updatedPlans.filter(p => affectedPlanIds.includes(p.id));
+        saveInBackground(firestoreService.savePlans(user.uid, affectedPlans));
       }
-
-      // 2. 연결된 계획에서 해당 장비 제거 (PlanItem 계층 구조 유지하며 제거)
-      if (affectedPlanIds.length > 0) {
-        const removeItemsFromPlan = (items: PlanItem[]): PlanItem[] => {
-          return items
-            .map(item => {
-              if (item.gearId === gearId) {
-                return item.children || null;
-              }
-              if (item.children) {
-                const updatedChildren = removeItemsFromPlan(item.children);
-                const filteredChildren = updatedChildren.filter(
-                  (i): i is PlanItem => i !== null,
-                );
-                if (filteredChildren.length === 0) {
-                  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-                  const { children: _, ...rest } = item;
-                  return rest;
-                }
-                return { ...item, children: filteredChildren };
-              }
-              return item;
-            })
-            .flat()
-            .filter((i): i is PlanItem => i !== null);
-        };
-
-        const updatedPlans = plans.map(plan => {
-          if (affectedPlanIds.includes(plan.id)) {
-            return {
-              ...plan,
-              items: removeItemsFromPlan(plan.items),
-            };
-          }
-          return plan;
-        });
-        setPlans(updatedPlans);
-        if (user) {
-          const affectedPlans = updatedPlans.filter(p => affectedPlanIds.includes(p.id));
-          await firestoreService.savePlans(user.uid, affectedPlans);
-        }
-      }
-    } finally {
-      setIsSaving(false);
     }
   };
 
   // Templates 업데이트 및 저장
-  const handleUpdateTemplates = async (newTemplates: GearTemplate[]) => {
-    setIsSaving(true);
-    try {
-      setTemplates(newTemplates);
-      if (user) {
-        await firestoreService.saveTemplates(user.uid, newTemplates);
-      }
-    } finally {
-      setIsSaving(false);
+  const handleUpdateTemplates = (newTemplates: GearTemplate[]) => {
+    setTemplates(newTemplates);
+    if (user) {
+      saveInBackground(firestoreService.saveTemplates(user.uid, newTemplates));
+    }
+  };
+
+  const handleDeleteTemplate = (templateId: string) => {
+    setTemplates(templates.filter(template => template.id !== templateId));
+    if (user) {
+      saveInBackground(firestoreService.deleteTemplate(user.uid, templateId));
     }
   };
 
   // 새 계획 생성
-  const handleCreatePlan = async (newPlan: Plan) => {
-    setIsSaving(true);
-    try {
-      const updatedPlans = [...plans, newPlan];
-      setPlans(updatedPlans);
-      if (user) {
-        await firestoreService.savePlan(user.uid, newPlan);
-      }
-      setShowCreatePlan(false);
-      setActiveTab('plan');
-    } finally {
-      setIsSaving(false);
+  const handleCreatePlan = (newPlan: Plan) => {
+    setPlans([...plans, newPlan]);
+    if (user) {
+      saveInBackground(firestoreService.savePlan(user.uid, newPlan));
     }
+    setShowCreatePlan(false);
+    setActiveTab('plan');
   };
 
   // 계획 수정
-  const handleUpdatePlan = async (updatedPlan: Plan) => {
+  const handleUpdatePlan = (updatedPlan: Plan) => {
+    setPlans(plans.map(p => (p.id === updatedPlan.id ? updatedPlan : p)));
+    if (user) {
+      saveInBackground(firestoreService.savePlan(user.uid, updatedPlan));
+    }
+    setEditingPlan(null);
+    setInitialPlanId(updatedPlan.id);
+  };
+
+  // 사진은 연결이 있어야 올릴 수 있다. 실패하면 알리고 null 을 돌려준다.
+  const uploadGearImage = async (gear: Gear, localImageUri?: string): Promise<Gear | null> => {
+    if (!user || !localImageUri) return gear;
     setIsSaving(true);
     try {
-      const updatedPlans = plans.map(p =>
-        p.id === updatedPlan.id ? updatedPlan : p,
-      );
-      setPlans(updatedPlans);
-      if (user) {
-        await firestoreService.savePlan(user.uid, updatedPlan);
-      }
-      setEditingPlan(null);
-      setInitialPlanId(updatedPlan.id);
+      const imageUrl = await firestoreService.uploadGearImage(user.uid, gear.id, localImageUri);
+      return { ...gear, imageUrl };
+    } catch (error) {
+      reportSaveError(error);
+      return null;
     } finally {
       setIsSaving(false);
     }
@@ -379,48 +381,38 @@ const AppContent = () => {
 
   // 새 장비 생성
   const handleCreateGear = async (newGear: Gear, localImageUri?: string) => {
-    setIsSaving(true);
-    try {
-      let gear = { ...newGear };
-      if (user && localImageUri) {
-        const url = await firestoreService.uploadGearImage(user.uid, gear.id, localImageUri);
-        gear.imageUrl = url;
-      }
-      const updatedGears = [...gears, gear];
-      setGears(updatedGears);
-      if (user) {
-        await firestoreService.saveGear(user.uid, gear);
-      }
-      setShowCreateGear(false);
-    } finally {
-      setIsSaving(false);
+    const gear = await uploadGearImage(newGear, localImageUri);
+    if (!gear) return;
+    setGears([...gears, gear]);
+    if (user) {
+      saveInBackground(firestoreService.saveGear(user.uid, gear));
     }
+    setShowCreateGear(false);
   };
 
   // 장비 수정
   const handleUpdateGear = async (updatedGear: Gear, localImageUri?: string) => {
-    setIsSaving(true);
-    try {
-      let gear = { ...updatedGear };
-      if (user && localImageUri) {
-        const url = await firestoreService.uploadGearImage(user.uid, gear.id, localImageUri);
-        gear.imageUrl = url;
-      }
-      // 이미지 삭제된 경우 (기존에 있었는데 없어짐)
-      if (user && !gear.imageUrl && editingGear?.imageUrl) {
-        await firestoreService.deleteGearImage(user.uid, gear.id);
-      }
-      const updatedGears = gears.map(g =>
-        g.id === gear.id ? gear : g,
-      );
-      setGears(updatedGears);
-      if (user) {
-        await firestoreService.saveGear(user.uid, gear);
-      }
-      setEditingGear(null);
-    } finally {
-      setIsSaving(false);
+    const gear = await uploadGearImage(updatedGear, localImageUri);
+    if (!gear) return;
+    // 이미지 삭제된 경우 (기존에 있었는데 없어짐)
+    if (user && !gear.imageUrl && editingGear?.imageUrl) {
+      firestoreService.deleteGearImage(user.uid, gear.id);
     }
+    setGears(gears.map(g => (g.id === gear.id ? gear : g)));
+    if (user) {
+      saveInBackground(firestoreService.saveGear(user.uid, gear));
+    }
+    setEditingGear(null);
+  };
+
+  // 데이터 초기화: 화면에 남은 내용이 다시 저장되지 않도록 함께 비운다
+  const handleResetData = () => {
+    if (!user) return;
+    saveInBackground(firestoreService.removeUserData(user.uid));
+    firestoreService.deleteAllPhotos(user.uid, getPhotoUrls(plans, gears));
+    setPlans([]);
+    setGears([]);
+    setTemplates([]);
   };
 
   // 특정 계획 상세로 이동
@@ -538,7 +530,7 @@ const AppContent = () => {
           }}
           onDelete={(gear) => {
             const affectedPlanIds = plans
-              .filter(p => p.items.some(item => item.gearId === gear.id))
+              .filter(p => getAllGearIdsFromPlanItems(p.items).includes(gear.id))
               .map(p => p.id);
             handleDeleteGear(gear.id, affectedPlanIds);
             setEditingGear(null);
@@ -663,6 +655,8 @@ const AppContent = () => {
             gears={gears}
             templates={templates}
             onUpdatePlans={handleUpdatePlans}
+            onDeletePlan={handleDeletePlan}
+            onClosePlanDetail={() => setInitialPlanId(null)}
             initialPlanId={initialPlanId}
             onEditPlan={plan => setEditingPlan(plan)}
             onCreateNewPlan={() => setShowCreatePlan(true)}
@@ -675,6 +669,7 @@ const AppContent = () => {
             onUpdateGears={handleUpdateGears}
             templates={templates}
             onUpdateTemplates={handleUpdateTemplates}
+            onDeleteTemplate={handleDeleteTemplate}
             onCreateGear={() => setShowCreateGear(true)}
             onEditGear={(gear: Gear) => setEditingGear(gear)}
             onDeleteGear={handleDeleteGear}
@@ -687,6 +682,7 @@ const AppContent = () => {
           <MyPageScreen
             themeMode={themeMode}
             onChangeThemeMode={setThemeMode}
+            onResetData={handleResetData}
           />
         );
       default:

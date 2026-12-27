@@ -31,6 +31,7 @@ import KakaoMap from '../components/KakaoMap';
 import {OPENWEATHER_KEY} from '../config/apiKeys';
 import {firestoreService} from '../utils/firestore';
 import {countAllItems, formatNumber} from '../utils/gearHierarchy';
+import {fromDateKey, getDday, toDateKey} from '../utils/date';
 import PlanShareImage from '../components/PlanShareImage';
 import {useSharePlanImage} from '../hooks/useSharePlanImage';
 import {useDialog} from '../contexts/DialogContext';
@@ -90,6 +91,8 @@ interface PlanScreenProps {
   gears: Gear[];
   templates?: GearTemplate[];
   onUpdatePlans: (plans: Plan[]) => void;
+  onDeletePlan: (plan: Plan) => void;
+  onClosePlanDetail?: () => void;
   initialPlanId?: string | null;
   onEditPlan?: (plan: Plan) => void;
   onCreateNewPlan?: () => void;
@@ -259,6 +262,8 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   gears,
   templates,
   onUpdatePlans,
+  onDeletePlan,
+  onClosePlanDetail,
   initialPlanId,
   onEditPlan,
   onCreateNewPlan,
@@ -344,7 +349,8 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
         // 3시간 간격 데이터를 일별로 그룹핑
         const dailyMap = new Map<string, any[]>();
         for (const item of data.list) {
-          const dateKey = item.dt_txt.split(' ')[0];
+          // dt_txt 는 UTC 라서 dt(초)로 기기 시간대의 날짜를 구한다
+          const dateKey = toDateKey(new Date(item.dt * 1000));
           if (!dailyMap.has(dateKey)) {
             dailyMap.set(dateKey, []);
           }
@@ -356,13 +362,13 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
         const currentDate = new Date(planStart);
 
         while (currentDate <= planEnd) {
-          const dateKey = currentDate.toISOString().split('T')[0];
+          const dateKey = toDateKey(currentDate);
           const items = dailyMap.get(dateKey);
 
           if (items) {
             // 날씨 데이터가 있는 경우
             const noonItem =
-              items.find((i: any) => i.dt_txt.includes('12:00:00')) ||
+              items.find((i: any) => new Date(i.dt * 1000).getHours() === 12) ||
               items[Math.floor(items.length / 2)];
             const temps = items.map((i: any) => i.main.temp);
             allDates.push({
@@ -443,13 +449,18 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [initialPlanId]);
 
+  const closeDetail = () => {
+    setSelectedPlan(null);
+    onClosePlanDetail?.();
+  };
+
   useEffect(() => {
     const backAction = () => {
       if (showGearSelect) {
         setShowGearSelect(false);
         return true;
       } else if (selectedPlan) {
-        setSelectedPlan(null);
+        closeDetail();
         return true;
       }
       return false;
@@ -471,9 +482,9 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
       confirmText: t('common.delete'),
       cancelText: t('common.cancel'),
       onConfirm: () => {
-        onUpdatePlans(plans.filter(p => p.id !== plan.id));
+        onDeletePlan(plan);
         if (selectedPlan?.id === plan.id) {
-          setSelectedPlan(null);
+          closeDetail();
         }
       },
     });
@@ -644,16 +655,6 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     return `${startStr} ~ ${endStr}`;
   };
 
-  const getDday = (startDate: Date): string => {
-    const now = new Date();
-    const diff = Math.ceil(
-      (startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    if (diff === 0) return 'D-Day';
-    if (diff > 0) return `D-${diff}`;
-    return `D+${Math.abs(diff)}`;
-  };
-
   const handleEditPress = (plan: Plan) => {
     if (onEditPlan) {
       onEditPlan(plan);
@@ -753,8 +754,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     const start = new Date(selectedPlan.startDate);
     const end = new Date(selectedPlan.endDate);
     end.setDate(end.getDate() + 1); // 캘린더 종일 이벤트는 다음날 00:00까지
-    const formatDate = (d: Date) =>
-      d.toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+    const formatDate = (d: Date) => toDateKey(d).replace(/-/g, '');
     const params = [
       'action=TEMPLATE',
       `text=${encodeURIComponent(selectedPlan.name)}`,
@@ -784,8 +784,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
           if (!uri) return;
           setIsUploadingPhoto(true);
           try {
-            const index = currentPhotos.length;
-            const url = await firestoreService.uploadPlanPhoto(user.uid, selectedPlan.id, index, uri);
+            const url = await firestoreService.uploadPlanPhoto(user.uid, selectedPlan.id, uri);
             const updatedPhotos = [...currentPhotos, url];
             const updatedPlan = { ...selectedPlan, photos: updatedPhotos };
             onUpdatePlans(plans.map(p => p.id === updatedPlan.id ? updatedPlan : p));
@@ -810,11 +809,11 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
       cancelText: t('common.cancel'),
       onConfirm: async () => {
         const currentPhotos = [...(selectedPlan.photos || [])];
-        currentPhotos.splice(photoIndex, 1);
+        const [removedUrl] = currentPhotos.splice(photoIndex, 1);
         const updatedPlan = { ...selectedPlan, photos: currentPhotos.length > 0 ? currentPhotos : undefined };
         onUpdatePlans(plans.map(p => p.id === updatedPlan.id ? updatedPlan : p));
         setSelectedPlan(updatedPlan);
-        await firestoreService.deletePlanPhoto(user.uid, selectedPlan.id, photoIndex).catch(() => {});
+        await firestoreService.deletePhotoByUrl(removedUrl);
       },
     });
   };
@@ -834,7 +833,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
             <IconButton
               icon="arrow-left"
               iconColor={theme.colors.onSurface}
-              onPress={() => setSelectedPlan(null)}
+              onPress={closeDetail}
             />
             <Text
               variant="titleLarge"
@@ -1107,7 +1106,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
               ) : weatherData.length > 0 ? (
                 <View style={styles.weatherList}>
                   {weatherData.map(day => {
-                    const dayDate = new Date(day.date);
+                    const dayDate = fromDateKey(day.date);
                     const dayLabel = dayDate.toLocaleDateString(
                       i18n.language === 'ko' ? 'ko-KR' : 'en-US',
                       {

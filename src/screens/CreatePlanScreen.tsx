@@ -92,6 +92,8 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
     }
 
     const newPlan: Plan = {
+      // 이 화면에서 다루지 않는 값(사진 등)을 잃지 않도록 원본 위에 덮어쓴다
+      ...editingPlan,
       id: editingPlan?.id || Date.now().toString(),
       name: planName,
       destination: selectedLocation?.name || destination,

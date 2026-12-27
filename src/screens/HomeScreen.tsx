@@ -18,6 +18,7 @@ import {
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Logo from '../components/Logo';
 import AdBanner from '../components/AdBanner';
+import { getDday } from '../utils/date';
 import { Plan, Gear, PlanItem, PlanType } from '../types';
 
 interface HomeScreenProps {
@@ -107,16 +108,6 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
       day: 'numeric',
     });
     return `${startStr} ~ ${endStr}`;
-  };
-
-  const getDday = (startDate: Date): string => {
-    const now = new Date();
-    const diff = Math.ceil(
-      (startDate.getTime() - now.getTime()) / (1000 * 60 * 60 * 24),
-    );
-    if (diff === 0) return 'D-Day';
-    if (diff > 0) return `D-${diff}`;
-    return `D+${Math.abs(diff)}`;
   };
 
   const theme = useTheme();
