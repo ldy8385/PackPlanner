@@ -13,7 +13,7 @@ describe('제품 목록', () => {
     const bad = gearPresets.filter(p =>
       !manufacturerMap.has(p.brand) ||
       !Object.values(GearCategory).includes(p.category) ||
-      !Number.isInteger(p.weight) || p.weight < 20 || p.weight > 40000 ||
+      !Number.isInteger(p.weight) || p.weight < 10 || p.weight > 40000 ||
       !p.ko.trim() || !p.en.trim());
     expect(bad).toEqual([]);
   });
@@ -29,6 +29,7 @@ describe('제품 목록', () => {
     expect(find('chairzero')).toContain('체어제로');
     expect(find('헬리녹스 제로')).toContain('체어제로');
     expect(find('니모 텐서')).toContain('텐서 트레일 레귤러');
+    expect(find('어썸홀리데이 게브')).toEqual(['게브 에어', '게브 에어 와이드']);
     expect(find('6.5r', 'exped')).toContain('울트라 6.5R M');
     expect(find('체어', 'nemo')).not.toContain('체어제로');
     expect(find('없는제품')).toEqual([]);

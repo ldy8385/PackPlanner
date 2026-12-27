@@ -21,7 +21,7 @@ type Row = [ko: string, en: string, category: GearCategory, weight: number];
 
 const {
   TENT, TARP, SLEEPING_BAG, PILLOW, MAT, COOKING, LIGHTING, BATTERY, CHAIR,
-  TABLE, FURNITURE, ACCESSORIES, CARE, BOOTY, BOTTLE, TABLEWARE, HIKING_STICK, BAG,
+  TABLE, FURNITURE, ACCESSORIES, CARE, BOOTY, BOTTLE, TABLEWARE, HIKING_STICK, BAG, POUCH,
 } = GearCategory;
 
 const catalog: { [brand: string]: Row[] } = {
@@ -228,6 +228,36 @@ const catalog: { [brand: string]: Row[] } = {
     ['아이스 프리지 50L', 'Ice Fridge 50L', ACCESSORIES, 18000],
     ['익스텐션 웨건 120L', 'Extension Wagon 120L', ACCESSORIES, 11000],
     ['센서 LED 헤드랜턴 650LM (본체)', 'Sensor LED Headlamp 650LM (Lamp only)', LIGHTING, 57],
+  ],
+
+  // jhoutdoor.co.kr (제조사 제이에이치아웃도어). 텐트는 스킨, 이너, 폴을 합친 표기 무게다
+  awesomeholiday: [
+    ['래디언스 2P UL (팩 제외)', 'Radiance 2P UL (no stakes)', TENT, 1495],
+    ['뉴 님버스 UL (팩 제외)', 'New Nimbus UL (no stakes)', TENT, 1900],
+    ['님버스 UL (팩 제외)', 'Nimbus UL (no stakes)', TENT, 1620],
+    ['테라패스 3P (팩 제외)', 'Terra Path 3P (no stakes)', TENT, 2040],
+    ['스위프트 UL 2 (팩 제외)', 'Swift UL 2 (no stakes)', TENT, 1160],
+    ['에토스 (팩 제외)', 'Ethos (no stakes)', TENT, 1200],
+    ['리토 (팩 제외)', 'Lito (no stakes)', TENT, 755],
+    ['리토-D (팩 제외)', 'Lito-D (no stakes)', TENT, 820],
+    ['원 싱글월 텐트', 'One Single Wall Tent', TENT, 2300],
+    ['문헤일로 (팩 제외)', 'Moon Halo (no stakes)', TENT, 1770],
+    ['오아식스 (팩 제외)', 'Oasix (no stakes)', TENT, 1700],
+    ['이지스 쉘터', 'Aegis Shelter', TENT, 3650],
+    ['실타프 350', 'Sil Tarp 350', TARP, 700],
+    ['실타프 450', 'Sil Tarp 450', TARP, 800],
+    ['싱글타프', 'Single Tarp', TARP, 415],
+    ['슬라이드 폴 200', 'Slide Pole 200', ACCESSORIES, 270],
+    ['사이드 폴 140', 'Side Pole 140', ACCESSORIES, 125],
+    ['힙노스 500 구스다운 침낭 (압축 주머니 포함)', 'Hypnos 500 Goose Down Sleeping Bag (with compression sack)', SLEEPING_BAG, 1050],
+    ['게브 에어', 'GEB Air', MAT, 570],
+    ['게브 에어 와이드', 'GEB Air Wide', MAT, 780],
+    ['타이벡 시트', 'Tyvek Sheet', MAT, 60],
+    ['보틀 홀더', 'Bottle Holder', ACCESSORIES, 60],
+    ['타이팩 I (보온·보냉)', 'Typack I (Insulated)', POUCH, 116],
+    ['타이팩 M', 'Typack M', POUCH, 32],
+    ['타이팩 A', 'Typack A', POUCH, 18],
+    ['타이팩 C (커틀러리)', 'Typack C (Cutlery)', POUCH, 10],
   ],
 
   // montbell.co.kr (총 무게)
