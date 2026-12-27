@@ -100,7 +100,7 @@ export default {
     selectStartDate: '시작일 선택',
     selectEndDate: '종료일 선택',
     description: '메모 (선택)',
-    descriptionPlaceholder: '캠핑에 대한 메모를 남겨보세요...',
+    descriptionPlaceholder: '계획에 대한 메모를 남겨보세요...',
     savePlan: '계획 저장',
     errorDestination: '목적지를 입력해주세요.',
     errorStartDate: '시작일을 선택해주세요.',
