@@ -3583,7 +3583,7 @@ const catalog: { [brand: string]: Row[] } = {
   // naturehike.com
   // 2026-12 에 더한 것: naturehike.kr
   naturehike: [
-    ['클라우드업 익스플로러 2P', 'Cloud Up Explore 2P', TENT, 1154],
+    ['클라우드업 익스플로러 2P', 'Cloud Up Explore 2P', TENT, 1320],
     ['몽가 UL 1P', 'Mongar UL 1P', TENT, 1500],
     ['몽가 UL 2P (그라운드시트 제외)', 'Mongar UL 2P (no groundsheet)', TENT, 1670],
     ['CW280 구스다운 침낭', 'CW280 Down Sleeping Bag', SLEEPING_BAG, 570],
