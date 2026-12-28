@@ -8,6 +8,7 @@ import { getManufacturerName, manufacturerMap } from './mockData';
  * 무게(g)는 각 제조사(또는 국내 공식몰)가 공개한 값만 넣는다. 2026-12 확인.
  * - 풀패킹(폴, 팩, 그라운드시트, 수납 주머니 등 기본 구성품 전부) 기준이다.
  *   부품별로만 공개하면 더해서 넣는다. 이너나 스킨이 두 벌 오면 한 벌씩 더해 따로 적는다.
+ *   그라운드시트(풋프린트)를 함께 주는 텐트는 그 무게까지 넣고, 따로 팔면 별도 제품으로 적는다.
  * - 팩이나 부속 무게를 공개하지 않은 텐트는 이름에 '(팩 제외)'를 적는다.
  * - 사이즈가 여럿이면 이름에 사이즈를 적는다.
  * - 온스로만 공개한 값은 g으로 환산했다.
@@ -1498,7 +1499,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['테라패스 3P', 'Terra Path 3P', TENT, 2605],
     ['스위프트 UL 2 (솔리드 이너)', 'Swift UL 2 (Solid Inner)', TENT, 1500],
     ['스위프트 UL 2 (메쉬 이너)', 'Swift UL 2 (Mesh Inner)', TENT, 1415],
-    ['에토스 (팩 제외)', 'Ethos (no stakes)', TENT, 1200],
+    ['에토스 (팩, 그라운드시트 제외)', 'Ethos (no stakes or groundsheet)', TENT, 1200],
     ['리토', 'Lito', TENT, 1020],
     ['리토-D', 'Lito-D', TENT, 1080],
     ['원 싱글월 텐트', 'One Single Wall Tent', TENT, 2300],
@@ -1520,6 +1521,12 @@ const catalog: { [brand: string]: Row[] } = {
     ['타이팩 M', 'Typack M', POUCH, 32],
     ['타이팩 A', 'Typack A', POUCH, 18],
     ['타이팩 C (커틀러리)', 'Typack C (Cutlery)', POUCH, 10],
+    ['님버스 UL 메쉬 이너텐트', 'Nimbus UL Mesh Inner Tent', TENT, 600],
+    ['님버스 UL 솔리드 이너텐트', 'Nimbus UL Solid Inner Tent', TENT, 570],
+    ['오아식스 하프 이너텐트 (전용 그라운드시트 포함)', 'Oasix Half Inner Tent (with Groundsheet)', TENT, 685],
+    ['님버스 UL 풀커버 그라운드시트', 'Nimbus UL Full Cover Groundsheet', ACCESSORIES, 390],
+    ['님버스 UL 사이드 그라운드시트', 'Nimbus UL Side Groundsheet', ACCESSORIES, 100],
+    ['오아식스 풀커버 그라운드시트', 'Oasix Full Cover Groundsheet', ACCESSORIES, 265],
   ],
 
   // montbell.co.kr (총 무게)
