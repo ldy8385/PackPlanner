@@ -59,7 +59,7 @@ export const manufacturers: Manufacturer[] = [
   { key: 'nemo', ko: 'NEMO', en: 'NEMO' },
   { key: 'thermarest', ko: '써머레스트', en: 'Therm-a-Rest' },
   { key: 'campingmoon', ko: '캠핑문', en: 'Camping Moon' },
-  { key: 'color', ko: '꼴로르', en: 'Collor' },
+  { key: 'color', ko: '꼴로르', en: 'Ccolore' },
   { key: 'basesleepingbag', ko: '베이스침낭', en: 'Base Sleeping Bag' },
   { key: 'junwoooutdoor', ko: '준우아웃도어', en: 'Junwoo Outdoor' },
   { key: 'danasleepingbag', ko: '다나침낭', en: 'Dana Sleeping Bag' },
@@ -113,6 +113,8 @@ export const manufacturers: Manufacturer[] = [
   { key: 'helikontex', ko: '헬리콘텍스', en: 'Helikon-Tex' },
   { key: 'loboo', ko: '로부', en: 'Loboo' },
   { key: 'mysteryranch', ko: '미스테리랜치', en: 'Mystery Ranch' },
+  { key: 'patizon', ko: '파티존', en: 'Patizon' },
+  { key: 'featherdown', ko: '페더다운', en: 'Feather Down' },
 ];
 
 // 빠른 조회용 Map
