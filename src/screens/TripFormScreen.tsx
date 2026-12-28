@@ -1,0 +1,303 @@
+import React, { useMemo, useState } from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Button, Chip, IconButton, Text, TextInput, useTheme } from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { Gear, GearTemplate, Location, Plan, PlanType } from '../types';
+import { planTypes } from '../data/mockData';
+import DateRangeModal from '../components/DateRangeModal';
+import LocationSelectDrawer from '../components/LocationSelectDrawer';
+import PackingSourceRow from '../components/PackingSourceRow';
+import ScreenHeader from '../components/ScreenHeader';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
+import { formatDateRange } from '../utils/date';
+import { countAllItems, formatWeight } from '../utils/gearHierarchy';
+import { getPackingSources, PackingSource, toPastSource } from '../utils/packingSources';
+import { getSubAddress } from '../utils/place';
+import { splitTrips, suggestTripName } from '../utils/trips';
+
+interface TripFormScreenProps {
+  /** 고칠 캠핑. 없으면 새로 만든다 */
+  editing?: Plan;
+  /** 이대로 다시 갈 지난 캠핑 */
+  repeating?: Plan;
+  plans: Plan[];
+  templates: GearTemplate[];
+  gears: Gear[];
+  onSave: (plan: Plan) => void;
+  onCancel: () => void;
+}
+
+/** 캠핑을 새로 만들거나 고치는 화면. 새로 만들 때는 짐 목록을 무엇으로 시작할지도 고른다. */
+const TripFormScreen: React.FC<TripFormScreenProps> = ({
+  editing,
+  repeating,
+  plans,
+  templates,
+  gears,
+  onSave,
+  onCancel,
+}) => {
+  const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
+  // 새로 만들 때는 최근에 다녀온 캠핑과 같은 방식을 먼저 골라 둔다
+  const { past, next } = splitTrips(plans);
+  const before = editing || repeating || past[0] || next;
+
+  const [name, setName] = useState(editing?.name || '');
+  const [isNaming, setIsNaming] = useState(!!editing);
+  const [destination, setDestination] = useState(editing?.destination || '');
+  const [location, setLocation] = useState<Location | null>(editing?.location || null);
+  const [start, setStart] = useState<Date | null>(editing?.startDate || null);
+  const [end, setEnd] = useState<Date | null>(editing?.endDate || null);
+  const [type, setType] = useState<PlanType>(before?.type || PlanType.AUTO_CAMPING);
+  const [memo, setMemo] = useState(editing?.description || '');
+  const [chosen, setChosen] = useState<PackingSource | 'empty' | null>(() =>
+    repeating ? toPastSource(repeating, gears) : null,
+  );
+  const [showCalendar, setShowCalendar] = useState(false);
+  const [showPlaces, setShowPlaces] = useState(false);
+
+  const close = useUnsavedGuard(
+    { name, destination, location, start, end, type, memo, chosen: chosen === 'empty' ? chosen : chosen?.id },
+    onCancel,
+  );
+
+  const sources = useMemo(() => getPackingSources(plans, templates, gears), [plans, templates, gears]);
+  const choose = (kind: PackingSource['kind'], recommended?: PackingSource) =>
+    chosen && chosen !== 'empty' && chosen.kind === kind ? chosen : recommended;
+  const options = [
+    choose('past', sources.past.find(s => s.type === type) || sources.past[0]),
+    choose('template', sources.templates[0]),
+  ].filter((s): s is PackingSource => !!s);
+  const selected = chosen || options[0] || 'empty';
+  const items = selected === 'empty' ? [] : selected.items;
+
+  const autoName = suggestTripName(location, t(`planType.${type}`));
+  const address = getSubAddress(location || undefined);
+
+  const save = () => {
+    // 날짜 없이는 저장할 수 없으니 바로 달력을 연다
+    if (!start) {
+      setShowCalendar(true);
+      return;
+    }
+    onSave({
+      // 이 화면에서 다루지 않는 값(사진 등)을 잃지 않도록 원본 위에 덮어쓴다
+      ...editing,
+      id: editing?.id || Date.now().toString(),
+      name: name.trim() || autoName,
+      destination: location?.name || destination,
+      location: location || undefined,
+      startDate: start,
+      endDate: end || start,
+      type,
+      description: memo,
+      createdAt: editing?.createdAt || new Date(),
+      items: editing?.items || items,
+      isCompleted: editing?.isCompleted || false,
+    });
+  };
+
+  const field = [styles.field, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }];
+  const nameInput = (
+    <TextInput
+      mode="outlined"
+      placeholder={t('tripForm.namePlaceholder')}
+      placeholderTextColor={colors.outline}
+      value={name}
+      onChangeText={setName}
+      autoFocus={!editing}
+      style={{ backgroundColor: colors.surface }}
+      outlineColor={colors.outlineVariant}
+      outlineStyle={styles.outline}
+    />
+  );
+
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScreenHeader
+        title={t(editing ? 'tripForm.editTitle' : 'tripForm.newTitle')}
+        icon={editing ? 'arrow-left' : 'close'}
+        onBack={close}
+      />
+      <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
+        {editing && <View style={styles.gap}>{nameInput}</View>}
+
+        <TouchableOpacity style={field} accessibilityRole="button" onPress={() => setShowCalendar(true)}>
+          <Icon name="calendar-month-outline" size={24} color={colors.primary} />
+          <Text variant="bodyLarge" style={[styles.fieldText, { color: start ? colors.onSurface : colors.onSurfaceVariant }]}>
+            {start ? formatDateRange(start, end || start, i18n.language, true) : t('tripForm.pickDates')}
+          </Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={field} accessibilityRole="button" onPress={() => setShowPlaces(true)}>
+          <Icon name="map-marker-outline" size={24} color={colors.primary} />
+          <View style={styles.fieldText}>
+            <Text variant="bodyLarge" style={{ color: destination ? colors.onSurface : colors.onSurfaceVariant }}>
+              {destination || t('tripForm.pickPlace')}
+            </Text>
+            {!!address && (
+              <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+                {address}
+              </Text>
+            )}
+          </View>
+          {!!destination && (
+            <IconButton
+              icon="close-circle"
+              size={20}
+              iconColor={colors.outline}
+              style={styles.clear}
+              accessibilityLabel={t('tripForm.removePlace')}
+              onPress={() => {
+                setLocation(null);
+                setDestination('');
+              }}
+            />
+          )}
+        </TouchableOpacity>
+
+        <View style={styles.types}>
+          {planTypes.map(planType => {
+            const isSelected = planType === type;
+            return (
+              <Chip
+                key={planType}
+                selected={isSelected}
+                showSelectedCheck={false}
+                style={[
+                  styles.type,
+                  {
+                    backgroundColor: isSelected ? colors.primary : colors.surface,
+                    borderColor: isSelected ? colors.primary : colors.outlineVariant,
+                  },
+                ]}
+                textStyle={{ color: isSelected ? colors.onPrimary : colors.onSurfaceVariant }}
+                onPress={() => setType(planType)}>
+                {t(`planType.${planType}`)}
+              </Chip>
+            );
+          })}
+        </View>
+
+        {editing ? (
+          <TextInput
+            mode="outlined"
+            label={t('plan.memo')}
+            placeholder={t('tripForm.memoPlaceholder')}
+            placeholderTextColor={colors.outline}
+            value={memo}
+            onChangeText={setMemo}
+            multiline
+            style={[styles.memo, { backgroundColor: colors.surface }]}
+            outlineColor={colors.outlineVariant}
+            outlineStyle={styles.outline}
+          />
+        ) : (
+          <>
+            {isNaming ? (
+              nameInput
+            ) : (
+              <View style={styles.autoName}>
+                <Text variant="bodyMedium" style={[styles.autoNameText, { color: colors.onSurfaceVariant }]}>
+                  {t('tripForm.autoName', { name: autoName })}
+                </Text>
+                <Button mode="text" compact onPress={() => setIsNaming(true)}>
+                  {t('tripForm.rename')}
+                </Button>
+              </View>
+            )}
+
+            <Text variant="titleMedium" style={[styles.question, { color: colors.onSurface }]}>
+              {t('tripForm.startWith')}
+            </Text>
+            {options.map(source => {
+              const { total, weight } = countAllItems(source.items);
+              return (
+                <PackingSourceRow
+                  key={source.kind}
+                  icon={source.kind === 'past' ? 'history' : 'bookmark-outline'}
+                  title={source.name}
+                  note={t(source.kind === 'past' ? 'tripForm.fromPast' : 'tripForm.fromTemplate', {
+                    count: total,
+                    weight: formatWeight(weight),
+                  })}
+                  selected={selected === source}
+                  onPress={() => setChosen(source)}
+                />
+              );
+            })}
+            <PackingSourceRow
+              icon="plus-box-outline"
+              title={t('tripForm.empty')}
+              note={t('tripForm.emptyNote')}
+              selected={selected === 'empty'}
+              onPress={() => setChosen('empty')}
+            />
+          </>
+        )}
+      </ScrollView>
+
+      <View style={styles.footer}>
+        <Button
+          mode="contained"
+          style={styles.button}
+          contentStyle={styles.buttonContent}
+          labelStyle={styles.buttonLabel}
+          onPress={save}>
+          {editing
+            ? t('common.save')
+            : items.length > 0
+            ? t('tripForm.create', { count: countAllItems(items).total })
+            : t('tripForm.createEmpty')}
+        </Button>
+      </View>
+
+      <DateRangeModal
+        visible={showCalendar}
+        start={start}
+        end={end}
+        onChange={(from, to) => {
+          setStart(from);
+          setEnd(to);
+        }}
+        onClose={() => setShowCalendar(false)}
+      />
+      <LocationSelectDrawer
+        visible={showPlaces}
+        onClose={() => setShowPlaces(false)}
+        onSelect={place => {
+          setLocation(place);
+          setDestination(place.name);
+          setShowPlaces(false);
+        }}
+        initialQuery={destination}
+        initialLocation={location}
+      />
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 24 },
+  gap: { marginBottom: 12 },
+  field: { flexDirection: 'row', alignItems: 'center', minHeight: 56, borderWidth: 1, borderRadius: 14, paddingHorizontal: 16, paddingVertical: 10, marginBottom: 12 },
+  fieldText: { flex: 1, marginLeft: 14 },
+  clear: { margin: -8 },
+  outline: { borderRadius: 14 },
+  types: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
+  type: { borderRadius: 22, borderWidth: 1 },
+  memo: { minHeight: 120 },
+  autoName: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
+  autoNameText: { flex: 1 },
+  question: { fontWeight: '700', marginTop: 16, marginBottom: 12 },
+  footer: { paddingHorizontal: 20, paddingVertical: 12 },
+  button: { borderRadius: 14 },
+  buttonContent: { height: 54 },
+  buttonLabel: { fontSize: 17, fontWeight: '700' },
+});
+
+export default TripFormScreen;

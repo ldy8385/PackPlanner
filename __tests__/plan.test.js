@@ -45,7 +45,7 @@ describe('영어로 바꾸면 날짜도 영어로 나온다', () => {
     await useLanguage('English');
     await app.press('plan-p1');
     await app.menu('Edit trip');
-    expect(app.has('December 31, 2026')).toBe(true);
+    expect(app.has('Thu, Dec 31')).toBe(true);
     expect(app.texts().filter(s => KOREAN_DATE.test(s))).toEqual([]);
   });
 });

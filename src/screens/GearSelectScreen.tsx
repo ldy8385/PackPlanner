@@ -16,6 +16,7 @@ import {
   flattenPlanItems,
   formatWeight,
   getAllGearIdsFromPlanItems,
+  getTemplateItems,
   getTemplateWeight,
   hydratePlanItemGears,
   listPlanItems,
@@ -99,10 +100,7 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
   const remove = (itemId: string) => setPlanItems(prev => removePlanItem(prev, itemId));
 
   const loadTemplate = (template: GearTemplate) => {
-    const wanted = template.items?.length
-      ? template.items
-      : template.gearIds.map(gearId => ({ gearId }));
-    setPlanItems(prev => addMissingItems(prev, wanted, gears));
+    setPlanItems(prev => addMissingItems(prev, getTemplateItems(template), gears));
     setShowTemplates(false);
   };
 

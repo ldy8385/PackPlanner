@@ -24,8 +24,8 @@ it('사진을 올리는 동안 챙긴 표시가, 다 올린 뒤에도 남는다'
 it('메모를 누르면 캠핑을 고치는 화면이 열린다', async () => {
   app = await screens.openPlan();
   await app.press('메모');
-  await app.type('계획에 대한 메모를 남겨보세요...', '물은 미리 떠 가기');
-  await app.press('계획 저장');
+  await app.type('챙길 일이나 알아 둘 것을 적어 두세요.', '물은 미리 떠 가기');
+  await app.press('저장');
   expect(app.has('물은 미리 떠 가기')).toBe(true);
   expect(fake.read(`${U}/plans/p1/description`)).toBe('물은 미리 떠 가기');
 });

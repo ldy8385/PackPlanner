@@ -47,7 +47,7 @@ describe('저장된 데이터', () => {
     app = await launch();
     await openPlan(app);
     await app.menu('캠핑 고치기');
-    await app.press('계획 저장');
+    await app.press('저장');
     expect(fake.read(`${U}/plans/p1/photos`)).toEqual([url]);
   });
 
@@ -171,9 +171,9 @@ describe('오프라인과 저장 실패', () => {
     await openPlan(app);
     await app.menu('캠핑 고치기');
     await app.type('예: 주말 캠핑', 'renamed');
-    await app.press('계획 저장');
+    await app.press('저장');
     expect(app.has('저장 중...')).toBe(false);
-    expect(app.has('계획 저장')).toBe(false);
+    expect(app.has('캠핑 고치기')).toBe(false);
     expect(fake.read(`${U}/plans/p1/name`)).toBe('renamed');
   });
 
@@ -194,7 +194,7 @@ describe('오프라인과 저장 실패', () => {
     fake.state.failWrites = true;
     await openPlan(app);
     await app.menu('캠핑 고치기');
-    await app.press('계획 저장');
+    await app.press('저장');
     expect(app.texts().some(t => t.startsWith('저장에 실패했습니다.'))).toBe(true);
   });
 

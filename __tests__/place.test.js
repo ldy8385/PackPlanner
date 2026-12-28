@@ -15,7 +15,7 @@ describe('장소', () => {
     await app.menu('캠핑 고치기');
   };
   const pickPlace = async () => {
-    await app.press('목적지 선택');
+    await app.press('Seoul');
     await app.type('장소 검색...', '선자령');
     await app.wait(350);
     await app.press(NAME);
@@ -37,7 +37,7 @@ describe('장소', () => {
     // 고른 곳으로 지도가 움직이고 멈추면서 좌표가 조금 어긋나 돌아온다
     await app.moveMap(37.72004, 128.75003);
     await app.press('선택');
-    await app.press('계획 저장');
+    await app.press('저장');
     expect(saved().destination).toBe(NAME);
     expect(saved().location).toEqual({ name: NAME, address: ADDRESS, latitude: 37.72, longitude: 128.75 });
     if (!app.has('장비 고르기')) { await app.press('plan-p1'); }
@@ -49,7 +49,7 @@ describe('장소', () => {
     await pickPlace();
     await app.moveMap(37.75, 128.8);
     await app.press('선택');
-    await app.press('계획 저장');
+    await app.press('저장');
     expect(saved().location).toEqual({ name: MOVED, address: MOVED, latitude: 37.75, longitude: 128.8 });
   });
 
@@ -63,7 +63,7 @@ describe('장소', () => {
     expect(count()).toBe(2);
     await app.menu('캠핑 고치기');
     expect(count()).toBe(1);
-    await app.press('계획 저장');
+    await app.press('저장');
     expect(saved().destination).toBe(ADDRESS);
     expect(saved().location).toEqual(location);
   });
@@ -89,7 +89,7 @@ describe('장소', () => {
       return [FAILED, NONE].map(app.has);
     };
     await editPlan();
-    await app.press('목적지 선택');
+    await app.press('Seoul');
     expect(await search(async () => ({ json: async () => ({ errorType: 'ApiError' }) }))).toEqual([true, false]);
     expect(await search(async () => ({ json: async () => ({ documents: [] }) }))).toEqual([false, true]);
     expect(await search(async () => { throw new Error('offline'); })).toEqual([true, false]);
@@ -106,13 +106,13 @@ describe('장소', () => {
     // 뒤의 수정 화면과 아래쪽 안내에만 있고, 목록이 지도를 가리지 않는다
     expect(app.texts().filter(s => s === NAME)).toHaveLength(2);
     await app.press('선택');
-    await app.press('계획 저장');
+    await app.press('저장');
     expect(saved().location).toEqual(location);
   });
 
   it('장소가 없으면 지도는 서울에서 시작한다', async () => {
     await editPlan();
-    await app.press('목적지 선택');
+    await app.press('Seoul');
     expect(app.mapCenter()).toEqual([37.5665, 126.978]);
   });
 });
@@ -122,7 +122,7 @@ it('달력은 고른 시작일이 있는 달로 열린다', async () => {
   fake.write(`${U}/plans/p1`, plan('p1', start, start));
   await openPlan();
   await app.menu('캠핑 고치기');
-  await app.press('2027년 2월 10일');
+  await app.press('2월 10일 수요일');
   expect(['2월', '2027'].map(app.has)).toEqual([true, true]);
   expect(app.has('12월')).toBe(false);
 });
@@ -130,7 +130,7 @@ it('달력은 고른 시작일이 있는 달로 열린다', async () => {
 it('한국어에서는 달력의 달과 요일도 한국어로 나온다', async () => {
   await openPlan();
   await app.menu('캠핑 고치기');
-  await app.press('2026년 12월 31일');
+  await app.press('12월 31일 목요일');
   expect(['12월', '일', '월', '토'].map(app.has)).toEqual([true, true, true, true]);
   expect(['December', 'Sun', 'Sat'].map(app.has)).toEqual([false, false, false]);
   await app.press('12월');

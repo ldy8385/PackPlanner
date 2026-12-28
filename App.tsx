@@ -22,7 +22,7 @@ import TripScreen from './src/screens/TripScreen';
 import PackingScreen from './src/screens/PackingScreen';
 import GearSelectScreen from './src/screens/GearSelectScreen';
 import GearScreen from './src/screens/GearScreen';
-import CreatePlanScreen from './src/screens/CreatePlanScreen';
+import TripFormScreen from './src/screens/TripFormScreen';
 import CreateGearScreen from './src/screens/CreateGearScreen';
 import MyPageScreen from './src/screens/MyPageScreen';
 import AdBanner from './src/components/AdBanner';
@@ -128,7 +128,7 @@ const darkTheme = {
 /** 탭 위에 차례로 열리는 화면. 뒤로 가면 맨 위 것부터 닫힌다. */
 type Route =
   | { name: 'trip' | 'pack' | 'chooseGear' | 'editTrip'; planId: string }
-  | { name: 'newTrip' }
+  | { name: 'newTrip'; repeating?: Plan }
   | { name: 'editGear'; gear?: Gear }
   | { name: 'mypage' };
 
@@ -519,6 +519,7 @@ const AppContent = () => {
         onPack={plan => open({ name: 'pack', planId: plan.id })}
         onChooseGear={plan => open({ name: 'chooseGear', planId: plan.id })}
         onCreate={() => open({ name: 'newTrip' })}
+        onRepeat={plan => open({ name: 'newTrip', repeating: plan })}
         onShowGears={() => setActiveTab('gear')}
         onOpenMyPage={() => open({ name: 'mypage' })}
       />
@@ -537,7 +538,16 @@ const AppContent = () => {
           />
         );
       case 'newTrip':
-        return <CreatePlanScreen onSave={handleCreatePlan} onCancel={goBack} />;
+        return (
+          <TripFormScreen
+            repeating={route.repeating}
+            plans={plans}
+            templates={templates}
+            gears={gears}
+            onSave={handleCreatePlan}
+            onCancel={goBack}
+          />
+        );
       case 'editGear':
         return (
           <CreateGearScreen
@@ -591,7 +601,16 @@ const AppContent = () => {
           />
         );
       case 'editTrip':
-        return <CreatePlanScreen editingPlan={plan} onSave={handleUpdatePlan} onCancel={goBack} />;
+        return (
+          <TripFormScreen
+            editing={plan}
+            plans={plans}
+            templates={templates}
+            gears={gears}
+            onSave={handleUpdatePlan}
+            onCancel={goBack}
+          />
+        );
     }
   };
 

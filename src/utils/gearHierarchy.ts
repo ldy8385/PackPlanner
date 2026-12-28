@@ -1,4 +1,4 @@
-import {PlanItem, Gear, GearCategory} from '../types';
+import {PlanItem, Gear, GearCategory, GearTemplate} from '../types';
 
 /** 1kg 이상은 kg, 그보다 가벼우면 g 으로 보여준다. */
 export const formatWeight = (grams: number): string => {
@@ -147,6 +147,10 @@ interface WantedItem {
   gearId: string;
   children?: WantedItem[];
 }
+
+/** 템플릿에 담긴 것. 예전 템플릿에는 가방 구조 없이 장비 번호만 있다. */
+export const getTemplateItems = ({items, gearIds}: GearTemplate): WantedItem[] =>
+  items?.length ? items : gearIds.map(gearId => ({gearId}));
 
 /**
  * 템플릿에서 아직 안 담은 장비만 더한다. 이미 담은 가방에는 이어서 넣고,

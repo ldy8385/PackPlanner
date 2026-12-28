@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { ReactNode } from 'react';
 import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, IconButton, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -16,6 +16,7 @@ interface CampScreenProps {
   onPack: (plan: Plan) => void;
   onChooseGear: (plan: Plan) => void;
   onCreate: () => void;
+  onRepeat: (plan: Plan) => void;
   onShowGears: () => void;
   onOpenMyPage: () => void;
 }
@@ -27,6 +28,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
   onPack,
   onChooseGear,
   onCreate,
+  onRepeat,
   onShowGears,
   onOpenMyPage,
 }) => {
@@ -42,7 +44,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
     ].join(', ');
   };
 
-  const renderTrips = (title: string, trips: Plan[]) =>
+  const renderTrips = (title: string, trips: Plan[], renderAction?: (plan: Plan) => ReactNode) =>
     trips.length > 0 && (
       <View style={styles.section}>
         <Text variant="titleMedium" style={[styles.bold, { color: colors.onSurface }]}>
@@ -63,6 +65,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
                 {describe(plan)}
               </Text>
             </View>
+            {renderAction?.(plan)}
           </TouchableOpacity>
         ))}
       </View>
@@ -132,7 +135,23 @@ const CampScreen: React.FC<CampScreenProps> = ({
         )}
 
         {renderTrips(t('camp.later'), later)}
-        {renderTrips(t('camp.past'), past)}
+        {renderTrips(
+          t('camp.past'),
+          past,
+          plan =>
+            plan.items.length > 0 && (
+              <Button
+                mode="outlined"
+                compact
+                icon="restore"
+                textColor={colors.onSurface}
+                style={[styles.pill, { borderColor: colors.outlineVariant }]}
+                contentStyle={styles.pillContent}
+                onPress={() => onRepeat(plan)}>
+                {t('camp.again')}
+              </Button>
+            ),
+        )}
       </ScrollView>
     </SafeAreaView>
   );
@@ -153,6 +172,7 @@ const styles = StyleSheet.create({
   emptyButtonLabel: { fontSize: 16, fontWeight: '700' },
   gearNote: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, padding: 14, marginTop: 20 },
   pill: { borderRadius: 22 },
+  pillContent: { height: 42, paddingHorizontal: 4 },
   section: { marginTop: 28 },
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, paddingVertical: 14 },
   rowText: { flex: 1 },
