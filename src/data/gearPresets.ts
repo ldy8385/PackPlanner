@@ -2336,12 +2336,12 @@ const catalog: { [brand: string]: Row[] } = {
     ['우드척 캠프 테이블', 'Woodchuck Camp Table', TABLE, 1080],
     ['라피드 SL 필로우', 'Rapide SL Pillow', PILLOW, 45],
     ['캠프마이스터 디럭스 필로우', 'Campmeister Deluxe Pillow', PILLOW, 88],
-    ['바운더리 디럭스 필로우', 'Boundary Deluxe Pillow', PILLOW],
+    ['바운더리 디럭스 필로우', 'Boundary Deluxe Pillow', PILLOW, 88],
     ['스카이라인 UL 스툴', 'Skyline UL Stool', CHAIR, 539],
     ['빅식스 암체어', 'Big Six Armchair', CHAIR, 1870],
-    ['미카 베이신 캠프 체어 XL', 'Mica Basin Camp Chair XL', CHAIR],
+    ['미카 베이신 캠프 체어 XL', 'Mica Basin Camp Chair XL', CHAIR, 1420],
     ['소울 키친 캠프 테이블', 'Soul Kitchen Camp Table', TABLE, 2040],
-    ['풀 문 캠프 부티', 'Full Moon Camp Booties', BOOTY],
+    ['풀 문 캠프 부티', 'Full Moon Camp Booties', BOOTY, 181],
   ],
 
   // seatosummit.com (Packed Weight)
