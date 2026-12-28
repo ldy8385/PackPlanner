@@ -43,6 +43,7 @@ import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { useBackHandler } from './src/hooks/useBackHandler';
 import { DialogProvider, useDialog } from './src/contexts/DialogContext';
 import { firestoreService, getPhotoUrls } from './src/utils/firestore';
+import { loadSavedCatalog } from './src/utils/catalogSync';
 import { getMissedItems, PackingSource, withoutUnused } from './src/utils/packingSources';
 import { splitTrips } from './src/utils/trips';
 import {
@@ -825,6 +826,9 @@ const ThemedApp = () => {
 };
 
 const App = () => {
+  useEffect(() => {
+    loadSavedCatalog();
+  }, []);
   return (
     <AuthProvider>
       <ThemeProvider>

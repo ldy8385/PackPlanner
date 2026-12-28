@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -8,6 +8,7 @@ import { Gear } from '../types';
 import ScreenHeader from '../components/ScreenHeader';
 import SearchBox from '../components/SearchBox';
 import { getManufacturerName, Product, searchProducts, sortedBrands, useCatalog } from '../data/catalog';
+import { refreshCatalog } from '../utils/catalogSync';
 import { createGearId, formatGearWeight, holdsGear } from '../utils/gearHierarchy';
 
 interface AddGearScreenProps {
@@ -33,6 +34,10 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
   const catalog = useCatalog();
   const results = useMemo(() => searchProducts(catalog, query), [catalog, query]);
   const brands = useMemo(() => sortedBrands(catalog, i18n.language), [catalog, i18n.language]);
+
+  useEffect(() => {
+    refreshCatalog();
+  }, []);
 
   const toggle = (product: Product) => {
     const { [product.id]: gearId, ...others } = added;
