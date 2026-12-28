@@ -5,7 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Gear, GearCategory, GearTemplate, PlanItem } from '../types';
-import { gearCategories } from '../data/mockData';
+import { gearCategories } from '../data/options';
 import BottomSheet from '../components/BottomSheet';
 import GearPickRow from '../components/GearPickRow';
 import SearchBox from '../components/SearchBox';

@@ -1,6 +1,5 @@
 import type {TFunction} from 'i18next';
-import {brandSearchText} from '../data/gearPresets';
-import {getManufacturerName} from '../data/mockData';
+import {brandSearchText, getManufacturerName} from '../data/catalog';
 import {Gear, Plan} from '../types';
 import {flattenPlanItems, getAllGearIdsFromPlanItems, getTotalGearWeight} from './gearHierarchy';
 import {matchesWords} from './search';

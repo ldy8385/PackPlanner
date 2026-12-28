@@ -9,7 +9,8 @@ import { useTranslation } from 'react-i18next';
 import { useDialog } from '../contexts/DialogContext';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { Gear, GearCategory } from '../types';
-import { gearCategories, manufacturers, getManufacturerName } from '../data/mockData';
+import { getManufacturerName, useCatalog } from '../data/catalog';
+import { gearCategories } from '../data/options';
 import BottomSheet from '../components/BottomSheet';
 import CategorySelectDrawer from '../components/CategorySelectDrawer';
 import ManufacturerSelectDrawer from '../components/ManufacturerSelectDrawer';
@@ -36,6 +37,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
   const [category, setCategory] = useState<GearCategory>(editingGear?.category || GearCategory.ETC);
   const [weight, setWeight] = useState(editingGear?.weight ? String(editingGear.weight) : '');
   const [manufacturer, setManufacturer] = useState(editingGear?.manufacturer || '');
+  const { brands } = useCatalog();
   const [quantity, setQuantity] = useState(editingGear?.quantity || 1);
   const [tags, setTags] = useState<string[]>(editingGear?.tags || []);
   const [container, setContainer] = useState<boolean>(editingGear?.container ?? holdsGear(category));
@@ -308,7 +310,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
         visible={opened === 'manufacturer'}
         onClose={closeSheet}
         onSelect={setManufacturer}
-        manufacturers={manufacturers}
+        manufacturers={brands}
         selectedManufacturer={manufacturer}
       />
       <TagSheet visible={opened === 'tags'} value={tags} known={knownTags} onChange={setTags} onClose={closeSheet} />

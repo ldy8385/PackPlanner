@@ -7,8 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Gear } from '../types';
 import ScreenHeader from '../components/ScreenHeader';
 import SearchBox from '../components/SearchBox';
-import { GearPreset, searchPresets, sortedBrands } from '../data/gearPresets';
-import { getManufacturerName } from '../data/mockData';
+import { getManufacturerName, Product, searchProducts, sortedBrands, useCatalog } from '../data/catalog';
 import { createGearId, formatGearWeight, holdsGear } from '../utils/gearHierarchy';
 
 interface AddGearScreenProps {
@@ -28,14 +27,15 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
   // 이 화면에서 더한 제품과 그 장비의 번호
-  const [added, setAdded] = useState<{ [presetId: string]: string }>({});
+  const [added, setAdded] = useState<{ [productId: string]: string }>({});
   const [before] = useState(() => new Set(gears.map(g => g.id)));
   const addedCount = gears.filter(g => !before.has(g.id)).length;
-  const results = useMemo(() => searchPresets(query), [query]);
-  const brands = useMemo(() => sortedBrands(i18n.language), [i18n.language]);
+  const catalog = useCatalog();
+  const results = useMemo(() => searchProducts(catalog, query), [catalog, query]);
+  const brands = useMemo(() => sortedBrands(catalog, i18n.language), [catalog, i18n.language]);
 
-  const toggle = (preset: GearPreset) => {
-    const { [preset.id]: gearId, ...others } = added;
+  const toggle = (product: Product) => {
+    const { [product.id]: gearId, ...others } = added;
     if (gearId) {
       onRemove(gearId);
       setAdded(others);
@@ -44,14 +44,14 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
     const id = createGearId(gears);
     onAdd({
       id,
-      name: i18n.language === 'en' ? preset.en : preset.ko,
-      manufacturer: preset.brand,
-      category: preset.category,
-      weight: preset.weight,
+      name: i18n.language === 'en' ? product.en : product.ko,
+      manufacturer: product.brand,
+      category: product.category,
+      weight: product.weight,
       tags: [],
-      ...(holdsGear(preset.category) && { container: true }),
+      ...(holdsGear(product.category) && { container: true }),
     });
-    setAdded({ ...added, [preset.id]: id });
+    setAdded({ ...added, [product.id]: id });
   };
 
   const renderBrands = () => (
@@ -103,7 +103,7 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
     </View>
   );
 
-  const renderPreset = ({ item }: { item: GearPreset }) => {
+  const renderProduct = ({ item }: { item: Product }) => {
     const isAdded = !!added[item.id];
     const color = isAdded ? colors.onSecondaryContainer : colors.onPrimaryContainer;
     return (
@@ -147,8 +147,8 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
         style={styles.list}
         data={results}
         extraData={added}
-        keyExtractor={preset => preset.id}
-        renderItem={renderPreset}
+        keyExtractor={product => product.id}
+        renderItem={renderProduct}
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={

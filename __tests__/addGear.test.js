@@ -1,26 +1,36 @@
 import { launch } from '../jest/appDriver';
 import fake from '../jest/fakeFirebase';
-import { gearPresets, searchPresets } from '../src/data/gearPresets';
-import { manufacturerMap } from '../src/data/mockData';
+import source from '../docs/products-v1.json';
+import { getCatalog, getManufacturerName, searchProducts } from '../src/data/catalog';
 import { GearCategory } from '../src/types';
 
 const U = 'users/u1';
-const find = query => searchPresets(query).map(p => p.ko);
+const { brands: allBrands, products } = getCatalog();
+const nameOf = key => getManufacturerName(key, 'ko');
+const search = query => searchProducts(getCatalog(), query);
+const find = query => search(query).map(p => p.ko);
 
 describe('제품 목록', () => {
-  it('모든 제품의 제조사, 카테고리, 무게, 이름이 올바르다', () => {
-    const bad = gearPresets.filter(p =>
-      !manufacturerMap.has(p.brand) ||
-      !Object.values(GearCategory).includes(p.category) ||
-      !Number.isInteger(p.weight) || p.weight < 0 || p.weight > 80000 ||
-      !p.ko.trim() || !p.en.trim());
+  // 푸시하면 깔려 있는 앱에 바로 나간다. 앱은 잘못 적은 줄을 말없이 빼므로 여기서 잡는다
+  it('모든 줄의 이름, 분류, 무게가 올바르다', () => {
+    const rows = source.brands.flatMap(b => b.products || []);
+    const bad = rows.filter(([ko, en, category, weight = 0, ...rest]) =>
+      !ko?.trim() || !en?.trim() || rest.length > 0 ||
+      !Object.values(GearCategory).includes(category) ||
+      !Number.isInteger(weight) || weight < 0 || weight > 80000);
     expect(bad).toEqual([]);
+    expect(products).toHaveLength(rows.length);
+  });
+
+  it('모든 브랜드에 이름이 있고 한 번씩만 나온다', () => {
+    expect(allBrands).toHaveLength(source.brands.length);
+    expect(new Set(allBrands.map(b => b.key)).size).toBe(allBrands.length);
   });
 
   it('같은 제품이 두 번 나오지 않는다', () => {
-    const count = key => new Set(gearPresets.map(key)).size;
-    expect(count(p => p.id)).toBe(gearPresets.length);
-    expect(count(p => `${p.brand}:${p.ko}`)).toBe(gearPresets.length);
+    const count = key => new Set(products.map(key)).size;
+    expect(count(p => p.id)).toBe(products.length);
+    expect(count(p => `${p.brand}:${p.ko}`)).toBe(products.length);
   });
 
   it('한글, 영문, 띄어쓰기와 관계없이 찾는다', () => {
@@ -35,7 +45,7 @@ describe('제품 목록', () => {
   });
 
   it('이너가 두 벌 오는 텐트는 이너마다 따로 나온다', () => {
-    const weights = query => Object.fromEntries(searchPresets(query).map(p => [p.ko, p.weight]));
+    const weights = query => Object.fromEntries(search(query).map(p => [p.ko, p.weight]));
     expect(weights('어썸홀리데이 래디언스')).toEqual({
       '래디언스 2P UL (솔리드 이너)': 1985,
       '래디언스 2P UL (메쉬 이너)': 1940,
@@ -97,14 +107,14 @@ describe('장비 더하기', () => {
   });
 
   it('배낭은 다른 장비를 넣을 수 있게 저장된다', async () => {
-    const bag = gearPresets.find(p => p.category === 'BAG');
-    await app.type(SEARCH, `${manufacturerMap.get(bag.brand).ko} ${bag.ko}`);
+    const bag = products.find(p => p.category === 'BAG');
+    await app.type(SEARCH, `${nameOf(bag.brand)} ${bag.ko}`);
     await app.press(bag.ko);
     expect(added()[0]).toMatchObject({ name: bag.ko, container: true });
   });
 
   it('브랜드 단추는 가나다순이고 영문 이름은 그 뒤에 온다', () => {
-    const brands = [...new Set(gearPresets.map(p => p.brand))].map(b => manufacturerMap.get(b).ko);
+    const brands = [...new Set(products.map(p => p.brand))].map(nameOf);
     const shown = app.texts().filter(s => brands.includes(s));
     const latin = shown.findIndex(s => /^[a-z]/i.test(s));
     expect(shown).toHaveLength(brands.length);

@@ -5,7 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Gear, GearTemplate, Location, Plan, PlanType } from '../types';
-import { planTypes } from '../data/mockData';
+import { planTypes } from '../data/options';
 import DateRangeModal from '../components/DateRangeModal';
 import LocationSelectDrawer from '../components/LocationSelectDrawer';
 import PackingSourceRow from '../components/PackingSourceRow';

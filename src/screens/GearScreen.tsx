@@ -8,7 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { Gear, GearCategory, Plan } from '../types';
 import SearchBox from '../components/SearchBox';
 import SelectButton from '../components/SelectButton';
-import { gearCategories } from '../data/mockData';
+import { gearCategories } from '../data/options';
 import { formatGearWeight, formatWeight, getCategoryIcon, getTotalGearWeight } from '../utils/gearHierarchy';
 import { GearSort, IDLE_TRIPS, describeGear, getIdleGears, searchGears, sortGears } from '../utils/gearList';
 
