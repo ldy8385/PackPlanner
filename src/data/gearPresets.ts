@@ -2328,6 +2328,9 @@ const catalog: { [brand: string]: Row[] } = {
     ['엘찰텐 제로본 1.5P 풋프린트', 'El Chalten Zerobone 1.5P Footprint', ACCESSORIES, 157],
     ['엘찰텐 제로본 2P 풋프린트', 'El Chalten Zerobone 2P Footprint', ACCESSORIES, 190],
     ['엘찰텐 제로본 2.5P 풋프린트', 'El Chalten Zerobone 2.5P Footprint', ACCESSORIES, 228],
+    ['제로 1 프로 풋프린트', 'Zero 1 Pro Footprint', ACCESSORIES, 108],
+    ['실버패스 A 풋프린트', 'Silver Pass A Footprint', ACCESSORIES, 230],
+    ['엘찰텐 프로 1.5P (2019) 풋프린트', 'El Chalten Pro 1.5P (2019) Footprint', ACCESSORIES, 185],
   ],
 
   // durstongear.com (텐트 + 주머니 + DAC 팩 8개 92g. 프로 모델은 팩이 별매지만 더했다)
@@ -3943,6 +3946,16 @@ const catalog: { [brand: string]: Row[] } = {
     ['구스다운 방한슈즈 S', 'DW Lightweight Down Booties S', BOOTY, 80],
     ['구스다운 방한슈즈 M', 'DW Lightweight Down Booties M', BOOTY, 90],
     ['구스다운 방한슈즈 L', 'DW Lightweight Down Booties L', BOOTY, 100],
+    ['클라우드 퀵오픈 헥사곤 캐노피 그라운드시트', 'Cloud Quick-Open Hexagon Canopy Ground Sheet', ACCESSORIES],
+    ['클라우드 퀵오픈 캐노피 L 그라운드시트', 'Cloud Quick-Open Canopy L Ground Sheet', ACCESSORIES],
+    ['클라우드 퀵오픈 캐노피 M 그라운드시트', 'Cloud Quick-Open Canopy M Ground Sheet', ACCESSORIES],
+    ['듄 10.9 캐노피 텐트 그라운드시트', 'Dune 10.9 Canopy Tent Ground Sheet', ACCESSORIES],
+    ['듄 7.6 원룸 텐트 그라운드시트', 'Dune 7.6 One-Room Tent Ground Sheet', ACCESSORIES],
+    ['패스처 파이어 옥타곤 피라미드 텐트 그라운드시트', 'Pasture Fire Octagonal Pyramid Tent Ground Sheet', ACCESSORIES],
+    ['빌리지 6.0 퀵오픈 텐트 그라운드시트', 'Village 6.0 Quick-Open Tent Ground Sheet', ACCESSORIES],
+    ['빌리지 13 텐트 그라운드시트', 'Village 13 Tent Ground Sheet', ACCESSORIES],
+    ['방수포 215x215', 'Waterproof Ground Sheet 215x215', ACCESSORIES],
+    ['방수포 215x150', 'Waterproof Ground Sheet 215x150', ACCESSORIES],
   ],
 
   // 공식 사이트(malachowski.pl)가 열리지 않아 무게를 비워 둔다
@@ -5306,6 +5319,18 @@ const catalog: { [brand: string]: Row[] } = {
     ['폼므 그라운드시트', 'Pomme Ground Sheet', ACCESSORIES],
     ['잭 쉘터 플러스 사이드 폴', 'Jack Shelter Plus Side Pole', ACCESSORIES],
     ['쉘터 G/GH 베스티블 메쉬 도어', 'Shelter G/GH Vestibule Mesh Door', ACCESSORIES],
+    ['아고라 그라운드시트', 'Agora Ground Sheet', ACCESSORIES],
+    ['아고라 베스티블 그라운드시트', 'Agora Vestibule Ground Sheet', ACCESSORIES],
+    ['보니아또 풀 그라운드시트', 'Boniato Full Ground Sheet', ACCESSORIES],
+    ['쉘터G 에어 그라운드시트', 'Shelter G Air Ground Sheet', ACCESSORIES],
+    ['쉘터G·GH·GP 공용 그라운드시트', 'Shelter G/GH/GP Ground Sheet', ACCESSORIES],
+    ['쉘터G·GH·GP 베스티블 공용 그라운드시트', 'Shelter G/GH/GP Vestibule Ground Sheet', ACCESSORIES],
+    ['그로토 그라운드시트', 'Grotto Ground Sheet', ACCESSORIES],
+    ['빅볼R 그라운드시트', 'Big Ball R Ground Sheet', ACCESSORIES],
+    ['알베르게 그라운드시트', 'Albergue Ground Sheet', ACCESSORIES],
+    ['망고스테이션 플러스 그라운드시트', 'Mango Station Plus Ground Sheet', ACCESSORIES],
+    ['브이하우스 M 그라운드시트', 'V House M Ground Sheet', ACCESSORIES],
+    ['로맨틱 터틀 그라운드시트', 'Romantic Turtle Ground Sheet', ACCESSORIES],
   ],
 
   // web.archive.org, verne.co.kr
@@ -5346,6 +5371,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['머그컵 354ml', 'Mug 354ml', TABLEWARE],
     ['바트 유닛 (수납가방 포함)', 'Vat Unit (with bag)', ACCESSORIES, 660],
     ['해리슨 쿨러 42L', 'Harrison Cooler 42L', ACCESSORIES, 5900],
+    ['피타 23 그라운드시트', 'PYTHA 23 Ground Sheet', ACCESSORIES],
   ],
 
   // veracamp.com
@@ -6345,6 +6371,11 @@ const catalog: { [brand: string]: Row[] } = {
     ['에스락 테이블', 'S-Lock Table', TABLE, 4300],
     ['베르사 테이블 2.5', 'Versa Table 2.5', TABLE, 5500],
     ['와이즈 테이블', 'Wise Table', TABLE],
+    ['스마트 콤보 그라운드시트', 'Smart Combo Ground Sheet', ACCESSORIES],
+    ['스마트5 그랜드 뷰 그라운드시트', 'Smart 5 Grand View Ground Sheet', ACCESSORIES],
+    ['스마트4 그라운드시트', 'Smart 4 Ground Sheet', ACCESSORIES],
+    ['스마트3 그라운드시트', 'Smart 3 Ground Sheet', ACCESSORIES],
+    ['스마트 티피 그라운드시트', 'Smart TP Ground Sheet', ACCESSORIES],
   ],
 
   // kzmmall.com
@@ -6365,6 +6396,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['컨투어 릴렉스 체어', 'Contour Relax Chair', CHAIR, 4600],
     ['필드 컴팩트 체어', 'Field Compact Chair', CHAIR, 1800],
     ['원 TX 테이블 L', 'One TX Table L', TABLE, 7600],
+    ['고틀랜드 쉘 하우스 풀 그라운드시트', 'Gotland Shell House Full Ground Sheet', ACCESSORIES],
   ],
 
   // snowline.co.kr
@@ -6436,6 +6468,18 @@ const catalog: { [brand: string]: Row[] } = {
     ['아크틱플러프 2000', 'Arctic Fluff 2000', SLEEPING_BAG, 2700],
     ['4세대 원터치 에어침대 더블', '4th Gen One Touch Air Bed Double', MAT],
     ['엑시쿠시 리클라이너 체어', 'Exi-Cushy Reclining Chair', CHAIR, 5600],
+    ['이지벙커 프로 440 그라운드시트', 'Easy Bunker Pro 440 Ground Sheet', ACCESSORIES, 1600],
+    ['이지캐빈 미니 그라운드시트', 'Easy Cabin Mini Ground Sheet', ACCESSORIES, 1400],
+    ['이지벙커 프로 650 그라운드시트', 'Easy Bunker Pro 650 Ground Sheet', ACCESSORIES],
+    ['이지벙커 그라운드시트', 'Easy Bunker Ground Sheet', ACCESSORIES],
+    ['이지캐빈 그라운드시트', 'Easy Cabin Ground Sheet', ACCESSORIES],
+    ['이지캐빈 프로 그라운드시트', 'Easy Cabin Pro Ground Sheet', ACCESSORIES],
+    ['이지트레인 프로 그라운드시트', 'Easy Train Pro Ground Sheet', ACCESSORIES],
+    ['스테고 돔쉘터 그라운드시트', 'Stego Dome Shelter Ground Sheet', ACCESSORIES],
+    ['안킬로 돔쉘터 그라운드시트', 'Ankylo Dome Shelter Ground Sheet', ACCESSORIES],
+    ['인베이더 쉘터 그라운드시트', 'Invader Shelter Ground Sheet', ACCESSORIES],
+    ['테고 1.5P 그라운드시트', 'Tego 1.5P Ground Sheet', ACCESSORIES],
+    ['이지팝 풋프린트', 'Easy Pop Footprint', ACCESSORIES],
   ],
 
   // idoogen.com
@@ -6456,6 +6500,17 @@ const catalog: { [brand: string]: Row[] } = {
     ['마운트프로 L', 'Mount Pro L', TENT, 8730],
     ['마운트프로 MAX', 'Mount Pro MAX', TENT, 11400],
     ['마운트프로 L 리빙', 'Mount Pro L Living', TENT],
+    ['원터치텐트 그라운드시트 3-4인용', 'Pop-up Tent Ground Sheet 3-4P', ACCESSORIES, 416],
+    ['원터치텐트 그라운드시트 4-5인용 A (슈퍼빅)', 'Pop-up Tent Ground Sheet 4-5P A (Super Big)', ACCESSORIES, 640],
+    ['원터치텐트 그라운드시트 4-5인용 B (메가5·메가스위트·오페라스위트)', 'Pop-up Tent Ground Sheet 4-5P B (Mega 5, Mega Suite, Opera Suite)', ACCESSORIES, 640],
+    ['원터치텐트 그라운드시트 대형 C (테라4)', 'Pop-up Tent Ground Sheet Large C (Terra 4)', ACCESSORIES, 490],
+    ['원터치텐트 그라운드시트 대형 D (자이언트·테라6)', 'Pop-up Tent Ground Sheet Large D (Giant, Terra 6)', ACCESSORIES, 610],
+    ['원터치텐트 그라운드시트 대형 E (마운트프로 S)', 'Pop-up Tent Ground Sheet Large E (Mount Pro S)', ACCESSORIES, 850],
+    ['원터치텐트 그라운드시트 대형 E (마운트프로 L)', 'Pop-up Tent Ground Sheet Large E (Mount Pro L)', ACCESSORIES, 1400],
+    ['원터치텐트 그라운드시트 대형 E (마운트프로 MAX)', 'Pop-up Tent Ground Sheet Large E (Mount Pro MAX)', ACCESSORIES, 1300],
+    ['원터치텐트 그라운드시트 육각형 (오토6)', 'Pop-up Tent Ground Sheet Hexagon (Auto 6)', ACCESSORIES, 540],
+    ['원터치텐트 그라운드시트 육각형 (오토8)', 'Pop-up Tent Ground Sheet Hexagon (Auto 8)', ACCESSORIES, 560],
+    ['원터치텐트 그라운드시트 사각형 (오토4)', 'Pop-up Tent Ground Sheet Square (Auto 4)', ACCESSORIES, 450],
   ],
 
   // idoogen.com
@@ -6476,6 +6531,29 @@ const catalog: { [brand: string]: Row[] } = {
     ['자충 매트 싱글 8cm', 'Self-Inflating Mat Single 8cm', MAT, 3700],
     ['벌크 암체어', 'Bulk Armchair', CHAIR, 2000],
     ['아코디언 LP 체어', 'Accordion LP Chair', CHAIR, 1030],
+    ['옥타곤 매머드 그라운드시트', 'Octagon Mammoth Ground Sheet', ACCESSORIES, 1600],
+    ['파노브 스냅돔 그라운드시트', 'Panov Snap Dome Ground Sheet', ACCESSORIES, 1300],
+    ['반타곤 인피니티·옥타곤 반타 그라운드시트', 'Vantagon Infinity & Octagon Vanta Ground Sheet', ACCESSORIES],
+    ['옥타곤 MAX·반타곤 MAX 일반형 그라운드시트', 'Octagon MAX & Vantagon MAX Standard Ground Sheet', ACCESSORIES],
+    ['옥타곤 MAX·반타곤 MAX 그라운드시트', 'Octagon MAX & Vantagon MAX Ground Sheet', ACCESSORIES],
+    ['옥타곤 게르 그라운드시트', 'Octagon Ger Ground Sheet', ACCESSORIES],
+    ['옥타곤 게르 일반형 그라운드시트', 'Octagon Ger Standard Ground Sheet', ACCESSORIES],
+    ['아마데우스 T4 그라운드시트', 'Amadeus T4 Ground Sheet', ACCESSORIES],
+    ['아마데우스 MAX·레볼루션 그라운드시트', 'Amadeus MAX & Revolution Ground Sheet', ACCESSORIES],
+    ['아마데우스 그라운드시트', 'Amadeus Ground Sheet', ACCESSORIES],
+    ['모빌리티 X 그라운드시트', 'Mobility X Ground Sheet', ACCESSORIES],
+    ['라운지 타프스크린·슈페리어 그라운드시트', 'Lounge Tarp Screen & Superior Ground Sheet', ACCESSORIES],
+    ['A3 그라운드시트', 'A3 Ground Sheet', ACCESSORIES],
+    ['A5 그라운드시트', 'A5 Ground Sheet', ACCESSORIES],
+    ['A2 차박텐트 그라운드시트', 'A2 Car Tent Ground Sheet', ACCESSORIES],
+    ['A2·A3 차박텐트 공용 그라운드시트', 'A2 & A3 Car Tent Ground Sheet', ACCESSORIES],
+    ['반타곤 인피니티·옥타곤 반타 프론트 도어형 타포린 그라운드시트', 'Vantagon Infinity & Octagon Vanta Front Door Tarpaulin Ground Sheet', ACCESSORIES],
+    ['옥타곤 MAX·반타곤 MAX 프론트 도어형 타포린 그라운드시트', 'Octagon MAX & Vantagon MAX Front Door Tarpaulin Ground Sheet', ACCESSORIES],
+    ['스타피쉬 타포린 그라운드시트', 'Starfish Tarpaulin Ground Sheet', ACCESSORIES],
+    ['아마데우스 MAX 레볼루션 베스티블 타포린 그라운드시트', 'Amadeus MAX Revolution Vestibule Tarpaulin Ground Sheet', ACCESSORIES],
+    ['아마데우스 MAX·레볼루션 하프 타포린 그라운드시트', 'Amadeus MAX & Revolution Half Tarpaulin Ground Sheet', ACCESSORIES],
+    ['아마데우스 하프 타포린 그라운드시트', 'Amadeus Half Tarpaulin Ground Sheet', ACCESSORIES],
+    ['아마데우스 MAX 스페이스 하프 타포린 그라운드시트', 'Amadeus MAX Space Half Tarpaulin Ground Sheet', ACCESSORIES],
   ],
 
   // brooklynworks.co.kr
@@ -6495,6 +6573,9 @@ const catalog: { [brand: string]: Row[] } = {
     ['오프 테이블', 'Off Table', TABLE, 1900],
     ['1초 폴딩 테이블', '1 Second Folding Table', TABLE, 2100],
     ['원폴딩 테이블', 'One Folding Table', TABLE, 6400],
+    ['게이트웨이 쉘터 그라운드시트', 'Gateway Shelter Ground Sheet', ACCESSORIES, 1000],
+    ['게이트웨이 텐트 그라운드시트', 'Gateway Tent Ground Sheet', ACCESSORIES, 600],
+    ['팝업 도킹 텐트 그라운드시트', 'Pop-up Docking Tent Ground Sheet', ACCESSORIES],
   ],
 
   // arctictalo.com
@@ -6562,6 +6643,15 @@ const catalog: { [brand: string]: Row[] } = {
     ['토파즈 300', 'Topaz 300', TENT, 12700],
     ['비비', 'Bivy', TENT, 2500],
     ['헥사타프 XL-300 프로', 'Hexatarp XL-300 Pro', TARP, 6900],
+    ['리오그란데 그라운드시트', 'Riogrande Ground Sheet', ACCESSORIES],
+    ['에코 300 그라운드시트', 'Echo 300 Ground Sheet', ACCESSORIES],
+    ['썬렉스 그라운드시트', 'Sunrex Ground Sheet', ACCESSORIES],
+    ['빅토리 그라운드시트', 'Victory Ground Sheet', ACCESSORIES],
+    ['빅돔 S 그라운드시트', 'Bigdome-S Ground Sheet', ACCESSORIES],
+    ['어드벤쳐 3 그라운드시트 (GS-2118)', 'Adventure-3 Ground Sheet (GS-2118)', ACCESSORIES],
+    ['어드벤쳐 6·클릭돔 그라운드시트 (GSP-2722)', 'Adventure-6 & Click Dome Ground Sheet (GSP-2722)', ACCESSORIES],
+    ['콩코드 400 그라운드시트 (GSP-2824)', 'Concord-400 Ground Sheet (GSP-2824)', ACCESSORIES],
+    ['토파즈 300 그라운드시트 (GSP-3024)', 'Topaz 300 Ground Sheet (GSP-3024)', ACCESSORIES],
   ],
 
   // campingkan.com
@@ -6606,6 +6696,21 @@ const catalog: { [brand: string]: Row[] } = {
     ['투웨이 릴렉스 체어', 'Two Way Relax Chair', CHAIR, 6000],
     ['루카 경량 체어', 'Luca Lightweight Chair', CHAIR, 1500],
     ['플렉시오 테이블', 'Flexio Table', TABLE],
+    ['에어텐트 5.8 그라운드시트', 'Air Tent 5.8 Ground Sheet', ACCESSORIES],
+    ['에어텐트 8.0 그라운드시트', 'Air Tent 8.0 Ground Sheet', ACCESSORIES],
+    ['에어텐트 10.0 그라운드시트', 'Air Tent 10.0 Ground Sheet', ACCESSORIES],
+    ['에어텐트 13.6 그라운드시트', 'Air Tent 13.6 Ground Sheet', ACCESSORIES],
+    ['파밀리아 그라운드시트', 'Familia Ground Sheet', ACCESSORIES],
+    ['허브쉘터 그라운드시트', 'Hub Shelter Ground Sheet', ACCESSORIES],
+    ['허브쉘터 프로 그라운드시트', 'Hub Shelter Pro Ground Sheet', ACCESSORIES],
+    ['웨이브 그라운드시트', 'Wave Ground Sheet', ACCESSORIES],
+    ['로프트 그라운드시트', 'Loft Ground Sheet', ACCESSORIES],
+    ['하베나 그라운드시트', 'Havena Ground Sheet', ACCESSORIES],
+    ['유스토나 그라운드시트', 'Yustona Ground Sheet', ACCESSORIES],
+    ['베스토나 그라운드시트', 'Vestona Ground Sheet', ACCESSORIES],
+    ['루미 그라운드시트', 'Lumi Ground Sheet', ACCESSORIES],
+    ['오로라 4m 그라운드시트', 'Aurora 4 m Ground Sheet', ACCESSORIES],
+    ['오로라 5m 그라운드시트', 'Aurora 5 m Ground Sheet', ACCESSORIES],
   ],
 
   // kolonmall.com
@@ -7717,6 +7822,8 @@ const catalog: { [brand: string]: Row[] } = {
     ['티타늄 알로이 압핀형 팩 (1개)', 'Titanium Alloy Pin Peg (Single)', ACCESSORIES, 16],
     ['서포트 폴 150~180cm (1개)', 'Support Pole 150-180cm (Single)', ACCESSORIES, 412],
     ['티타늄 알로이 망치-괭이', 'Titanium Alloy Hammer Pick', ACCESSORIES, 96],
+    ['초경량 그라운드시트 1인용', 'Ultralight Ground Sheet 1P', ACCESSORIES, 95],
+    ['초경량 그라운드시트 2인용', 'Ultralight Ground Sheet 2P', ACCESSORIES, 150],
   ],
 
   // soto.shinfuji.co.jp, sotooutdoors.com
@@ -8650,6 +8757,8 @@ const catalog: { [brand: string]: Row[] } = {
     ['멀티 팬 M', 'Multi Fan M', ACCESSORIES, 553],
     ['멀티 팬 L', 'Multi Fan L', ACCESSORIES, 1139],
     ['듀얼 스탠드 미니 세트', 'Dual Stand Mini Set', ACCESSORIES, 228],
+    ['스퀘어 X 풋프린트 풀사이즈', 'SQUARE-X Footprint Full Size', ACCESSORIES],
+    ['스퀘어 X 풋프린트 하프사이즈', 'SQUARE-X Footprint Half Size', ACCESSORIES],
   ],
 
   // 공개한 무게를 찾지 못했다
