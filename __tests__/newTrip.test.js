@@ -121,3 +121,50 @@ it('장소를 고르면 이름에 붙고, 지우면 빠진다', async () => {
   await app.press('icon:close-circle');
   expect(['이름은 백패킹', '장소 고르기'].map(app.has)).toEqual([true, true]);
 });
+
+describe('지난번 기록', () => {
+  const start = async notes => {
+    saveTrips(past('recent', 11, notes));
+    app = await screens.open('새 캠핑');
+    await pickDates();
+  };
+
+  it('안 쓴 장비는 빼고 시작하고, 표시를 끄면 도로 들어간다', async () => {
+    await start({ unusedGearIds: ['g2'] });
+    expect(app.has('1개로 짐 목록 만들기')).toBe(true);
+    await app.press('지난번에 안 쓴 1개는 빼기');
+    expect(app.has('2개로 짐 목록 만들기')).toBe(true);
+    await app.press('지난번에 안 쓴 1개는 빼기');
+    await app.press('1개로 짐 목록 만들기');
+    expect(created('recent').packing).toEqual(['g3']);
+  });
+
+  it('안 쓴 가방을 빼도 안에 있던 장비는 남는다', async () => {
+    await start({ unusedGearIds: ['g3'] });
+    await app.press('1개로 짐 목록 만들기');
+    expect(created('recent').packing).toEqual(['g2']);
+  });
+
+  it('아쉬웠던 것을 넣는다. 가진 장비면 그대로 쓰고, 없으면 장비에 새로 더한다', async () => {
+    await start({ missed: ['핫팩', 'Tent-1', 'tarp-1'] });
+    expect(app.has('아쉬웠던 핫팩, Tent-1도 넣기')).toBe(true);
+    await app.press('4개로 짐 목록 만들기');
+    const added = Object.values(fake.read(`${U}/gears`)).filter(g => !['g1', 'g2', 'g3'].includes(g.id));
+    expect(added).toEqual([expect.objectContaining({ name: '핫팩', category: 'ETC', weight: 0 })]);
+    expect(created('recent').packing).toEqual([added[0].id, 'g1', 'g2<g3', 'g3'].sort());
+    expect(app.has('4개 남음')).toBe(true);
+  });
+
+  it('넣지 않기로 하면 장비도 새로 생기지 않는다', async () => {
+    await start({ missed: ['핫팩'] });
+    await app.press('아쉬웠던 핫팩도 넣기');
+    await app.press('2개로 짐 목록 만들기');
+    expect(Object.keys(fake.read(`${U}/gears`))).toHaveLength(3);
+  });
+
+  it('다른 목록을 고르면 묻지 않는다', async () => {
+    await start({ unusedGearIds: ['g2'], missed: ['핫팩'] });
+    await app.press('tpl-1');
+    expect(app.texts().filter(s => s.includes('지난번에') || s.includes('아쉬웠던'))).toEqual([]);
+  });
+});

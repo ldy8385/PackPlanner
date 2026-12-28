@@ -54,6 +54,21 @@ describe('짐 목록 고르기', () => {
     expect(app.has('목록 가져오기')).toBe(false);
   });
 
+  it('지난번 기록이 있는 목록을 가져올 때는 그대로 가져올지 묻는다', async () => {
+    const noted = { ...past('a', 11), unusedGearIds: ['g2'], missed: ['핫팩'] };
+    const bring = async answer => {
+      saveTrips(noted, plan('p1', at(12, 31), at(12, 31)));
+      app = await screens.open('목록 가져오기', 'plan-a');
+      expect(app.has('안 쓴 장비 1개를 뺍니다.\n아쉬웠던 것을 넣습니다: 핫팩')).toBe(true);
+      await app.press(answer);
+      const gears = fake.read(`${U}/gears`);
+      return Object.values(fake.read(`${U}/plans/p1/items`)).map(i => gears[i.gearId].name);
+    };
+    expect(await bring('기록대로 바꾸기')).toEqual(['핫팩']);
+    await app.close();
+    expect(await bring('그대로 가져오기')).toEqual(['tarp-1']);
+  });
+
   it('짐이 없는 캠핑 상세에서도 가져올 수 있고, 가져올 것이 없으면 단추가 안 나온다', async () => {
     fake.write(`${U}/plans/p1/items`, []);
     app = await screens.open('plan-p1', '목록 가져오기', 'tpl-1');

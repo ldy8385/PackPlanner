@@ -13,7 +13,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { formatDateRange } from '../utils/date';
 import { countAllItems, formatWeight } from '../utils/gearHierarchy';
-import { getPackingSources, PackingSource, toPastSource } from '../utils/packingSources';
+import { getMissedItems, getPackingSources, PackingSource, toPastSource, withoutUnused } from '../utils/packingSources';
 import { getSubAddress } from '../utils/place';
 import { splitTrips, suggestTripName } from '../utils/trips';
 
@@ -27,7 +27,8 @@ interface TripFormScreenProps {
   gears: Gear[];
   /** 지난 캠핑과 템플릿을 모두 펼쳐 놓고 하나를 고르게 한다 */
   onBrowse: (onPick: (source: PackingSource) => void) => void;
-  onSave: (plan: Plan) => void;
+  /** newGears 는 아쉬웠던 것을 담느라 새로 만든 장비 */
+  onSave: (plan: Plan, newGears: Gear[]) => void;
   onCancel: () => void;
 }
 
@@ -59,6 +60,9 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
   const [chosen, setChosen] = useState<PackingSource | 'empty' | null>(() =>
     repeating ? toPastSource(repeating, gears) : null,
   );
+  // 지난번 기록이 있으면 안 쓴 장비는 빼고 아쉬웠던 것은 넣고 시작한다
+  const [skipUnused, setSkipUnused] = useState(true);
+  const [addMissed, setAddMissed] = useState(true);
   const [showCalendar, setShowCalendar] = useState(false);
   const [showPlaces, setShowPlaces] = useState(false);
 
@@ -75,7 +79,9 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
     choose('template', sources.templates[0]),
   ].filter((s): s is PackingSource => !!s);
   const selected = chosen || options[0] || 'empty';
-  const items = selected === 'empty' ? [] : selected.items;
+  const source = selected === 'empty' ? undefined : selected;
+  const items = source ? (skipUnused ? withoutUnused(source) : source.items) : [];
+  const count = countAllItems(items).total + (source && addMissed ? source.missed.length : 0);
 
   const autoName = suggestTripName(location, t(`planType.${type}`));
   const address = getSubAddress(location || undefined);
@@ -86,6 +92,7 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
       setShowCalendar(true);
       return;
     }
+    const missed = !editing && source && addMissed ? getMissedItems(source, gears) : { items: [], newGears: [] };
     onSave({
       // 이 화면에서 다루지 않는 값(사진 등)을 잃지 않도록 원본 위에 덮어쓴다
       ...editing,
@@ -98,9 +105,9 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
       type,
       description: memo,
       createdAt: editing?.createdAt || new Date(),
-      items: editing?.items || items,
+      items: editing?.items || [...items, ...missed.items],
       isCompleted: editing?.isCompleted || false,
-    });
+    }, missed.newGears);
   };
 
   const field = [styles.field, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }];
@@ -116,6 +123,24 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
       outlineColor={colors.outlineVariant}
       outlineStyle={styles.outline}
     />
+  );
+
+  const renderOption = (label: string, checked: boolean, onChange: (checked: boolean) => void) => (
+    <TouchableOpacity
+      style={[styles.option, { backgroundColor: colors.surface }]}
+      activeOpacity={0.7}
+      accessibilityRole="checkbox"
+      accessibilityState={{ checked }}
+      onPress={() => onChange(!checked)}>
+      <Icon
+        name={checked ? 'checkbox-marked-outline' : 'checkbox-blank-outline'}
+        size={24}
+        color={checked ? colors.primary : colors.outline}
+      />
+      <Text variant="bodyLarge" style={[styles.optionText, { color: colors.onSurface }]}>
+        {label}
+      </Text>
+    </TouchableOpacity>
   );
 
   return (
@@ -216,20 +241,31 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
             <Text variant="titleMedium" style={[styles.question, { color: colors.onSurface }]}>
               {t('tripForm.startWith')}
             </Text>
-            {options.map(source => {
-              const { total, weight } = countAllItems(source.items);
+            {options.map(option => {
+              const { total, weight } = countAllItems(option.items);
+              const isSelected = selected === option;
               return (
                 <PackingSourceRow
-                  key={source.kind}
-                  icon={source.kind === 'past' ? 'history' : 'bookmark-outline'}
-                  title={source.name}
-                  note={t(source.kind === 'past' ? 'tripForm.fromPast' : 'tripForm.fromTemplate', {
+                  key={option.kind}
+                  icon={option.kind === 'past' ? 'history' : 'bookmark-outline'}
+                  title={option.name}
+                  note={t(option.kind === 'past' ? 'tripForm.fromPast' : 'tripForm.fromTemplate', {
                     count: total,
                     weight: formatWeight(weight),
                   })}
-                  selected={selected === source}
-                  onPress={() => setChosen(source)}
-                />
+                  selected={isSelected}
+                  onPress={() => setChosen(option)}>
+                  {isSelected &&
+                    option.unusedItemIds.length > 0 &&
+                    renderOption(
+                      t('tripForm.skipUnused', { count: option.unusedItemIds.length }),
+                      skipUnused,
+                      setSkipUnused,
+                    )}
+                  {isSelected &&
+                    option.missed.length > 0 &&
+                    renderOption(t('tripForm.addMissed', { names: option.missed.join(', ') }), addMissed, setAddMissed)}
+                </PackingSourceRow>
               );
             })}
             <PackingSourceRow
@@ -255,8 +291,8 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
           onPress={save}>
           {editing
             ? t('common.save')
-            : items.length > 0
-            ? t('tripForm.create', { count: countAllItems(items).total })
+            : count > 0
+            ? t('tripForm.create', { count })
             : t('tripForm.createEmpty')}
         </Button>
       </View>
@@ -297,6 +333,8 @@ const styles = StyleSheet.create({
   types: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
   type: { borderRadius: 22, borderWidth: 1 },
   memo: { minHeight: 120 },
+  option: { flexDirection: 'row', alignItems: 'center', minHeight: 48, borderRadius: 10, paddingHorizontal: 12, paddingVertical: 8, marginHorizontal: 12, marginBottom: 12 },
+  optionText: { flex: 1, marginLeft: 12 },
   autoName: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   autoNameText: { flex: 1 },
   question: { fontWeight: '700', marginTop: 16, marginBottom: 12 },

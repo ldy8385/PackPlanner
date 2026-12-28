@@ -40,7 +40,7 @@ import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { useBackHandler } from './src/hooks/useBackHandler';
 import { DialogProvider, useDialog } from './src/contexts/DialogContext';
 import { firestoreService, getPhotoUrls } from './src/utils/firestore';
-import { PackingSource } from './src/utils/packingSources';
+import { getMissedItems, PackingSource, withoutUnused } from './src/utils/packingSources';
 import { splitTrips } from './src/utils/trips';
 import {
   addMissingItems,
@@ -393,7 +393,8 @@ const AppContent = () => {
   };
 
   // 새 계획 생성
-  const handleCreatePlan = (newPlan: Plan) => {
+  const handleCreatePlan = (newPlan: Plan, newGears: Gear[]) => {
+    newGears.forEach(addGear);
     setPlans([...plans, newPlan]);
     if (user) {
       saveInBackground(firestoreService.savePlan(user.uid, newPlan));
@@ -523,8 +524,31 @@ const AppContent = () => {
     open({
       name: 'pastTrips',
       onPick: source => {
-        changePlan(id, plan => ({ ...plan, items: addMissingItems(plan.items, source.items, gears) }));
-        setRoutes([{ name: 'trip', planId: id }]);
+        const bring = (items: PlanItem[], newGears: Gear[] = []) => {
+          newGears.forEach(addGear);
+          changePlan(id, plan => ({ ...plan, items: addMissingItems(plan.items, items, [...gears, ...newGears]) }));
+          setRoutes([{ name: 'trip', planId: id }]);
+        };
+        const { items, unusedItemIds, missed } = source;
+        if (unusedItemIds.length === 0 && missed.length === 0) {
+          bring(items);
+          return;
+        }
+        showConfirm({
+          title: t('camp.applyNotesTitle'),
+          message: [
+            unusedItemIds.length > 0 && t('camp.leaveOutUnused', { count: unusedItemIds.length }),
+            missed.length > 0 && t('camp.bringMissed', { names: missed.join(', ') }),
+          ].filter(Boolean).join('\n'),
+          icon: 'info',
+          confirmText: t('camp.applyNotes'),
+          cancelText: t('camp.bringAsIs'),
+          onConfirm: () => {
+            const added = getMissedItems(source, gears);
+            bring([...withoutUnused(source), ...added.items], added.newGears);
+          },
+          onCancel: () => bring(items),
+        });
       },
     });
 
