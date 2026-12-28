@@ -103,6 +103,16 @@ describe('장비 더하기', () => {
     expect(added()[0]).toMatchObject({ name: bag.ko, container: true });
   });
 
+  it('브랜드 단추는 가나다순이고 영문 이름은 그 뒤에 온다', () => {
+    const brands = [...new Set(gearPresets.map(p => p.brand))].map(b => manufacturerMap.get(b).ko);
+    const shown = app.texts().filter(s => brands.includes(s));
+    const latin = shown.findIndex(s => /^[a-z]/i.test(s));
+    expect(shown).toHaveLength(brands.length);
+    // 한글은 글자 번호 순서가 곧 가나다순이다
+    expect(shown.slice(0, latin)).toEqual(shown.slice(0, latin).sort());
+    expect(shown.slice(latin)).toEqual(['cayl', 'GSI', 'HMG', 'JR기어', 'MSR', 'NEMO', 'PHD', 'Rab', 'SOTO', 'ULA']);
+  });
+
   it('브랜드를 누르면 그 브랜드 제품만 나온다', async () => {
     await app.press('헬리녹스');
     const rows = app.texts().filter(s => /, [\d.]+k?g$/.test(s));

@@ -1,6 +1,6 @@
 import { GearCategory } from '../types';
 import { createMatcher, toSearchText } from '../utils/search';
-import { manufacturerMap } from './mockData';
+import { getManufacturerName, manufacturerMap } from './mockData';
 
 /**
  * '장비 더하기'에 나오는 제품 목록.
@@ -8592,7 +8592,17 @@ export const gearPresets: GearPreset[] = Object.entries(catalog).flatMap(
     })),
 );
 
-export const presetBrands: string[] = Object.keys(catalog);
+/** 제품이 있는 브랜드를 보이는 이름 순서로 늘어놓는다. 한글은 가나다순이고 영문은 그 뒤에 온다. */
+export const sortedBrands = (language: string): string[] => {
+  const order = (key: string) => {
+    const name = getManufacturerName(key, language).toLowerCase();
+    return (/^[가-힣]/.test(name) ? '0' : '1') + name;
+  };
+  return Object.keys(catalog)
+    .map(key => ({ key, order: order(key) }))
+    .sort((a, b) => (a.order < b.order ? -1 : 1))
+    .map(brand => brand.key);
+};
 
 // 등록된 브랜드 이름만으로는 찾지 못하는 다른 표기
 const brandAliases: { [brand: string]: string } = {

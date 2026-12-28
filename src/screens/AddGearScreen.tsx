@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Gear } from '../types';
 import ScreenHeader from '../components/ScreenHeader';
 import SearchBox from '../components/SearchBox';
-import { GearPreset, presetBrands, searchPresets } from '../data/gearPresets';
+import { GearPreset, searchPresets, sortedBrands } from '../data/gearPresets';
 import { getManufacturerName } from '../data/mockData';
 import { createGearId, formatGearWeight, holdsGear } from '../utils/gearHierarchy';
 
@@ -32,6 +32,7 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
   const [before] = useState(() => new Set(gears.map(g => g.id)));
   const addedCount = gears.filter(g => !before.has(g.id)).length;
   const results = useMemo(() => searchPresets(query), [query]);
+  const brands = useMemo(() => sortedBrands(i18n.language), [i18n.language]);
 
   const toggle = (preset: GearPreset) => {
     const { [preset.id]: gearId, ...others } = added;
@@ -60,7 +61,7 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
       keyboardShouldPersistTaps="handled"
       style={styles.brands}
       contentContainerStyle={styles.brandsContent}>
-      {presetBrands.map(brand => {
+      {brands.map(brand => {
         const name = getManufacturerName(brand, i18n.language);
         return (
           <TouchableOpacity
