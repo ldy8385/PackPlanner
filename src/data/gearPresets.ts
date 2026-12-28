@@ -2833,6 +2833,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['이스캐피스트 메쉬 버그 쉘터 더블', 'Escapist Mesh Bug Shelter Double', TENT],
     ['텔러스 TR3 메쉬 이너텐트', 'Telos TR3 Full Inner Mesh', TENT, 683],
     ['알토 TR1 메쉬 이너텐트', 'Alto TR1 Full Inner Mesh', TENT, 323],
+    ['알토 TR2 메쉬 이너텐트', 'Alto TR2 Full Inner Mesh', TENT, 410],
     ['이스캐피스트 타프 L', 'Escapist 15D Tarp L', TARP, 396],
     ['이스캐피스트 에보 타프 M (팩 제외)', 'Escapist Evo Tarp M (no stakes)', TARP, 260],
     ['이스캐피스트 에보 타프 L (팩 제외)', 'Escapist Evo Tarp L (no stakes)', TARP, 418],
