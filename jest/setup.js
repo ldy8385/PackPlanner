@@ -41,9 +41,6 @@ jest.mock('react-native-webview', () => ({ WebView: () => null }));
 jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn() }));
 jest.mock('react-native-share', () => ({ open: jest.fn() }));
 jest.mock('react-native-view-shot', () => ({ children }) => children);
-jest.mock('react-native-gesture-handler', () => ({
-  GestureHandlerRootView: ({ children }) => children,
-}));
 jest.mock('react-native-safe-area-context', () => {
   const insets = { top: 0, right: 0, bottom: 0, left: 0 };
   return {
