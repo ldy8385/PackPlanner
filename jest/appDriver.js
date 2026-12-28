@@ -23,6 +23,8 @@ export const launch = async () => {
 
   const nodes = label =>
     tree.root.findAll(n => n.type === 'Text' && textOf(n) === label);
+  const pickerMap = () =>
+    tree.root.findAll(n => n.props.onMessage && n.props.source?.html.includes('center-pin'))[0];
   const app = {
     has: label => nodes(label).length > 0,
     texts: () => tree.root.findAll(n => n.type === 'Text').map(textOf),
@@ -49,9 +51,12 @@ export const launch = async () => {
       const input = tree.root.findAll(n => n.props.placeholder === placeholder && n.props.onChangeText)[0];
       await act(async () => { input.props.onChangeText(value); });
     },
+    /** 장소 고르는 창의 지도가 처음 보여 주는 가운데 좌표 */
+    mapCenter: () =>
+      pickerMap().props.source.html.match(/center = \{ lat: ([\d.]+), lng: ([\d.]+)/).slice(1).map(Number),
     /** 지도가 멈춘 뒤 가운데 좌표를 알려 오는 것을 흉내 낸다 */
     moveMap: async (lat, lng) => {
-      const map = tree.root.findAll(n => n.props.onMessage && n.props.source?.html.includes('center-pin'))[0];
+      const map = pickerMap();
       const data = JSON.stringify({ type: 'centerChanged', lat, lng });
       await act(async () => { map.props.onMessage({ nativeEvent: { data } }); await wait(550); });
     },

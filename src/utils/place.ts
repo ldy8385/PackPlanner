@@ -4,7 +4,9 @@ import {Location} from '../types';
  * 이름 밑에 따로 보여 줄 주소. 지도에서 고른 곳과 예전에 저장한 계획은
  * 이름 자리에도 주소가 들어 있어, 같은 글자를 두 번 보여 주지 않는다.
  */
-export const getSubAddress = (location?: Location): string | undefined =>
+export const getSubAddress = (
+  location?: Pick<Location, 'name' | 'address'>,
+): string | undefined =>
   location?.address && location.address !== location.name
     ? location.address
     : undefined;

@@ -254,6 +254,7 @@ export default {
     searching: '검색 중...',
     searchForPlace: '장소를 검색하세요',
     noResults: '결과를 찾을 수 없습니다',
+    searchFailed: '장소를 검색하지 못했습니다.\n잠시 후 다시 검색해 주세요.',
     select: '선택',
     tabSearch: '검색',
     tabMap: '지도에서 선택',

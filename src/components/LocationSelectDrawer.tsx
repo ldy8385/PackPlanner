@@ -14,7 +14,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { KAKAO_API_KEY } from '../config/apiKeys';
 import { Location } from '../types';
-import { isSameSpot } from '../utils/place';
+import { getSubAddress, isSameSpot } from '../utils/place';
 import KakaoMap, { KakaoMapHandle } from './KakaoMap';
 
 interface LocationSelectDrawerProps {
@@ -22,13 +22,18 @@ interface LocationSelectDrawerProps {
   onClose: () => void;
   onSelect: (location: Location) => void;
   initialQuery?: string;
+  /** 이미 고른 장소. 있으면 지도가 여기서 시작한다 */
+  initialLocation?: Location | null;
 }
+
+const SEOUL = { latitude: 37.5665, longitude: 126.978 };
 
 const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
   visible,
   onClose,
   onSelect,
   initialQuery = '',
+  initialLocation,
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
@@ -36,11 +41,13 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
   const [searchResults, setSearchResults] = useState<Location[]>([]);
   const [isSearching, setIsSearching] = useState(false);
   const [showResults, setShowResults] = useState(false);
+  const [searchFailed, setSearchFailed] = useState(false);
+  const searchDebounceRef = useRef<NodeJS.Timeout>();
 
   // 지도 상태 (좌표는 ref로 관리 → 리렌더링 방지)
   const mapRef = useRef<KakaoMapHandle>(null);
-  const mapLatRef = useRef(37.5665);
-  const mapLngRef = useRef(126.978);
+  const mapLatRef = useRef(SEOUL.latitude);
+  const mapLngRef = useRef(SEOUL.longitude);
   const [address, setAddress] = useState('');
   const [isLoadingAddress, setIsLoadingAddress] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
@@ -58,13 +65,21 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
       setShowResults(false);
       setAddress('');
       setHasInteracted(false);
-      placeRef.current = null;
-      setIsOnPlace(false);
+      placeRef.current = initialLocation || null;
+      if (initialLocation) {
+        showPlace(initialLocation);
+      } else {
+        mapLatRef.current = SEOUL.latitude;
+        mapLngRef.current = SEOUL.longitude;
+        setIsOnPlace(false);
+      }
       if (initialQuery.length >= 2) {
         searchLocation(initialQuery);
-        setShowResults(true);
+        // 고른 장소가 있으면 목록이 지도를 가리지 않게 두고, 검색칸을 누를 때 보여 준다
+        setShowResults(!initialLocation);
       }
     }
+    return () => clearTimeout(searchDebounceRef.current);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
@@ -74,42 +89,44 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
       return;
     }
     setIsSearching(true);
+    setSearchFailed(false);
     try {
       const response = await fetch(
         `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&size=10`,
         { headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` } },
       );
       const data = await response.json();
-      if (data.documents) {
-        setSearchResults(
-          data.documents.map((place: any) => ({
-            name: place.place_name,
-            address: place.address_name,
-            latitude: parseFloat(place.y),
-            longitude: parseFloat(place.x),
-            placeId: place.id,
-          })),
-        );
-      }
+      // 요청이 거절되면 documents 없이 오류 내용만 온다
+      if (!data.documents) throw new Error(data.message);
+      setSearchResults(
+        data.documents.map((place: any) => ({
+          name: place.place_name,
+          address: place.address_name,
+          latitude: parseFloat(place.y),
+          longitude: parseFloat(place.x),
+          placeId: place.id,
+        })),
+      );
     } catch {
       setSearchResults([]);
+      setSearchFailed(true);
     } finally {
       setIsSearching(false);
     }
   }, []);
 
-  // Debounce search
-  useEffect(() => {
-    if (!searchQuery || searchQuery.length < 2) {
+  // 글자를 직접 고쳤을 때만 찾는다. 결과를 골라 검색칸이 바뀔 때는 찾지 않는다.
+  const handleChangeQuery = (text: string) => {
+    setSearchQuery(text);
+    clearTimeout(searchDebounceRef.current);
+    if (text.length < 2) {
       setSearchResults([]);
+      setShowResults(false);
       return;
     }
-    const timer = setTimeout(() => {
-      searchLocation(searchQuery);
-      setShowResults(true);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [searchQuery, searchLocation]);
+    setShowResults(true);
+    searchDebounceRef.current = setTimeout(() => searchLocation(text), 300);
+  };
 
   // 역지오코딩
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
@@ -163,6 +180,7 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
 
   // 검색 결과 선택 → 지도 이동
   const handleSelectResult = (location: Location) => {
+    clearTimeout(searchDebounceRef.current);
     placeRef.current = location;
     showPlace(location);
     setShowResults(false);
@@ -203,8 +221,8 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
           <View style={styles.mapArea}>
             <KakaoMap
               ref={mapRef}
-              latitude={37.5665}
-              longitude={126.978}
+              latitude={(initialLocation || SEOUL).latitude}
+              longitude={(initialLocation || SEOUL).longitude}
               height={0}
               interactive
               showCenterPin
@@ -220,16 +238,12 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
                   placeholder={t('location.searchPlaceholder')}
                   placeholderTextColor={theme.colors.outline}
                   value={searchQuery}
-                  onChangeText={(text) => {
-                    setSearchQuery(text);
-                    if (text.length >= 2) setShowResults(true);
-                    else setShowResults(false);
-                  }}
+                  onChangeText={handleChangeQuery}
                   onFocus={() => { if (searchResults.length > 0) setShowResults(true); }}
                   autoCapitalize="none"
                 />
                 {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => { setSearchQuery(''); setShowResults(false); }}>
+                  <TouchableOpacity onPress={() => handleChangeQuery('')}>
                     <Icon name="close-circle" size={20} color={theme.colors.outline} />
                   </TouchableOpacity>
                 )}
@@ -266,8 +280,8 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
                     />
                   ) : (
                     <View style={styles.dropdownLoading}>
-                      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                        {t('location.noResults')}
+                      <Text variant="bodySmall" style={[styles.dropdownMessage, { color: theme.colors.onSurfaceVariant }]}>
+                        {t(searchFailed ? 'location.searchFailed' : 'location.noResults')}
                       </Text>
                     </View>
                   )}
@@ -293,7 +307,7 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
                     <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={2}>
                       {placeName || address || `${mapLatRef.current.toFixed(5)}, ${mapLngRef.current.toFixed(5)}`}
                     </Text>
-                    {!!placeName && !!address && (
+                    {!!placeName && !!getSubAddress({ name: placeName, address }) && (
                       <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
                         {address}
                       </Text>
@@ -394,6 +408,9 @@ const styles = StyleSheet.create({
   },
   dropdownList: {
     maxHeight: 220,
+  },
+  dropdownMessage: {
+    textAlign: 'center',
   },
   dropdownLoading: {
     padding: 16,

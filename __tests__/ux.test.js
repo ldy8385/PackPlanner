@@ -443,6 +443,64 @@ describe('장소', () => {
     expect(saved().destination).toBe(ADDRESS);
     expect(saved().location).toEqual(location);
   });
+
+  it('고른 뒤에는 검색 목록이 다시 펼쳐지지 않고, 글자를 고치면 다시 찾는다', async () => {
+    await editPlan();
+    await pickPlace();
+    await app.wait(400);
+    // 아래쪽 안내에 하나만 있고 목록에는 없다
+    expect(app.texts().filter(s => s === NAME)).toHaveLength(1);
+    await app.type('장소 검색...', '선자');
+    await app.wait(400);
+    expect(app.texts().filter(s => s === NAME)).toHaveLength(2);
+  });
+
+  it('검색이 실패한 것과 결과가 없는 것을 구분해서 알려 준다', async () => {
+    const FAILED = '장소를 검색하지 못했습니다.\n잠시 후 다시 검색해 주세요.';
+    const NONE = '결과를 찾을 수 없습니다';
+    const search = async reply => {
+      global.fetch = jest.fn(reply);
+      await app.type('장소 검색...', `선자령${Math.random()}`);
+      await app.wait(400);
+      return [FAILED, NONE].map(app.has);
+    };
+    await editPlan();
+    await app.press('목적지 선택');
+    expect(await search(async () => ({ json: async () => ({ errorType: 'ApiError' }) }))).toEqual([true, false]);
+    expect(await search(async () => ({ json: async () => ({ documents: [] }) }))).toEqual([false, true]);
+    expect(await search(async () => { throw new Error('offline'); })).toEqual([true, false]);
+  });
+
+  it('저장한 장소를 다시 열면 지도가 그곳에서 시작하고, 그대로 고르면 바뀌는 것이 없다', async () => {
+    const location = { name: NAME, address: ADDRESS, latitude: 37.72, longitude: 128.75 };
+    fake.write(`${U}/plans/p1/destination`, NAME);
+    fake.write(`${U}/plans/p1/location`, location);
+    await editPlan();
+    await app.press(NAME);
+    await app.wait(400);
+    expect(app.mapCenter()).toEqual([37.72, 128.75]);
+    // 뒤의 수정 화면과 아래쪽 안내에만 있고, 목록이 지도를 가리지 않는다
+    expect(app.texts().filter(s => s === NAME)).toHaveLength(2);
+    await app.press('선택');
+    await app.press('계획 저장');
+    expect(saved().location).toEqual(location);
+  });
+
+  it('장소가 없으면 지도는 서울에서 시작한다', async () => {
+    await editPlan();
+    await app.press('목적지 선택');
+    expect(app.mapCenter()).toEqual([37.5665, 126.978]);
+  });
+});
+
+it('달력은 고른 시작일이 있는 달로 열린다', async () => {
+  const start = new Date(2027, 1, 10, 12).toISOString();
+  fake.write(`${U}/plans/p1`, plan('p1', start, start));
+  await openPlan();
+  await app.press('icon:pencil');
+  await app.press('2027년 2월 10일');
+  expect(['2월', '2027'].map(app.has)).toEqual([true, true]);
+  expect(app.has('12월')).toBe(false);
 });
 
 it('한국어에서는 달력의 달과 요일도 한국어로 나온다', async () => {

@@ -255,6 +255,7 @@ export default {
     searching: 'Searching...',
     searchForPlace: 'Search for a place',
     noResults: 'No results found',
+    searchFailed: 'Place search failed.\nPlease try again in a moment.',
     select: 'Select',
     tabSearch: 'Search',
     tabMap: 'Pick on Map',

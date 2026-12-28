@@ -294,6 +294,7 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
                   {...calendarHeader}
                   startFromMonday={false}
                   allowRangeSelection={true}
+                  initialDate={startDate || undefined}
                   selectedStartDate={startDate || undefined}
                   selectedEndDate={endDate || undefined}
                   onDateChange={(date, type) => {
@@ -391,6 +392,7 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
         onClose={() => setShowLocationDrawer(false)}
         onSelect={handleSelectLocation}
         initialQuery={destination}
+        initialLocation={selectedLocation}
       />
     </View>
   );
