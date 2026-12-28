@@ -12,6 +12,23 @@ export const fromDateKey = (key: string): Date => {
   return new Date(year, month - 1, day);
 };
 
+/** 앱에서 고른 언어로 날짜를 적는다. 기기 언어는 따르지 않는다. */
+export const formatDate = (
+  date: Date,
+  language: string,
+  options: Intl.DateTimeFormatOptions = {month: 'short', day: 'numeric'},
+): string =>
+  date.toLocaleDateString(language === 'ko' ? 'ko-KR' : 'en-US', options);
+
+export const formatDateRange = (
+  start: Date,
+  end: Date,
+  language: string,
+): string =>
+  [start, end]
+    .map(d => formatDate(d, language))
+    .join(language === 'ko' ? ' ~ ' : ' – ');
+
 /** 시각은 무시하고 달력 날짜로만 센다. */
 export const getDday = (startDate: Date, now: Date = new Date()): string => {
   const calendarDay = (d: Date) =>

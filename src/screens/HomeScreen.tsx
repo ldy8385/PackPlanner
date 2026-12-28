@@ -18,7 +18,7 @@ import {
 import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityIcons';
 import Logo from '../components/Logo';
 import AdBanner from '../components/AdBanner';
-import { getDday } from '../utils/date';
+import { formatDateRange, getDday } from '../utils/date';
 import { formatWeight, getTotalGearWeight } from '../utils/gearHierarchy';
 import { Plan, Gear, PlanItem, PlanType } from '../types';
 
@@ -41,7 +41,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
   onNavigateToPlanDetail,
   onNavigateToGearsWithTag,
 }) => {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const activePlans = plans.filter(p => !p.isCompleted);
 
   const recentPlan = useMemo(() => {
@@ -97,18 +97,6 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
       [PlanType.BACKPACKING]: 'bag-personal',
     };
     return iconMap[type] || 'tent';
-  };
-
-  const formatDateRange = (start: Date, end: Date): string => {
-    const startStr = start.toLocaleDateString('ko-KR', {
-      month: 'short',
-      day: 'numeric',
-    });
-    const endStr = end.toLocaleDateString('ko-KR', {
-      month: 'short',
-      day: 'numeric',
-    });
-    return `${startStr} ~ ${endStr}`;
   };
 
   const theme = useTheme();
@@ -273,6 +261,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
                       {formatDateRange(
                         recentPlan.startDate,
                         recentPlan.endDate,
+                        i18n.language,
                       )}
                     </Text>
                   </View>

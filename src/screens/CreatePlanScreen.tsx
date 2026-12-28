@@ -10,6 +10,7 @@ import { Text, Button, TextInput, Chip, IconButton, useTheme, Surface } from 're
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import CalendarPicker from 'react-native-calendar-picker';
 import { useTranslation } from 'react-i18next';
+import { formatDate } from '../utils/date';
 import { Plan, PlanType, Location } from '../types';
 import { planTypes } from '../data/mockData';
 import { useDialog } from '../contexts/DialogContext';
@@ -29,7 +30,7 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
   editingPlan,
 }) => {
   const theme = useTheme();
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { showAlert } = useDialog();
   const isEditMode = !!editingPlan;
 
@@ -117,7 +118,7 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
   };
 
   const formatDateDisplay = (date: Date): string => {
-    return date.toLocaleDateString('ko-KR', {
+    return formatDate(date, i18n.language, {
       year: 'numeric',
       month: 'long',
       day: 'numeric',

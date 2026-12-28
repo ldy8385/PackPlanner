@@ -31,7 +31,14 @@ import PlanChecklist from '../components/PlanChecklist';
 import {OPENWEATHER_KEY} from '../config/apiKeys';
 import {firestoreService} from '../utils/firestore';
 import {countAllItems, formatWeight} from '../utils/gearHierarchy';
-import {fromDateKey, getDday, sortPlansByDate, toDateKey} from '../utils/date';
+import {
+  formatDate,
+  formatDateRange,
+  fromDateKey,
+  getDday,
+  sortPlansByDate,
+  toDateKey,
+} from '../utils/date';
 import PlanShareImage from '../components/PlanShareImage';
 import {useBackHandler} from '../hooks/useBackHandler';
 import {useSharePlanImage} from '../hooks/useSharePlanImage';
@@ -416,18 +423,6 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     return iconMap[type] || 'tent';
   };
 
-  const formatDateRange = (start: Date, end: Date): string => {
-    const startStr = start.toLocaleDateString('ko-KR', {
-      month: 'short',
-      day: 'numeric',
-    });
-    const endStr = end.toLocaleDateString('ko-KR', {
-      month: 'short',
-      day: 'numeric',
-    });
-    return `${startStr} ~ ${endStr}`;
-  };
-
   const handleEditPress = (plan: Plan) => {
     if (onEditPlan) {
       onEditPlan(plan);
@@ -477,7 +472,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
           <View style={styles.planDateRow}>
             <Icon name="calendar" size={14} color={theme.colors.onSurfaceVariant} />
             <Text variant="bodySmall" style={styles.planDate}>
-              {formatDateRange(item.startDate, item.endDate)}
+              {formatDateRange(item.startDate, item.endDate, i18n.language)}
             </Text>
           </View>
 
@@ -527,11 +522,11 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     const start = new Date(selectedPlan.startDate);
     const end = new Date(selectedPlan.endDate);
     end.setDate(end.getDate() + 1); // 캘린더 종일 이벤트는 다음날 00:00까지
-    const formatDate = (d: Date) => toDateKey(d).replace(/-/g, '');
+    const toCalendarDate = (d: Date) => toDateKey(d).replace(/-/g, '');
     const params = [
       'action=TEMPLATE',
       `text=${encodeURIComponent(selectedPlan.name)}`,
-      `dates=${formatDate(start)}/${formatDate(end)}`,
+      `dates=${toCalendarDate(start)}/${toCalendarDate(end)}`,
       selectedPlan.destination ? `location=${encodeURIComponent(selectedPlan.destination)}` : '',
       selectedPlan.description ? `details=${encodeURIComponent(selectedPlan.description)}` : '',
     ].filter(Boolean).join('&');
@@ -651,7 +646,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
               <Text
                 variant="bodyLarge"
                 style={[styles.detailInfoText, {color: theme.colors.onSurface}]}>
-                {formatDateRange(selectedPlan.startDate, selectedPlan.endDate)}
+                {formatDateRange(selectedPlan.startDate, selectedPlan.endDate, i18n.language)}
               </Text>
               <Icon
                 name={getPlanTypeIcon(selectedPlan.type)}
@@ -811,14 +806,11 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
               <View style={styles.weatherList}>
                 {weatherData.map(day => {
                   const dayDate = fromDateKey(day.date);
-                  const dayLabel = dayDate.toLocaleDateString(
-                    i18n.language === 'ko' ? 'ko-KR' : 'en-US',
-                    {
-                      month: 'short',
-                      day: 'numeric',
-                      weekday: 'short',
-                    },
-                  );
+                  const dayLabel = formatDate(dayDate, i18n.language, {
+                    month: 'short',
+                    day: 'numeric',
+                    weekday: 'short',
+                  });
                   const isUnavailable = day.icon === 'unavailable';
                   return (
                     <View

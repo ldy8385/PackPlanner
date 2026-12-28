@@ -1,5 +1,6 @@
 import { launch } from '../jest/appDriver';
 import fake from '../jest/fakeFirebase';
+import i18n from '../src/i18n';
 
 const U = 'users/u1';
 const at = (month, day) => new Date(2026, month - 1, day, 12).toISOString();
@@ -30,6 +31,7 @@ beforeEach(() => {
 });
 afterEach(async () => {
   await app?.close();
+  await i18n.changeLanguage('ko');
   jest.useRealTimers();
 });
 
@@ -343,5 +345,38 @@ describe('무게', () => {
     expect(app.has('2.8kg')).toBe(true);
     await app.press('tpl-1');
     expect(app.has('2.8kg')).toBe(true);
+  });
+});
+
+describe('영어로 바꾸면 날짜도 영어로 나온다', () => {
+  const KOREAN_DATE = /\d+(월|일)/;
+  const useLanguage = async name => {
+    await app.press('마이');
+    await app.press(name);
+  };
+
+  it('홈, 계획 목록, 계획 상세, 공유 이미지', async () => {
+    fake.write(`${U}/plans/p1`, plan('p1', at(12, 31), new Date(2027, 0, 2, 12).toISOString()));
+    app = await launch();
+    expect(app.has('12월 31일 ~ 1월 2일')).toBe(true);
+    await useLanguage('English');
+    await app.press('Home');
+    expect(app.has('Dec 31 – Jan 2')).toBe(true);
+    await app.press('Plans');
+    expect(app.has('Dec 31 – Jan 2')).toBe(true);
+    await app.press('plan-p1');
+    // 상세와, 같은 화면에 숨겨 둔 공유 이미지
+    expect(app.texts().filter(s => s === 'Dec 31 – Jan 2')).toHaveLength(2);
+    expect(app.texts().filter(s => KOREAN_DATE.test(s))).toEqual([]);
+  });
+
+  it('계획 작성의 날짜 칸', async () => {
+    app = await launch();
+    await useLanguage('English');
+    await app.press('Plans');
+    await app.press('plan-p1');
+    await app.press('icon:pencil');
+    expect(app.has('December 31, 2026')).toBe(true);
+    expect(app.texts().filter(s => KOREAN_DATE.test(s))).toEqual([]);
   });
 });

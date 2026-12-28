@@ -3,6 +3,7 @@ import {View, Text, Image, StyleSheet} from 'react-native';
 import ViewShot from 'react-native-view-shot';
 import {useTranslation} from 'react-i18next';
 import {Plan, PlanItem, PlanType} from '../types';
+import {formatDateRange} from '../utils/date';
 import {countAllItems, formatWeight} from '../utils/gearHierarchy';
 import {GOOGLE_MAPS_API_KEY} from '@env';
 
@@ -21,12 +22,6 @@ const C = {
 
 const getPlanTypeLabel = (type: PlanType, t: (key: string) => string) =>
   t(`planType.${type}`);
-
-const formatDateRange = (start: Date, end: Date): string => {
-  const fmt = (d: Date) =>
-    d.toLocaleDateString('ko-KR', {month: 'short', day: 'numeric'});
-  return `${fmt(start)} ~ ${fmt(end)}`;
-};
 
 const getStaticMapUrl = (lat: number, lng: number, width: number, height: number) =>
   `https://maps.googleapis.com/maps/api/staticmap?center=${lat},${lng}&zoom=14&size=${width}x${height}&scale=2&markers=color:0x4F46E5|${lat},${lng}&key=${GOOGLE_MAPS_API_KEY}`;
@@ -83,7 +78,7 @@ interface PlanShareImageProps {
 }
 
 const PlanShareImage: React.FC<PlanShareImageProps> = ({plan, viewShotRef}) => {
-  const {t} = useTranslation();
+  const {t, i18n} = useTranslation();
   const stats = countAllItems(plan.items);
   const photos = plan.photos || [];
   const hasPhotos = photos.length > 0;
@@ -105,7 +100,7 @@ const PlanShareImage: React.FC<PlanShareImageProps> = ({plan, viewShotRef}) => {
             </Text>
             <View style={styles.headerBottom}>
               <Text style={styles.dateText}>
-                {formatDateRange(plan.startDate, plan.endDate)}
+                {formatDateRange(plan.startDate, plan.endDate, i18n.language)}
               </Text>
               <View style={styles.statBadges}>
                 <View style={styles.badge}>
