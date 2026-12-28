@@ -6,6 +6,9 @@ export const formatWeight = (grams: number): string => {
   return rounded >= 1000 ? `${(rounded / 1000).toFixed(1)}kg` : `${rounded}g`;
 };
 
+/** 장비 하나의 무게. 무게를 모르는 장비(0)는 비워 둔다. */
+export const formatGearWeight = ({ weight }: Pick<Gear, 'weight'>): string => (weight ? formatWeight(weight) : '');
+
 /** 가진 개수까지 곱한 총 무게 */
 export const getTotalGearWeight = (gears: Gear[]): number =>
   gears.reduce((sum, g) => sum + g.weight * (g.quantity || 1), 0);

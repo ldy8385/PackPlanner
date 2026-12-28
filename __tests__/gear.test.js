@@ -133,3 +133,40 @@ describe('무게', () => {
     expect(app.has('고른 장비 3개 · 2.8kg')).toBe(true);
   });
 });
+
+describe('무게를 모르는 장비', () => {
+  const noWeight = () => app.texts().filter(s => /(^|[^\d.])0g/.test(s));
+
+  it('무게를 비워 저장할 수 있고, 다시 열어 이름만 고쳐도 저장된다', async () => {
+    await openGears();
+    await app.press('tarp-1');
+    await app.type('예: 570', '');
+    await app.press('장비 저장');
+    expect(fake.read(`${U}/gears/g2`)).toMatchObject({ name: 'tarp-1', weight: 0 });
+    await app.press('tarp-1');
+    await app.type('예: 등산화', 'tarp-2');
+    await app.press('장비 저장');
+    expect(fake.read(`${U}/gears/g2`)).toMatchObject({ name: 'tarp-2', weight: 0 });
+  });
+
+  it('숫자가 아닌 무게는 저장하지 않는다', async () => {
+    await openGears();
+    await app.press('tarp-1');
+    await app.type('예: 570', '.');
+    await app.press('장비 저장');
+    expect(app.has('올바른 무게를 입력해주세요.')).toBe(true);
+    expect(fake.read(`${U}/gears/g2`).weight).toBe(830);
+  });
+
+  it('장비 목록과 장비 고르기에서 무게 자리를 비워 둔다', async () => {
+    fake.write(`${U}/gears/g2/weight`, 0);
+    await openGears();
+    expect(app.has('tarp-1')).toBe(true);
+    expect(noWeight()).toEqual([]);
+    await app.close();
+    app = await screens.open('지난 캠핑과 템플릿');
+    await app.press('tpl-1');
+    expect(app.has('tarp-1')).toBe(true);
+    expect(noWeight()).toEqual([]);
+  });
+});

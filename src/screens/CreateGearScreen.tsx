@@ -165,7 +165,8 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
       return;
     }
 
-    const weightNum = Math.round(parseFloat(weight));
+    // 무게를 모르면 비워 둘 수 있다
+    const weightNum = weight.trim() ? Math.round(parseFloat(weight)) : 0;
     if (isNaN(weightNum) || weightNum < 0) {
       showAlert({
         title: t('common.error'),

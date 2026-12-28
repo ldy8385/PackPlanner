@@ -190,7 +190,7 @@ export default {
     photo: 'Photo (Optional)',
     addPhoto: 'Add Photo',
     category: 'Category',
-    weight: 'Weight (g) *',
+    weight: 'Weight (g)',
     weightPlaceholder: 'e.g. 570',
     manufacturer: 'Manufacturer (Optional)',
     selectManufacturer: 'Select Manufacturer',

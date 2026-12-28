@@ -16,6 +16,7 @@ import {
   countAllItems,
   createPlanItem,
   flattenPlanItems,
+  formatGearWeight,
   formatWeight,
   getAllGearIdsFromPlanItems,
   getTemplateItems,
@@ -105,7 +106,7 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
     return (
       <GearPickRow
         name={gear.name}
-        meta={`${t(`gearCategory.${gear.category}`)} · ${formatWeight(gear.weight)}`}
+        meta={[t(`gearCategory.${gear.category}`), formatGearWeight(gear)].filter(Boolean).join(' · ')}
         picked={mine.length > 0}
         tinted
         onPress={() =>

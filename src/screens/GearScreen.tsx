@@ -9,7 +9,7 @@ import { Gear, GearCategory, Plan } from '../types';
 import SearchBox from '../components/SearchBox';
 import SelectButton from '../components/SelectButton';
 import { gearCategories, getManufacturerName } from '../data/mockData';
-import { formatWeight, getCategoryIcon, getTotalGearWeight } from '../utils/gearHierarchy';
+import { formatGearWeight, formatWeight, getCategoryIcon, getTotalGearWeight } from '../utils/gearHierarchy';
 import { GearSort, IDLE_TRIPS, getIdleGears, searchGears, sortGears } from '../utils/gearList';
 
 const SORTS: GearSort[] = ['heavy', 'name', 'recent'];
@@ -94,7 +94,7 @@ const GearScreen: React.FC<GearScreenProps> = ({ gears, plans, onEditGear }) => 
         </Text>
       </View>
       <Text variant="titleMedium" style={{ color: colors.onSurface }}>
-        {formatWeight(item.weight)}
+        {formatGearWeight(item)}
       </Text>
     </TouchableOpacity>
   );

@@ -189,7 +189,7 @@ export default {
     photo: '사진 (선택)',
     addPhoto: '사진 추가',
     category: '분류',
-    weight: '무게 (g) *',
+    weight: '무게 (g)',
     weightPlaceholder: '예: 570',
     manufacturer: '제조사 (선택)',
     selectManufacturer: '제조사 선택',

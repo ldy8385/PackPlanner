@@ -5,7 +5,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Plan } from '../types';
-import { countAllItems, formatWeight, splitForPacking } from '../utils/gearHierarchy';
+import { countAllItems, formatGearWeight, formatWeight, splitForPacking } from '../utils/gearHierarchy';
 import PackedList from '../components/PackedList';
 import PackingSummary from '../components/PackingSummary';
 import ScreenHeader from '../components/ScreenHeader';
@@ -61,7 +61,7 @@ const PackingScreen: React.FC<PackingScreenProps> = ({ plan, onToggle, onAddGear
                   )}
                 </View>
                 <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
-                  {formatWeight(item.gear.weight)}
+                  {formatGearWeight(item.gear)}
                 </Text>
               </TouchableOpacity>
             ))}
