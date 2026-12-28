@@ -2627,6 +2627,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['인슐레이티드 캠프 체어 커버 (미카베이슨)', 'Insulated Cover - Mica Basin Camp Chair', ACCESSORIES, 258],
     ['인슐레이티드 캠프 체어 커버 (스카이라인 UL)', 'Insulated Cover - Skyline UL Camp Chair', ACCESSORIES, 219],
     ['펌프하우스 울트라', 'Pumphouse Ultra', ACCESSORIES, 76],
+    ['베드락 -29℃ 롱', 'Bedrock -20℉ Long', SLEEPING_BAG, 2290],
   ],
 
   // seatosummit.com (Packed Weight)
@@ -7648,6 +7649,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['시러스 헛 슬리퍼 M', 'Cirrus Hut Slippers M', BOOTY, 172],
     ['익스페디션 다운 슬리퍼', 'Expedition Down Slipper', BOOTY, 240],
     ['익스페디션 다운 부츠', 'Expedition Down Boots', BOOTY, 640],
+    ['라데온 -6C', 'Radeon Synthetic Sleeping Bag (-6°C)', SLEEPING_BAG, 1315],
   ],
 };
 
