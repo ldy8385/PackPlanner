@@ -20,14 +20,28 @@ export const formatDate = (
 ): string =>
   date.toLocaleDateString(language === 'ko' ? 'ko-KR' : 'en-US', options);
 
+/** 같은 달이면 뒤의 달을, 하루짜리면 끝나는 날을 뺀다. 요일을 넣으면 줄이지 않는다. */
 export const formatDateRange = (
   start: Date,
   end: Date,
   language: string,
-): string =>
-  [start, end]
-    .map(d => formatDate(d, language))
-    .join(language === 'ko' ? ' ~ ' : ' – ');
+  withWeekday = false,
+): string => {
+  const full: Intl.DateTimeFormatOptions = {
+    month: 'short',
+    day: 'numeric',
+    ...(withWeekday && {weekday: language === 'ko' ? 'long' : 'short'}),
+  };
+  const first = formatDate(start, language, full);
+  if (toDateKey(start) === toDateKey(end)) return first;
+  const sameMonth = toDateKey(start).slice(0, 7) === toDateKey(end).slice(0, 7);
+  const last = formatDate(
+    end,
+    language,
+    sameMonth && !withWeekday ? {day: 'numeric'} : full,
+  );
+  return [first, last].join(language === 'ko' ? ' ~ ' : ' – ');
+};
 
 /** 달력 머리에 쓰는 달 이름과, 일요일부터 시작하는 요일 이름 */
 export const getCalendarNames = (language: string) => ({
