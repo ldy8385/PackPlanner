@@ -1,12 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { FlatList, Keyboard, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Button, Chip, IconButton, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Gear, GearCategory, GearTemplate, PlanItem } from '../types';
 import { gearCategories } from '../data/options';
 import BottomSheet from '../components/BottomSheet';
+import FilterChip from '../components/FilterChip';
 import GearPickRow from '../components/GearPickRow';
 import SearchBox from '../components/SearchBox';
 import StackLayer from '../components/StackLayer';
@@ -146,20 +147,9 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
     );
   };
 
-  const renderChip = (value: Filter, label: string) => {
-    const selected = filter === value;
-    return (
-      <Chip
-        key={value}
-        selected={selected}
-        showSelectedCheck={false}
-        style={[styles.chip, { backgroundColor: selected ? colors.primaryContainer : colors.surfaceVariant }]}
-        textStyle={{ color: selected ? colors.onPrimaryContainer : colors.onSurfaceVariant }}
-        onPress={() => setFilter(value)}>
-        {label}
-      </Chip>
-    );
-  };
+  const renderChip = (value: Filter, label: string) => (
+    <FilterChip key={value} label={label} selected={filter === value} onPress={() => setFilter(value)} />
+  );
 
   const empty = (
     <Text variant="bodyMedium" style={[styles.empty, { color: colors.onSurfaceVariant }]}>
@@ -269,7 +259,6 @@ const styles = StyleSheet.create({
   search: { marginHorizontal: 16 },
   chipBar: { borderBottomWidth: 1 },
   chips: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
-  chip: { borderRadius: 17 },
   list: { flex: 1 },
   empty: { textAlign: 'center', lineHeight: 24, paddingVertical: 56, paddingHorizontal: 32 },
   stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: 12 },
