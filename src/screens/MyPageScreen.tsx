@@ -5,7 +5,6 @@ import {
   ScrollView,
   SafeAreaView,
   TouchableOpacity,
-  Modal,
 } from 'react-native';
 import {
   Text,
@@ -19,6 +18,7 @@ import { useTranslation } from 'react-i18next';
 import { ThemeMode } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
+import BottomSheet from '../components/BottomSheet';
 import ReminderSheet from '../components/ReminderSheet';
 import ScreenHeader from '../components/ScreenHeader';
 import { useBackHandler } from '../hooks/useBackHandler';
@@ -518,41 +518,38 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
         onClose={() => setShowReminder(false)}
       />
 
-      {/* Data Management Bottom Sheet */}
-      <Modal
-        visible={showDataMenu}
-        transparent
-        animationType="fade"
-        onRequestClose={() => setShowDataMenu(false)}>
-        <TouchableOpacity
-          style={styles.dataMenuOverlay}
-          activeOpacity={1}
-          onPress={() => setShowDataMenu(false)}>
-          <TouchableOpacity activeOpacity={1} style={[styles.dataMenuSheet, { backgroundColor: theme.colors.surface }]}>
-            <Text variant="titleMedium" style={{ color: theme.colors.onSurface, fontWeight: '600', marginBottom: 16 }}>
-              {t('mypage.dataManagement')}
-            </Text>
+      <BottomSheet visible={showDataMenu} title={t('mypage.dataManagement')} onClose={() => setShowDataMenu(false)}>
+        <View style={styles.dataMenu}>
+          {[
+            {
+              icon: 'cloud-sync-outline',
+              label: t('mypage.dataSync'),
+              color: theme.colors.primary,
+              backgroundColor: theme.colors.primaryContainer,
+              onPress: handleDataSync,
+            },
+            {
+              icon: 'delete-sweep-outline',
+              label: t('mypage.dataReset'),
+              color: theme.colors.error,
+              backgroundColor: theme.colors.errorContainer,
+              onPress: handleDataReset,
+            },
+          ].map(({ icon, label, color, backgroundColor, onPress }) => (
             <TouchableOpacity
-              style={[styles.dataMenuItem, { backgroundColor: theme.colors.primaryContainer }]}
-              onPress={handleDataSync}
-              activeOpacity={0.7}>
-              <MaterialCommunityIcons name="cloud-sync-outline" size={22} color={theme.colors.primary} />
-              <Text variant="bodyLarge" style={{ color: theme.colors.primary, fontWeight: '500', marginLeft: 12 }}>
-                {t('mypage.dataSync')}
+              key={icon}
+              style={[styles.dataMenuItem, { backgroundColor }]}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              onPress={onPress}>
+              <MaterialCommunityIcons name={icon} size={22} color={color} />
+              <Text variant="bodyLarge" style={[styles.dataMenuText, { color }]}>
+                {label}
               </Text>
             </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.dataMenuItem, { backgroundColor: theme.colors.errorContainer }]}
-              onPress={handleDataReset}
-              activeOpacity={0.7}>
-              <MaterialCommunityIcons name="delete-sweep-outline" size={22} color={theme.colors.error} />
-              <Text variant="bodyLarge" style={{ color: theme.colors.error, fontWeight: '500', marginLeft: 12 }}>
-                {t('mypage.dataReset')}
-              </Text>
-            </TouchableOpacity>
-          </TouchableOpacity>
-        </TouchableOpacity>
-      </Modal>
+          ))}
+        </View>
+      </BottomSheet>
     </SafeAreaView>
   );
 };
@@ -561,23 +558,19 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  dataMenuOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.5)',
-    justifyContent: 'flex-end',
-  },
-  dataMenuSheet: {
-    borderTopLeftRadius: 24,
-    borderTopRightRadius: 24,
-    padding: 24,
-    paddingBottom: 40,
+  dataMenu: {
+    gap: 10,
+    paddingHorizontal: 20,
   },
   dataMenuItem: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: 12,
     padding: 16,
     borderRadius: 14,
-    marginBottom: 10,
+  },
+  dataMenuText: {
+    fontWeight: '500',
   },
   scrollView: {
     flex: 1,

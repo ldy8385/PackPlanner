@@ -1,23 +1,16 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import {
-  View,
-  StyleSheet,
-  Modal,
-  TouchableOpacity,
-  TextInput,
-  FlatList,
-  ActivityIndicator,
-  Keyboard,
-} from 'react-native';
-import { Text, Button, Surface, IconButton, useTheme } from 'react-native-paper';
+import { ActivityIndicator, FlatList, Keyboard, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Button, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { KAKAO_API_KEY } from '../config/apiKeys';
 import { Location } from '../types';
 import { getSubAddress, isSameSpot } from '../utils/place';
+import BottomSheet from './BottomSheet';
 import KakaoMap, { KakaoMapHandle } from './KakaoMap';
+import SearchBox from './SearchBox';
 
-interface LocationSelectDrawerProps {
+interface LocationSheetProps {
   visible: boolean;
   onClose: () => void;
   onSelect: (location: Location) => void;
@@ -28,7 +21,7 @@ interface LocationSelectDrawerProps {
 
 const SEOUL = { latitude: 37.5665, longitude: 126.978 };
 
-const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
+const LocationSheet: React.FC<LocationSheetProps> = ({
   visible,
   onClose,
   onSelect,
@@ -202,171 +195,127 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
   };
 
   return (
-    <Modal
+    <BottomSheet
       visible={visible}
-      animationType="slide"
-      transparent={true}
-      onRequestClose={onClose}>
-      <View style={styles.modalOverlay}>
-        <Surface style={[styles.drawer, { backgroundColor: theme.colors.surface }]} elevation={5}>
-          {/* Header */}
-          <View style={[styles.header, { borderBottomColor: theme.colors.outlineVariant }]}>
-            <Text variant="titleLarge" style={[styles.headerTitle, { color: theme.colors.onSurface }]}>
-              {t('location.selectLocation')}
-            </Text>
-            <IconButton icon="close" size={24} onPress={onClose} iconColor={theme.colors.onSurface} />
-          </View>
-
-          {/* Map + Search overlay */}
-          <View style={styles.mapArea}>
-            <KakaoMap
-              ref={mapRef}
-              latitude={(initialLocation || SEOUL).latitude}
-              longitude={(initialLocation || SEOUL).longitude}
-              height={0}
-              interactive
-              showCenterPin
-              onLocationChange={handleMapLocationChange}
-            />
-
-            {/* Search bar overlay */}
-            <View style={styles.searchOverlay}>
-              <View style={[styles.searchBar, { backgroundColor: theme.colors.surface }]}>
-                <Icon name="magnify" size={20} color={theme.colors.onSurfaceVariant} />
-                <TextInput
-                  style={[styles.searchInput, { color: theme.colors.onSurface }]}
-                  placeholder={t('location.searchPlaceholder')}
-                  placeholderTextColor={theme.colors.outline}
-                  value={searchQuery}
-                  onChangeText={handleChangeQuery}
-                  onFocus={() => { if (searchResults.length > 0) setShowResults(true); }}
-                  autoCapitalize="none"
-                />
-                {searchQuery.length > 0 && (
-                  <TouchableOpacity onPress={() => handleChangeQuery('')}>
-                    <Icon name="close-circle" size={20} color={theme.colors.outline} />
-                  </TouchableOpacity>
-                )}
-              </View>
-
-              {/* Dropdown results */}
-              {showResults && (
-                <View style={[styles.dropdown, { backgroundColor: theme.colors.surface }]}>
-                  {isSearching ? (
-                    <View style={styles.dropdownLoading}>
-                      <ActivityIndicator size="small" color={theme.colors.primary} />
-                    </View>
-                  ) : searchResults.length > 0 ? (
-                    <FlatList
-                      data={searchResults}
-                      keyExtractor={item => item.placeId || item.name}
-                      keyboardShouldPersistTaps="handled"
-                      style={styles.dropdownList}
-                      renderItem={({ item }) => (
-                        <TouchableOpacity
-                          style={[styles.dropdownItem, {borderBottomColor: theme.colors.outlineVariant}]}
-                          onPress={() => handleSelectResult(item)}>
-                          <Icon name="map-marker" size={16} color={theme.colors.primary} />
-                          <View style={styles.dropdownTextContainer}>
-                            <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={1}>
-                              {item.name}
-                            </Text>
-                            <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
-                              {item.address}
-                            </Text>
-                          </View>
-                        </TouchableOpacity>
-                      )}
-                    />
-                  ) : (
-                    <View style={styles.dropdownLoading}>
-                      <Text variant="bodySmall" style={[styles.dropdownMessage, { color: theme.colors.onSurfaceVariant }]}>
-                        {t(searchFailed ? 'location.searchFailed' : 'location.noResults')}
-                      </Text>
-                    </View>
+      title={t('location.selectLocation')}
+      tall
+      onClose={onClose}
+      footer={
+        <>
+          <View style={styles.addressRow}>
+            {isLoadingAddress ? (
+              <>
+                <ActivityIndicator size="small" color={theme.colors.primary} />
+                <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, marginLeft: 8 }}>
+                  {t('location.loadingAddress')}
+                </Text>
+              </>
+            ) : hasInteracted ? (
+              <>
+                <Icon name="map-marker" size={20} color={theme.colors.primary} />
+                <View style={styles.placeText}>
+                  <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={2}>
+                    {placeName || address || `${mapLatRef.current.toFixed(5)}, ${mapLngRef.current.toFixed(5)}`}
+                  </Text>
+                  {!!placeName && !!getSubAddress({ name: placeName, address }) && (
+                    <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
+                      {address}
+                    </Text>
                   )}
+                </View>
+              </>
+            ) : (
+              <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                {t('location.moveMapToSelect')}
+              </Text>
+            )}
+          </View>
+          <View style={styles.buttonRow}>
+            <Button
+              mode="outlined"
+              onPress={onClose}
+              style={[styles.button, { borderColor: theme.colors.outline }]}
+              textColor={theme.colors.onSurface}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              mode="contained"
+              onPress={handleConfirm}
+              style={styles.button}
+              buttonColor={theme.colors.primary}
+              disabled={!hasInteracted}>
+              {t('location.select')}
+            </Button>
+          </View>
+        </>
+      }>
+      <View style={styles.mapArea}>
+        <KakaoMap
+          ref={mapRef}
+          latitude={(initialLocation || SEOUL).latitude}
+          longitude={(initialLocation || SEOUL).longitude}
+          height={0}
+          interactive
+          showCenterPin
+          onLocationChange={handleMapLocationChange}
+        />
+
+        <View style={styles.searchOverlay}>
+          <SearchBox
+            style={[styles.floating, { backgroundColor: theme.colors.surface }]}
+            placeholder={t('location.searchPlaceholder')}
+            value={searchQuery}
+            onChange={handleChangeQuery}
+            onFocus={() => {
+              if (searchResults.length > 0) setShowResults(true);
+            }}
+          />
+
+          {/* Dropdown results */}
+          {showResults && (
+            <View style={[styles.dropdown, styles.floating, { backgroundColor: theme.colors.surface }]}>
+              {isSearching ? (
+                <View style={styles.dropdownLoading}>
+                  <ActivityIndicator size="small" color={theme.colors.primary} />
+                </View>
+              ) : searchResults.length > 0 ? (
+                <FlatList
+                  data={searchResults}
+                  keyExtractor={item => item.placeId || item.name}
+                  keyboardShouldPersistTaps="handled"
+                  style={styles.dropdownList}
+                  renderItem={({ item }) => (
+                    <TouchableOpacity
+                      style={[styles.dropdownItem, {borderBottomColor: theme.colors.outlineVariant}]}
+                      onPress={() => handleSelectResult(item)}>
+                      <Icon name="map-marker" size={16} color={theme.colors.primary} />
+                      <View style={styles.dropdownTextContainer}>
+                        <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={1}>
+                          {item.name}
+                        </Text>
+                        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
+                          {item.address}
+                        </Text>
+                      </View>
+                    </TouchableOpacity>
+                  )}
+                />
+              ) : (
+                <View style={styles.dropdownLoading}>
+                  <Text variant="bodySmall" style={[styles.dropdownMessage, { color: theme.colors.onSurfaceVariant }]}>
+                    {t(searchFailed ? 'location.searchFailed' : 'location.noResults')}
+                  </Text>
                 </View>
               )}
             </View>
-          </View>
-
-          {/* Address info + buttons */}
-          <View style={[styles.bottomArea, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.outlineVariant }]}>
-            <View style={styles.addressRow}>
-              {isLoadingAddress ? (
-                <>
-                  <ActivityIndicator size="small" color={theme.colors.primary} />
-                  <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant, marginLeft: 8 }}>
-                    {t('location.loadingAddress')}
-                  </Text>
-                </>
-              ) : hasInteracted ? (
-                <>
-                  <Icon name="map-marker" size={20} color={theme.colors.primary} />
-                  <View style={styles.placeText}>
-                    <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={2}>
-                      {placeName || address || `${mapLatRef.current.toFixed(5)}, ${mapLngRef.current.toFixed(5)}`}
-                    </Text>
-                    {!!placeName && !!getSubAddress({ name: placeName, address }) && (
-                      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
-                        {address}
-                      </Text>
-                    )}
-                  </View>
-                </>
-              ) : (
-                <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-                  {t('location.moveMapToSelect')}
-                </Text>
-              )}
-            </View>
-            <View style={styles.buttonRow}>
-              <Button
-                mode="outlined"
-                onPress={onClose}
-                style={[styles.button, { borderColor: theme.colors.outline }]}
-                textColor={theme.colors.onSurface}>
-                {t('common.cancel')}
-              </Button>
-              <Button
-                mode="contained"
-                onPress={handleConfirm}
-                style={styles.button}
-                buttonColor={theme.colors.primary}
-                disabled={!hasInteracted}>
-                {t('location.select')}
-              </Button>
-            </View>
-          </View>
-        </Surface>
+          )}
+        </View>
       </View>
-    </Modal>
+    </BottomSheet>
   );
 };
 
 const styles = StyleSheet.create({
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  drawer: {
-    height: '90%',
-    borderTopLeftRadius: 28,
-    borderTopRightRadius: 28,
-    overflow: 'hidden',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-  },
-  headerTitle: {
-    fontWeight: '600',
-  },
   mapArea: {
     flex: 1,
   },
@@ -377,32 +326,17 @@ const styles = StyleSheet.create({
     right: 16,
     zIndex: 10,
   },
-  searchBar: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    height: 46,
-    borderRadius: 14,
+  // 지도 위에 떠 보이게 한다
+  floating: {
     elevation: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
     shadowOpacity: 0.1,
     shadowRadius: 6,
-    gap: 10,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    padding: 0,
   },
   dropdown: {
     marginTop: 6,
     borderRadius: 14,
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
     maxHeight: 220,
     overflow: 'hidden',
   },
@@ -423,15 +357,9 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     gap: 10,
     borderBottomWidth: StyleSheet.hairlineWidth,
-    borderBottomColor: undefined,
   },
   dropdownTextContainer: {
     flex: 1,
-  },
-  bottomArea: {
-    padding: 16,
-    borderTopWidth: 1,
-    borderTopColor: undefined,
   },
   placeText: {
     flex: 1,
@@ -453,4 +381,4 @@ const styles = StyleSheet.create({
   },
 });
 
-export default LocationSelectDrawer;
+export default LocationSheet;

@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { Gear, GearTemplate, Location, Plan, PlanType } from '../types';
 import { planTypes } from '../data/options';
 import DateRangeModal from '../components/DateRangeModal';
-import LocationSelectDrawer from '../components/LocationSelectDrawer';
+import LocationSheet from '../components/LocationSheet';
 import PackingSourceRow from '../components/PackingSourceRow';
 import ScreenHeader from '../components/ScreenHeader';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
@@ -310,7 +310,7 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
         }}
         onClose={() => setShowCalendar(false)}
       />
-      <LocationSelectDrawer
+      <LocationSheet
         visible={showPlaces}
         onClose={() => setShowPlaces(false)}
         onSelect={place => {

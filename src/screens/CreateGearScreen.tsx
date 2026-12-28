@@ -10,10 +10,9 @@ import { useDialog } from '../contexts/DialogContext';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { Gear, GearCategory } from '../types';
 import { getManufacturerName, useCatalog } from '../data/catalog';
-import { gearCategories } from '../data/options';
 import BottomSheet from '../components/BottomSheet';
-import CategorySelectDrawer from '../components/CategorySelectDrawer';
-import ManufacturerSelectDrawer from '../components/ManufacturerSelectDrawer';
+import CategorySheet from '../components/CategorySheet';
+import ManufacturerSheet from '../components/ManufacturerSheet';
 import ScreenHeader from '../components/ScreenHeader';
 import TagSheet from '../components/TagSheet';
 import { createGearId, getCategoryIcon, holdsGear } from '../utils/gearHierarchy';
@@ -298,20 +297,18 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
           </TouchableOpacity>
         ))}
       </BottomSheet>
-      <CategorySelectDrawer
+      <CategorySheet
         visible={opened === 'category'}
+        value={category}
+        onChange={selectCategory}
         onClose={closeSheet}
-        onSelect={selectCategory}
-        categories={gearCategories}
-        selectedCategory={category}
-        getCategoryIcon={getCategoryIcon}
       />
-      <ManufacturerSelectDrawer
+      <ManufacturerSheet
         visible={opened === 'manufacturer'}
-        onClose={closeSheet}
-        onSelect={setManufacturer}
+        value={manufacturer}
         manufacturers={brands}
-        selectedManufacturer={manufacturer}
+        onChange={setManufacturer}
+        onClose={closeSheet}
       />
       <TagSheet visible={opened === 'tags'} value={tags} known={knownTags} onChange={setTags} onClose={closeSheet} />
     </SafeAreaView>
