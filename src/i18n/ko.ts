@@ -204,7 +204,7 @@ export default {
     tags: '태그',
     newTag: '새 태그',
     none: '없음',
-    holdsGear: '다른 장비를 넣는 가방',
+    holdsGear: '수납 가능 여부',
     memoPlaceholder: '예: 영하 10도까지 괜찮았음',
     changePhoto: '사진 바꾸기',
     deletePhoto: '사진 지우기',

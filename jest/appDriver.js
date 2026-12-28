@@ -50,6 +50,11 @@ export const launch = async () => {
       await act(async () => { node.props.onPress({}); });
       await settle();
     },
+    canPress: label => {
+      let node = nodes(label)[0];
+      while (node && typeof node.props.onPress !== 'function') { node = node.parent; }
+      return !!node && !node.props.disabled;
+    },
     /** 점 세 개 단추를 눌러 할 일을 고른다 */
     menu: async (label, index = 0) => {
       await app.press('icon:dots-vertical', index);

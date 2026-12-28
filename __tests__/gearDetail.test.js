@@ -99,11 +99,21 @@ describe('장비 고치기', () => {
     expect(fake.read(`${U}/gears/g2/weight`)).toBe(2350);
   });
 
-  it('가방 여부는 줄을 눌러 바꾼다', async () => {
+  it('수납 가능 여부는 줄을 눌러 바꾼다', async () => {
     await openEdit('tarp-1');
-    await app.press('다른 장비를 넣는 가방');
+    await app.press('수납 가능 여부');
     await app.press('저장');
     expect(saved('g2').container).toBe(true);
+  });
+
+  it('배낭과 파우치는 수납 가능 여부가 늘 켜져 있고 바꿀 수 없다', async () => {
+    await openEdit('tarp-1');
+    expect(app.canPress('수납 가능 여부')).toBe(true);
+    await app.press('분류');
+    await app.press('파우치/디팩', -1);
+    expect(app.canPress('수납 가능 여부')).toBe(false);
+    await app.press('저장');
+    expect(saved('g2')).toMatchObject({ category: 'POUCH', container: true });
   });
 
   it('태그는 쓰던 것을 고르거나 새로 적는다', async () => {

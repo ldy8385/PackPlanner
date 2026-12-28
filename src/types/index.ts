@@ -13,7 +13,7 @@ export interface Gear {
   description?: string;
   imageUrl?: string;
   tags: string[];
-  container?: boolean; // 수납 여부 (배낭/파우치 등에 담을 수 있는지)
+  container?: boolean; // 수납 가능 여부 (다른 장비를 넣을 수 있는지)
   quantity?: number; // 수량 (기본값: 1)
 }
 

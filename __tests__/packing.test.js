@@ -49,6 +49,14 @@ describe('장비 고르기', () => {
     expect(['다음', '저장'].map(app.has)).toEqual([false, true]);
   });
 
+  it('배낭과 파우치는 수납 가능 여부가 꺼진 채 저장되어 있어도 가방으로 본다', async () => {
+    fake.write(`${U}/gears/g3/container`, null);
+    await openPacking();
+    expect(['다음', '저장'].map(app.has)).toEqual([true, false]);
+    await save();
+    expect(saved()).toEqual(['g2<g3', 'g3']);
+  });
+
   it('전부 빼고 저장하면 계획이 빈다', async () => {
     await openPacking();
     await app.press('tarp-1');

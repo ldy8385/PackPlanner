@@ -38,7 +38,9 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
   const { brands } = useCatalog();
   const [quantity, setQuantity] = useState(editingGear?.quantity || 1);
   const [tags, setTags] = useState<string[]>(editingGear?.tags || []);
-  const [container, setContainer] = useState<boolean>(editingGear?.container ?? holdsGear(category));
+  const [container, setContainer] = useState(!!editingGear?.container);
+  // 배낭과 파우치는 늘 켜 두고 바꾸지 못하게 한다
+  const isAlwaysContainer = holdsGear(category);
   const [description, setDescription] = useState(editingGear?.description || '');
   const [imageUri, setImageUri] = useState<string | null>(editingGear?.imageUrl || null);
   const [focused, setFocused] = useState<'name' | 'weight' | null>(null);
@@ -53,12 +55,6 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
   // 적는 동안에는 숫자만, 다 적으면 1,100처럼 끊어 보여 준다
   const shownWeight =
     focused !== 'weight' && /^\d+$/.test(weight) ? weight.replace(/\B(?=(\d{3})+$)/g, ',') : weight;
-
-  const selectCategory = (next: GearCategory) => {
-    setCategory(next);
-    // 새로 적는 배낭이나 파우치는 다른 장비를 넣는 가방으로 시작한다
-    if (!editingGear) setContainer(holdsGear(next));
-  };
 
   const pickPhoto = () => {
     closeSheet();
@@ -97,7 +93,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
         description: description.trim() || undefined,
         tags,
         imageUrl: isLocalImage ? editingGear?.imageUrl : imageUri || undefined,
-        container: container || undefined,
+        container: isAlwaysContainer || container || undefined,
         quantity: quantity > 1 ? quantity : undefined,
       },
       isLocalImage && imageUri ? imageUri : undefined,
@@ -244,9 +240,9 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
         {renderRow(
           t('createGear.holdsGear'),
           <View style={styles.switch} pointerEvents="none">
-            <Switch value={container} />
+            <Switch value={isAlwaysContainer || container} disabled={isAlwaysContainer} />
           </View>,
-          () => setContainer(!container),
+          isAlwaysContainer ? undefined : () => setContainer(!container),
         )}
         <View style={styles.memo}>
           <Text variant="bodyLarge" style={{ color: colors.onSurfaceVariant }}>
@@ -299,7 +295,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
       <CategorySheet
         visible={opened === 'category'}
         value={category}
-        onChange={selectCategory}
+        onChange={setCategory}
         onClose={closeSheet}
       />
       <ManufacturerSheet

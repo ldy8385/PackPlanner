@@ -5,7 +5,12 @@ import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
 import { Gear, GearTemplate, Plan } from '../types';
 import { firestoreService, getPhotoUrls } from '../utils/firestore';
-import { hydratePlanItemGears, removeGearFromItems, restorePlanItemHierarchy } from '../utils/gearHierarchy';
+import {
+  holdsGear,
+  hydratePlanItemGears,
+  removeGearFromItems,
+  restorePlanItemHierarchy,
+} from '../utils/gearHierarchy';
 import { getPlansWithGear } from '../utils/gearList';
 
 const recordError = (error: unknown) =>
@@ -50,6 +55,8 @@ export const useUserData = () => {
           return [];
         });
       }
+      // 수납 가능 여부를 끌 수 있던 때 저장한 배낭과 파우치도 가방으로 본다
+      userGears = userGears.map(g => (holdsGear(g.category) ? { ...g, container: true } : g));
       const gearMap = new Map(userGears.map(g => [g.id, g]));
       setPlans(
         savedPlans.map(plan => ({

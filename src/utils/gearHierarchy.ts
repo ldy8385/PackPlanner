@@ -51,7 +51,7 @@ export const getCategoryIcon = (category: GearCategory): string => {
   return iconMap[category] || 'package-variant';
 };
 
-/** 다른 장비를 넣어 두는 분류 */
+/** 늘 다른 장비를 넣을 수 있는 분류 */
 export const holdsGear = (category: GearCategory): boolean =>
   category === GearCategory.BAG || category === GearCategory.POUCH;
 
