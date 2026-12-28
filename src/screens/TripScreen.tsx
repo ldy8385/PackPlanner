@@ -6,10 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Plan } from '../types';
 import ActionMenu from '../components/ActionMenu';
+import AfterTripCard from '../components/AfterTripCard';
 import KakaoMap from '../components/KakaoMap';
 import PackingCard from '../components/PackingCard';
 import PlanShareImage from '../components/PlanShareImage';
 import ScreenHeader from '../components/ScreenHeader';
+import TripMemo from '../components/TripMemo';
 import TripPhotos from '../components/TripPhotos';
 import TripWeather from '../components/TripWeather';
 import { useDialog } from '../contexts/DialogContext';
@@ -17,6 +19,7 @@ import { useSharePlanImage } from '../hooks/useSharePlanImage';
 import { getCalendarUrl } from '../utils/calendar';
 import { formatDateRange } from '../utils/date';
 import { getSubAddress } from '../utils/place';
+import { isPastTrip } from '../utils/trips';
 
 interface TripScreenProps {
   plan: Plan;
@@ -24,6 +27,9 @@ interface TripScreenProps {
   onPack: () => void;
   onChooseGear: () => void;
   onBringList?: () => void;
+  /** 안 쓴 장비와 아쉬웠던 것을 적는다 */
+  onReview: () => void;
+  onRepeat: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onBack: () => void;
@@ -36,6 +42,8 @@ const TripScreen: React.FC<TripScreenProps> = ({
   onPack,
   onChooseGear,
   onBringList,
+  onReview,
+  onRepeat,
   onEdit,
   onDelete,
   onBack,
@@ -47,6 +55,11 @@ const TripScreen: React.FC<TripScreenProps> = ({
   const [showFullMap, setShowFullMap] = useState(false);
   const { location } = plan;
   const address = getSubAddress(location);
+  const isPast = isPastTrip(plan);
+  const hasGear = plan.items.length > 0;
+  const [icon, label, onPress]: [string, string, () => void] = isPast
+    ? ['restore', 'camp.again', onRepeat]
+    : ['bag-personal-outline', 'pack.start', onPack];
 
   const confirmDelete = () =>
     showConfirm({
@@ -63,6 +76,9 @@ const TripScreen: React.FC<TripScreenProps> = ({
       <ScreenHeader title={plan.name} onBack={onBack}>
         <ActionMenu
           actions={[
+            ...(isPast && hasGear
+              ? [{ icon: 'bag-personal-outline', label: t('pack.chooseGear'), onPress: onChooseGear }]
+              : []),
             { icon: 'share-variant-outline', label: t('trip.share'), onPress: () => sharePlanAsImage(plan) },
             {
               icon: 'calendar-export',
@@ -99,7 +115,11 @@ const TripScreen: React.FC<TripScreenProps> = ({
         )}
 
         <View style={styles.card}>
-          <PackingCard items={plan.items} onChooseGear={onChooseGear} onBringList={onBringList} />
+          {isPast && hasGear ? (
+            <AfterTripCard plan={plan} onReview={onReview} />
+          ) : (
+            <PackingCard items={plan.items} onChooseGear={onChooseGear} onBringList={onBringList} />
+          )}
         </View>
 
         {location && (
@@ -112,33 +132,22 @@ const TripScreen: React.FC<TripScreenProps> = ({
             <KakaoMap latitude={location.latitude} longitude={location.longitude} height={140} />
           </TouchableOpacity>
         )}
-        <TripWeather plan={plan} />
+        {!isPast && <TripWeather plan={plan} />}
 
-        <TouchableOpacity
-          style={[styles.memo, { borderBottomColor: colors.outlineVariant }]}
-          accessibilityRole="button"
-          onPress={onEdit}>
-          <Icon name="note-edit-outline" size={22} color={colors.onSurfaceVariant} />
-          <Text variant="titleMedium" style={{ color: colors.onSurface }}>
-            {t('plan.memo')}
-          </Text>
-          <Text variant="bodyMedium" style={[styles.memoText, { color: colors.onSurfaceVariant }]}>
-            {plan.description || t('trip.nothingYet')}
-          </Text>
-        </TouchableOpacity>
+        <TripMemo memo={plan.description} onPress={onEdit} />
         <TripPhotos plan={plan} onChange={onChange} />
       </ScrollView>
 
-      {plan.items.length > 0 && (
+      {hasGear && (
         <View style={styles.footer}>
           <Button
             mode="contained"
-            icon="bag-personal-outline"
+            icon={icon}
             style={styles.button}
             contentStyle={styles.buttonContent}
             labelStyle={styles.buttonLabel}
-            onPress={onPack}>
-            {t('pack.start')}
+            onPress={onPress}>
+            {t(label)}
           </Button>
         </View>
       )}
@@ -178,16 +187,6 @@ const styles = StyleSheet.create({
   info: { flex: 1, marginLeft: 12 },
   card: { marginVertical: 14 },
   map: { borderWidth: 1, borderRadius: 16, overflow: 'hidden', marginBottom: 14 },
-  memo: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    marginTop: 10,
-    paddingVertical: 16,
-    paddingHorizontal: 4,
-    borderBottomWidth: 1,
-  },
-  memoText: { flex: 1, lineHeight: 22 },
   footer: { paddingHorizontal: 20, paddingVertical: 12 },
   button: { borderRadius: 14 },
   buttonContent: { height: 54 },

@@ -8,7 +8,7 @@ import { Plan } from '../types';
 import NextTripCard from '../components/NextTripCard';
 import { formatDateRange } from '../utils/date';
 import { countAllItems, formatWeight } from '../utils/gearHierarchy';
-import { splitTrips } from '../utils/trips';
+import { isReviewDue, splitTrips } from '../utils/trips';
 
 const PAST_SHOWN = 3;
 
@@ -19,6 +19,8 @@ interface CampScreenProps {
   onChooseGear: (plan: Plan) => void;
   onCreate: () => void;
   onRepeat: (plan: Plan) => void;
+  /** 안 쓴 장비와 아쉬웠던 것을 적는다 */
+  onReview: (plan: Plan) => void;
   /** 가져올 지난 캠핑이나 템플릿이 있을 때만 준다 */
   onBringList?: (plan: Plan) => void;
   hasTemplates: boolean;
@@ -35,6 +37,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
   onChooseGear,
   onCreate,
   onRepeat,
+  onReview,
   onBringList,
   hasTemplates,
   onShowPast,
@@ -52,6 +55,23 @@ const CampScreen: React.FC<CampScreenProps> = ({
       total > 0 ? t('camp.gearSummary', { count: total, weight: formatWeight(weight) }) : t('camp.noGear'),
     ].join(', ');
   };
+
+  const renderNotice = (icon: string, title: string, note: string, action: string, onPress: () => void) => (
+    <View style={[styles.notice, { backgroundColor: colors.surfaceVariant }]}>
+      <Icon name={icon} size={24} color={colors.onSurfaceVariant} />
+      <View style={styles.rowText}>
+        <Text variant="titleSmall" style={[styles.semibold, { color: colors.onSurface }]}>
+          {title}
+        </Text>
+        <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+          {note}
+        </Text>
+      </View>
+      <Button mode="outlined" compact buttonColor={colors.surface} style={styles.pill} onPress={onPress}>
+        {action}
+      </Button>
+    </View>
+  );
 
   const renderTrips = (title: string, trips: Plan[], renderAction: (plan: Plan) => ReactNode, onSeeAll?: () => void) =>
     trips.length > 0 && (
@@ -134,22 +154,23 @@ const CampScreen: React.FC<CampScreenProps> = ({
           </View>
         )}
 
-        {plans.length === 0 && (
-          <View style={[styles.gearNote, { backgroundColor: colors.surfaceVariant }]}>
-            <Icon name="bag-personal-outline" size={24} color={colors.onSurfaceVariant} />
-            <View style={styles.rowText}>
-              <Text variant="titleSmall" style={[styles.semibold, { color: colors.onSurface }]}>
-                {t('camp.defaultGear')}
-              </Text>
-              <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
-                {t('camp.defaultGearNote')}
-              </Text>
-            </View>
-            <Button mode="outlined" compact buttonColor={colors.surface} style={styles.pill} onPress={onShowGears}>
-              {t('camp.seeGear')}
-            </Button>
-          </View>
-        )}
+        {plans.length === 0 &&
+          renderNotice(
+            'bag-personal-outline',
+            t('camp.defaultGear'),
+            t('camp.defaultGearNote'),
+            t('camp.seeGear'),
+            onShowGears,
+          )}
+        {past.length > 0 &&
+          isReviewDue(past[0]) &&
+          renderNotice(
+            'tent',
+            t('after.promptTitle', { name: past[0].name }),
+            t('after.promptNote'),
+            t('after.promptAction'),
+            () => onReview(past[0]),
+          )}
 
         {renderTrips(
           t('camp.later'),
@@ -210,7 +231,7 @@ const styles = StyleSheet.create({
   emptyButton: { alignSelf: 'stretch', borderRadius: 14, marginTop: 20 },
   emptyButtonContent: { height: 54 },
   emptyButtonLabel: { fontSize: 16, fontWeight: '700' },
-  gearNote: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, padding: 14, marginTop: 20 },
+  notice: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, padding: 14, marginTop: 20 },
   pill: { borderRadius: 22 },
   pillContent: { height: 42, paddingHorizontal: 4 },
   section: { marginTop: 24 },

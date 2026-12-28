@@ -93,6 +93,11 @@ export const listPlanItems = (
       : listPlanItems(item.children || [], folded, depth + 1)),
   ]);
 
+/** 담은 장비를 한 번씩만 늘어놓는다 */
+export const listPlanGears = (items: PlanItem[]): Gear[] => [
+  ...new Map(listPlanItems(items).map(({item}) => [item.gearId, item.gear])).values(),
+];
+
 /** 들어 있으면 빼고 없으면 넣은 새 Set */
 export const toggleId = (ids: Set<string>, id: string): Set<string> => {
   const next = new Set(ids);

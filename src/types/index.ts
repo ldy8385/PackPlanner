@@ -76,6 +76,12 @@ export interface Plan {
   createdAt: Date;
   items: PlanItem[];
   isCompleted: boolean;
+  /** 다녀와서 적은 기록. 1.2.0 까지 만든 캠핑에는 없다. */
+  unusedGearIds?: string[];
+  /** 없어서 아쉬웠던 것의 이름 */
+  missed?: string[];
+  /** 기록을 저장했거나 건너뛰었다 */
+  isReviewed?: boolean;
 }
 
 export interface PlanItem {

@@ -27,6 +27,7 @@ import TripFormScreen from './src/screens/TripFormScreen';
 import PastTripsScreen from './src/screens/PastTripsScreen';
 import CreateTemplateScreen from './src/screens/CreateTemplateScreen';
 import AddGearScreen from './src/screens/AddGearScreen';
+import AfterTripScreen from './src/screens/AfterTripScreen';
 import CreateGearScreen from './src/screens/CreateGearScreen';
 import MyPageScreen from './src/screens/MyPageScreen';
 import AdBanner from './src/components/AdBanner';
@@ -134,7 +135,7 @@ const darkTheme = {
 
 /** 탭 위에 차례로 열리는 화면. 뒤로 가면 맨 위 것부터 닫힌다. */
 type Route =
-  | { name: 'trip' | 'pack' | 'chooseGear' | 'editTrip'; planId: string }
+  | { name: 'trip' | 'pack' | 'review' | 'chooseGear' | 'editTrip'; planId: string }
   | { name: 'newTrip'; repeating?: Plan }
   | { name: 'pastTrips'; onPick?: (source: PackingSource) => void }
   | { name: 'editTemplate'; template?: GearTemplate }
@@ -554,6 +555,7 @@ const AppContent = () => {
         onChooseGear={plan => open({ name: 'chooseGear', planId: plan.id })}
         onCreate={() => open({ name: 'newTrip' })}
         onRepeat={plan => open({ name: 'newTrip', repeating: plan })}
+        onReview={plan => open({ name: 'review', planId: plan.id })}
         onBringList={canBringList ? bringList : undefined}
         hasTemplates={templates.length > 0}
         onShowPast={() => open({ name: 'pastTrips' })}
@@ -655,6 +657,8 @@ const AppContent = () => {
             onPack={() => open({ name: 'pack', planId: plan.id })}
             onChooseGear={() => open({ name: 'chooseGear', planId: plan.id })}
             onBringList={canBringList ? () => bringList(plan) : undefined}
+            onReview={() => open({ name: 'review', planId: plan.id })}
+            onRepeat={() => open({ name: 'newTrip', repeating: plan })}
             onEdit={() => open({ name: 'editTrip', planId: plan.id })}
             onDelete={() => {
               goBack();
@@ -672,6 +676,22 @@ const AppContent = () => {
             onBack={goBack}
           />
         );
+      case 'review': {
+        const review = (notes: Partial<Plan>) => {
+          changePlan(plan.id, p => ({ ...p, ...notes, isReviewed: true }));
+          goBack();
+        };
+        return (
+          <AfterTripScreen
+            plan={plan}
+            onChange={change => changePlan(plan.id, change)}
+            onSave={review}
+            onSkip={() => review({})}
+            onEditMemo={() => open({ name: 'editTrip', planId: plan.id })}
+            onClose={goBack}
+          />
+        );
+      }
       case 'chooseGear':
         return (
           <GearSelectScreen

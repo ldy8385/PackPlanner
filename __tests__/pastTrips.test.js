@@ -20,7 +20,7 @@ describe('지난 캠핑과 템플릿', () => {
     expect(names()).toEqual(['plan-a', 'plan-b', 'plan-c', 'plan-d']);
     expect(['11월, 1개 830g', '2025년 8월, 1개 830g', 'tpl-1', '3개 2.8kg'].filter(s => !app.has(s))).toEqual([]);
     await app.press('plan-d');
-    expect(app.has('1개 남음') || app.has('다 챙겼습니다')).toBe(true);
+    expect(app.has('장비 1개')).toBe(true);
     await app.back();
     expect(app.has('plan-d')).toBe(true);
   });
