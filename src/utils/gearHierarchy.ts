@@ -114,6 +114,12 @@ export const removePlanItem = (items: PlanItem[], itemId: string): PlanItem[] =>
     return [{...item, children: children?.length ? children : undefined}];
   });
 
+/** 이 장비를 모두 뺀다. 가방이면 안에 있던 장비는 그 자리에 남는다. */
+export const removeGearFromItems = (items: PlanItem[], gearId: string): PlanItem[] =>
+  flattenPlanItems(items)
+    .filter(item => item.gearId === gearId)
+    .reduce((rest, item) => removePlanItem(rest, item.id), items);
+
 /** 짐 쌀 때나 철수할 때 챙긴 표시를 바꾼다. 가방을 챙겨도 안의 장비는 따로 확인한다. */
 export const toggleChecked = (
   items: PlanItem[],

@@ -16,18 +16,17 @@ import ManufacturerSheet from '../components/ManufacturerSheet';
 import ScreenHeader from '../components/ScreenHeader';
 import TagSheet from '../components/TagSheet';
 import { createGearId, getCategoryIcon, holdsGear } from '../utils/gearHierarchy';
+import { getUsedTags } from '../utils/gearList';
 
 interface CreateGearScreenProps {
   onSave: (gear: Gear, localImageUri?: string) => void;
   onCancel: () => void;
   editingGear?: Gear | null;
   gears: Gear[];
-  /** 다른 장비에 쓰던 태그 */
-  tags?: string[];
 }
 
 /** 장비를 직접 적어 더하거나 고치는 화면 */
-const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, editingGear, gears, tags: knownTags = [] }) => {
+const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, editingGear, gears }) => {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const { showAlert } = useDialog();
@@ -310,7 +309,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
         onChange={setManufacturer}
         onClose={closeSheet}
       />
-      <TagSheet visible={opened === 'tags'} value={tags} known={knownTags} onChange={setTags} onClose={closeSheet} />
+      <TagSheet visible={opened === 'tags'} value={tags} known={getUsedTags(gears)} onChange={setTags} onClose={closeSheet} />
     </SafeAreaView>
   );
 };

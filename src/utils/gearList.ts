@@ -50,13 +50,19 @@ export const describeGear = ({manufacturer, category, quantity, tags}: Gear, t: 
     .filter(Boolean)
     .join(', ');
 
+/** 장비에 적어 둔 태그를 한 번씩만 가나다순으로 */
+export const getUsedTags = (gears: Gear[]): string[] => [...new Set(gears.flatMap(({tags}) => tags || []))].sort();
+
 /** 가진 개수까지 곱한 무게가 내 장비 전체에서 차지하는 비율(%) */
 export const getWeightShare = (gear: Gear, gears: Gear[]): number =>
   (getTotalGearWeight([gear]) / (getTotalGearWeight(gears) || 1)) * 100;
 
+export const getPlansWithGear = (gearId: string, plans: Plan[]): Plan[] =>
+  plans.filter(p => getAllGearIdsFromPlanItems(p.items).includes(gearId));
+
 /** 이 장비를 담은 캠핑. 다가오는 것은 가까운 날짜부터, 다녀온 것은 최근 순이다. */
 export const getGearTrips = (gearId: string, plans: Plan[]): {upcoming: Plan[]; past: Plan[]} => {
-  const {next, later, past} = splitTrips(plans.filter(p => getAllGearIdsFromPlanItems(p.items).includes(gearId)));
+  const {next, later, past} = splitTrips(getPlansWithGear(gearId, plans));
   return {upcoming: next ? [next, ...later] : [], past};
 };
 
