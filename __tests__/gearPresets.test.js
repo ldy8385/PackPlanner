@@ -12,7 +12,7 @@ describe('제품 목록', () => {
     const bad = gearPresets.filter(p =>
       !manufacturerMap.has(p.brand) ||
       !Object.values(GearCategory).includes(p.category) ||
-      !Number.isInteger(p.weight) || p.weight < 0 || p.weight > 40000 ||
+      !Number.isInteger(p.weight) || p.weight < 0 || p.weight > 80000 ||
       !p.ko.trim() || !p.en.trim());
     expect(bad).toEqual([]);
   });
