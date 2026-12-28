@@ -26,6 +26,7 @@ describe('장소', () => {
       if (!url.includes('dapi.kakao.com')) { throw new Error('offline'); }
       const documents = url.includes('coord2address')
         ? [{ address: { address_name: MOVED } }]
+        : url.includes('search/address') ? []
         : [{ id: '1', place_name: NAME, address_name: ADDRESS, x: '128.75', y: '37.72' }];
       return { json: async () => ({ documents }) };
     });
@@ -77,6 +78,56 @@ describe('장소', () => {
     await app.type('장소 검색...', '선자');
     await app.wait(400);
     expect(app.texts().filter(s => s === NAME)).toHaveLength(2);
+  });
+
+  describe('주소로 찾기', () => {
+    const LOT = '경기 가평군 북면 백둔리 123-4';
+    const LOT_FOUND = [{ address_name: LOT, address_type: 'REGION_ADDR', x: '127.45', y: '37.89' }];
+    const PLACE_FOUND = [{ id: '1', place_name: NAME, address_name: ADDRESS, x: '128.75', y: '37.72' }];
+    const FAILED = '장소를 검색하지 못했습니다.\n잠시 후 다시 검색해 주세요.';
+    // documents 가 없으면 카카오가 요청을 거절한 것이다
+    const searchLot = async ({ places, addresses }) => {
+      global.fetch = jest.fn(async url => ({
+        json: async () => ({ documents: url.includes('search/address') ? addresses : places }),
+      }));
+      await editPlan();
+      await app.press('Seoul');
+      await app.type('장소 검색...', '백둔리 123-4');
+      await app.wait(350);
+    };
+
+    it('등록된 장소가 없는 주소도 나오고, 고르면 저장된다', async () => {
+      await searchLot({ places: [], addresses: LOT_FOUND });
+      // 이름과 주소가 같으니 한 번만 보여 준다
+      expect(app.texts().filter(s => s === LOT)).toHaveLength(1);
+      await app.press(LOT);
+      await app.press('선택');
+      await app.press('저장');
+      expect(saved().destination).toBe(LOT);
+      expect(saved().location).toEqual({ name: LOT, address: LOT, latitude: 37.89, longitude: 127.45 });
+    });
+
+    it('주소를 장소보다 위에 보여 준다', async () => {
+      await searchLot({ places: PLACE_FOUND, addresses: LOT_FOUND });
+      expect(app.texts().filter(s => [LOT, NAME].includes(s))).toEqual([LOT, NAME]);
+    });
+
+    it('번지 없이 동네 이름만 넣으면 주소는 세 개까지만 나온다', async () => {
+      const towns = ['서울 관악구', '경기 과천시', '경기 안산시 단원구', '전북 익산시'].map(city => `${city} 중앙동`);
+      const addresses = towns.map(address_name => ({ address_name, address_type: 'REGION', x: '127', y: '37' }));
+      await searchLot({ places: PLACE_FOUND, addresses });
+      expect(app.texts().filter(s => [...towns, NAME].includes(s))).toEqual([...towns.slice(0, 3), NAME]);
+    });
+
+    it('한쪽 요청만 실패하면 다른 쪽에서 찾은 것을 보여 준다', async () => {
+      await searchLot({ places: PLACE_FOUND });
+      expect([NAME, FAILED].map(app.has)).toEqual([true, false]);
+    });
+
+    it('한쪽 요청이 실패했고 다른 쪽에서도 못 찾았으면 실패했다고 알린다', async () => {
+      await searchLot({ places: [] });
+      expect(app.has(FAILED)).toBe(true);
+    });
   });
 
   it('검색이 실패한 것과 결과가 없는 것을 구분해서 알려 준다', async () => {

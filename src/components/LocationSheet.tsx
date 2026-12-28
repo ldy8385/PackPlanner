@@ -21,6 +21,43 @@ interface LocationSheetProps {
 
 const SEOUL = { latitude: 37.5665, longitude: 126.978 };
 
+/** 카카오가 찾아 준 장소나 주소. 장소에만 id 와 place_name 이, 주소에만 address_type 이 있다 */
+interface Found {
+  id?: string;
+  place_name?: string;
+  address_name: string;
+  address_type?: 'REGION' | 'ROAD' | 'REGION_ADDR' | 'ROAD_ADDR';
+  x: string;
+  y: string;
+}
+
+/** 찾지 못하면 빈 배열, 요청이 실패하면 null */
+const searchKakao = async (kind: 'keyword' | 'address', query: string): Promise<Found[] | null> => {
+  try {
+    const response = await fetch(
+      `https://dapi.kakao.com/v2/local/search/${kind}.json?query=${encodeURIComponent(query)}&size=10`,
+      { headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` } },
+    );
+    // 요청이 거절되면 documents 없이 오류 내용만 온다
+    return (await response.json()).documents || null;
+  } catch {
+    return null;
+  }
+};
+
+// '중앙동'처럼 번지 없이 넣으면 전국의 같은 이름이 나와 장소를 밀어내므로 앞의 몇 개만 쓴다
+const MAX_AREAS = 3;
+const isWorthShowing = ({ address_type }: Found, index: number) =>
+  index < MAX_AREAS || !!address_type?.endsWith('_ADDR');
+
+const toLocation = (found: Found): Location => ({
+  name: found.place_name || found.address_name,
+  address: found.address_name,
+  latitude: parseFloat(found.y),
+  longitude: parseFloat(found.x),
+  placeId: found.id,
+});
+
 const LocationSheet: React.FC<LocationSheetProps> = ({
   visible,
   onClose,
@@ -83,29 +120,15 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
     }
     setIsSearching(true);
     setSearchFailed(false);
-    try {
-      const response = await fetch(
-        `https://dapi.kakao.com/v2/local/search/keyword.json?query=${encodeURIComponent(query)}&size=10`,
-        { headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` } },
-      );
-      const data = await response.json();
-      // 요청이 거절되면 documents 없이 오류 내용만 온다
-      if (!data.documents) throw new Error(data.message);
-      setSearchResults(
-        data.documents.map((place: any) => ({
-          name: place.place_name,
-          address: place.address_name,
-          latitude: parseFloat(place.y),
-          longitude: parseFloat(place.x),
-          placeId: place.id,
-        })),
-      );
-    } catch {
-      setSearchResults([]);
-      setSearchFailed(true);
-    } finally {
-      setIsSearching(false);
-    }
+    // 장소 찾기는 그 주소에 등록된 가게나 건물이 없으면 비어 있어, 주소도 함께 찾는다
+    const [addresses, places] = await Promise.all([
+      searchKakao('address', query),
+      searchKakao('keyword', query),
+    ]);
+    const found = [...(addresses || []).filter(isWorthShowing), ...(places || [])].map(toLocation);
+    setSearchResults(found);
+    setSearchFailed(!found.length && !(addresses && places));
+    setIsSearching(false);
   }, []);
 
   // 글자를 직접 고쳤을 때만 찾는다. 결과를 골라 검색칸이 바뀔 때는 찾지 않는다.
@@ -293,9 +316,11 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
                         <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={1}>
                           {item.name}
                         </Text>
-                        <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
-                          {item.address}
-                        </Text>
+                        {!!getSubAddress(item) && (
+                          <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
+                            {item.address}
+                          </Text>
+                        )}
                       </View>
                     </TouchableOpacity>
                   )}
