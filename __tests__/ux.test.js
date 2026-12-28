@@ -142,6 +142,16 @@ describe('장비 삭제', () => {
   });
 });
 
+it('장비를 열었다 닫아도 고른 분류와 템플릿 탭이 남는다', async () => {
+  await openGears();
+  await app.press('타프');
+  expect(app.has('tent-1')).toBe(false);
+  await app.press('tarp-1');
+  await app.back();
+  expect(app.has('tarp-1')).toBe(true);
+  expect(app.has('tent-1')).toBe(false);
+});
+
 it('체크 목록은 장비 이름을 눌러도 체크된다', async () => {
   await openPlan();
   await app.press('tarp-1');

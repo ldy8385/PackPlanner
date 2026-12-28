@@ -511,104 +511,110 @@ const AppContent = () => {
       );
     }
 
-    // 새 장비 추가 화면 또는 장비 수정 화면
-    if (showCreateGear || editingGear) {
-      return (
-        <CreateGearScreen
-          onSave={editingGear ? handleUpdateGear : handleCreateGear}
-          onCancel={() => {
-            setShowCreateGear(false);
-            setEditingGear(null);
-          }}
-          onDelete={confirmDeleteGear}
-          editingGear={editingGear}
-          tags={tags}
-        />
-      );
-    }
+    const isGearEditorOpen = showCreateGear || !!editingGear;
 
     // 메인 탭 화면
     return (
-      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-        <View style={styles.content}>{renderTabContent()}</View>
-        <View style={[styles.tabBar, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.outlineVariant }]}>
-          <TouchableOpacity
-            style={[
-              styles.tabButton,
-              activeTab === 'home' && styles.tabButtonActive,
-            ]}
-            onPress={() => setActiveTab('home')}>
-            <Icon
-              name="home"
-              size={24}
-              color={activeTab === 'home' ? theme.colors.primary : theme.colors.outline}
-            />
-            <Text
+      <View style={styles.container}>
+        <View
+          style={[styles.container, { backgroundColor: theme.colors.background }]}
+          accessibilityElementsHidden={isGearEditorOpen}
+          importantForAccessibility={isGearEditorOpen ? 'no-hide-descendants' : 'auto'}>
+          <View style={styles.content}>{renderTabContent()}</View>
+          <View style={[styles.tabBar, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.outlineVariant }]}>
+            <TouchableOpacity
               style={[
-                styles.tabLabel,
-                { color: activeTab === 'home' ? theme.colors.primary : theme.colors.outline },
-              ]}>
-              {t('tabs.home')}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.tabButton,
-              activeTab === 'plan' && styles.tabButtonActive,
-            ]}
-            onPress={() => setActiveTab('plan')}>
-            <Icon
-              name="calendar-check"
-              size={24}
-              color={activeTab === 'plan' ? theme.colors.primary : theme.colors.outline}
-            />
-            <Text
+                styles.tabButton,
+                activeTab === 'home' && styles.tabButtonActive,
+              ]}
+              onPress={() => setActiveTab('home')}>
+              <Icon
+                name="home"
+                size={24}
+                color={activeTab === 'home' ? theme.colors.primary : theme.colors.outline}
+              />
+              <Text
+                style={[
+                  styles.tabLabel,
+                  { color: activeTab === 'home' ? theme.colors.primary : theme.colors.outline },
+                ]}>
+                {t('tabs.home')}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
               style={[
-                styles.tabLabel,
-                { color: activeTab === 'plan' ? theme.colors.primary : theme.colors.outline },
-              ]}>
-              {t('tabs.plan')}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.tabButton,
-              activeTab === 'gear' && styles.tabButtonActive,
-            ]}
-            onPress={() => setActiveTab('gear')}>
-            <Icon
-              name="briefcase"
-              size={24}
-              color={activeTab === 'gear' ? theme.colors.primary : theme.colors.outline}
-            />
-            <Text
+                styles.tabButton,
+                activeTab === 'plan' && styles.tabButtonActive,
+              ]}
+              onPress={() => setActiveTab('plan')}>
+              <Icon
+                name="calendar-check"
+                size={24}
+                color={activeTab === 'plan' ? theme.colors.primary : theme.colors.outline}
+              />
+              <Text
+                style={[
+                  styles.tabLabel,
+                  { color: activeTab === 'plan' ? theme.colors.primary : theme.colors.outline },
+                ]}>
+                {t('tabs.plan')}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
               style={[
-                styles.tabLabel,
-                { color: activeTab === 'gear' ? theme.colors.primary : theme.colors.outline },
-              ]}>
-              {t('tabs.gear')}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.tabButton,
-              activeTab === 'mypage' && styles.tabButtonActive,
-            ]}
-            onPress={() => setActiveTab('mypage')}>
-            <Icon
-              name="account"
-              size={24}
-              color={activeTab === 'mypage' ? theme.colors.primary : theme.colors.outline}
-            />
-            <Text
+                styles.tabButton,
+                activeTab === 'gear' && styles.tabButtonActive,
+              ]}
+              onPress={() => setActiveTab('gear')}>
+              <Icon
+                name="briefcase"
+                size={24}
+                color={activeTab === 'gear' ? theme.colors.primary : theme.colors.outline}
+              />
+              <Text
+                style={[
+                  styles.tabLabel,
+                  { color: activeTab === 'gear' ? theme.colors.primary : theme.colors.outline },
+                ]}>
+                {t('tabs.gear')}
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
               style={[
-                styles.tabLabel,
-                { color: activeTab === 'mypage' ? theme.colors.primary : theme.colors.outline },
-              ]}>
-              {t('tabs.mypage')}
-            </Text>
-          </TouchableOpacity>
+                styles.tabButton,
+                activeTab === 'mypage' && styles.tabButtonActive,
+              ]}
+              onPress={() => setActiveTab('mypage')}>
+              <Icon
+                name="account"
+                size={24}
+                color={activeTab === 'mypage' ? theme.colors.primary : theme.colors.outline}
+              />
+              <Text
+                style={[
+                  styles.tabLabel,
+                  { color: activeTab === 'mypage' ? theme.colors.primary : theme.colors.outline },
+                ]}>
+                {t('tabs.mypage')}
+              </Text>
+            </TouchableOpacity>
+          </View>
         </View>
+        {/* 장비 추가/수정 화면은 목록 위에 덮어, 닫았을 때 고른 필터와 보던 위치가 남게 한다 */}
+        {isGearEditorOpen && (
+          <View style={StyleSheet.absoluteFill}>
+            <CreateGearScreen
+              onSave={editingGear ? handleUpdateGear : handleCreateGear}
+              onCancel={() => {
+                setShowCreateGear(false);
+                setEditingGear(null);
+              }}
+              onDelete={confirmDeleteGear}
+              editingGear={editingGear}
+              tags={tags}
+            />
+          </View>
+        )}
       </View>
     );
   };
