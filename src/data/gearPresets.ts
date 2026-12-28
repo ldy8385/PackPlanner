@@ -2821,7 +2821,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['텔러스 TR2', 'Telos TR2', TENT, 1657],
     ['텔러스 TR3', 'Telos TR3', TENT, 2118],
     ['텔러스 TR2 플러스 (팩 제외)', 'Telos TR2 Plus (no stakes)', TENT, 1680],
-    ['텔러스 TR3 플러스', 'Telos TR3 Plus', TENT],
+    ['텔러스 TR3 플러스 (팩 제외)', 'Telos TR3 Plus (no stakes)', TENT, 2260],
     ['아이코스 TR2', 'Ikos TR2', TENT, 2371],
     ['아이코스 TR3', 'Ikos TR3', TENT, 3168],
     ['아이코스 에보 TR4', 'Ikos Evo TR4', TENT, 3992],
