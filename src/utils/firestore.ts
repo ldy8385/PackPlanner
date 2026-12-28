@@ -1,6 +1,6 @@
 import database from '@react-native-firebase/database';
 import storage from '@react-native-firebase/storage';
-import { Plan, Gear, GearTemplate } from '../types';
+import { Plan, Gear, GearTemplate, Inquiry } from '../types';
 import {
   flattenPlanItemHierarchy,
 } from './gearHierarchy';
@@ -99,6 +99,8 @@ const deleteFolder = async (path: string): Promise<void> => {
   } catch {}
 };
 
+const SEND_WAIT_MS = 3000;
+
 export const getPhotoUrls = (
   plans: Pick<Plan, 'photos'>[],
   gears: Pick<Gear, 'imageUrl'>[],
@@ -144,6 +146,17 @@ export const firestoreService = {
 
   removeUserData: async (userId: string): Promise<void> => {
     await database().ref(`users/${userId}`).remove();
+  },
+
+  // ----- 문의 -----
+  // 끊겨 있으면 기기에 담아 두었다가 연결된 뒤 보낸다. 그때는 답이 오지 않으므로 잠깐만 기다린다
+  sendInquiry: (userId: string, inquiry: Inquiry): Promise<boolean> => {
+    const sent = database().ref(`inquiries/${userId}/${Date.now()}`).set(inquiry).then(() => true);
+    return Promise.race([sent, new Promise<boolean>(resolve => setTimeout(() => resolve(false), SEND_WAIT_MS))]);
+  },
+
+  removeInquiries: async (userId: string): Promise<void> => {
+    await database().ref(`inquiries/${userId}`).remove();
   },
 
   // ----- Default Gears -----

@@ -70,6 +70,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
       firestoreService.loadGears(uid),
     ]);
     await firestoreService.deleteAllPhotos(uid, getPhotoUrls(plans, gears));
+    await firestoreService.removeInquiries(uid);
     await firestoreService.removeUserData(uid);
     await currentUser.delete();
     // Google 연동 해제

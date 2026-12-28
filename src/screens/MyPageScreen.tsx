@@ -28,6 +28,7 @@ interface MyPageScreenProps {
   themeMode: ThemeMode;
   onChangeThemeMode: (mode: ThemeMode) => void;
   onResetData: () => void;
+  onInquire: () => void;
   onBack: () => void;
 }
 
@@ -35,6 +36,7 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
   themeMode,
   onChangeThemeMode,
   onResetData,
+  onInquire,
   onBack,
 }) => {
   const theme = useTheme();
@@ -344,6 +346,31 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
                 </View>
                 <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
                   {t('mypage.dataManagement')}
+                </Text>
+              </View>
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={24}
+                color={theme.colors.outline}
+              />
+            </TouchableOpacity>
+          </Surface>
+        </View>
+
+        {/* 문의하기 */}
+        <View style={styles.section}>
+          <Surface style={[styles.settingsCard, { backgroundColor: theme.colors.surface }]} elevation={0}>
+            <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={onInquire}>
+              <View style={styles.settingRowLeft}>
+                <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.primaryContainer }]}>
+                  <MaterialCommunityIcons
+                    name="message-text-outline"
+                    size={20}
+                    color={theme.colors.primary}
+                  />
+                </View>
+                <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
+                  {t('inquiry.title')}
                 </Text>
               </View>
               <MaterialCommunityIcons

@@ -23,6 +23,7 @@ import TripScreen from './src/screens/TripScreen';
 import PackingScreen from './src/screens/PackingScreen';
 import PackUpScreen from './src/screens/PackUpScreen';
 import GearSelectScreen from './src/screens/GearSelectScreen';
+import InquiryScreen from './src/screens/InquiryScreen';
 import GearDetailScreen from './src/screens/GearDetailScreen';
 import GearScreen from './src/screens/GearScreen';
 import TripFormScreen from './src/screens/TripFormScreen';
@@ -145,7 +146,8 @@ type Route =
   | { name: 'addGear' }
   | { name: 'gear'; gearId: string }
   | { name: 'editGear'; gear?: Gear }
-  | { name: 'mypage' };
+  | { name: 'mypage' }
+  | { name: 'inquiry'; product?: string };
 
 const AppContent = () => {
   const { themeMode, setThemeMode } = useThemeMode();
@@ -606,7 +608,16 @@ const AppContent = () => {
             themeMode={themeMode}
             onChangeThemeMode={setThemeMode}
             onResetData={handleResetData}
+            onInquire={() => open({ name: 'inquiry' })}
             onBack={goBack}
+          />
+        );
+      case 'inquiry':
+        return (
+          <InquiryScreen
+            product={route.product}
+            onSend={async inquiry => (user ? firestoreService.sendInquiry(user.uid, inquiry) : false)}
+            onClose={goBack}
           />
         );
       case 'newTrip':
@@ -663,6 +674,7 @@ const AppContent = () => {
             onAdd={addGear}
             onRemove={gearId => handleDeleteGear(gearId, [])}
             onWrite={() => open({ name: 'editGear' })}
+            onRequest={product => open({ name: 'inquiry', product })}
             onClose={goBack}
           />
         );

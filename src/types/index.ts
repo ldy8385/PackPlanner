@@ -109,6 +109,21 @@ export interface GearTemplate {
   updatedAt: Date;
 }
 
+/** 사용자가 앱에서 보낸 문의 */
+export interface Inquiry {
+  type: 'bug' | 'idea' | 'gear' | 'other';
+  /** 장비 추가 요청일 때 브랜드와 제품 이름 */
+  product?: string;
+  message?: string;
+  /** 답장 받을 주소 */
+  email?: string;
+  appVersion: string;
+  os: string;
+  device: string;
+  language: string;
+  createdAt: string;
+}
+
 export interface User {
   id: string;
   email: string;

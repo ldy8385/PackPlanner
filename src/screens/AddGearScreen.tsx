@@ -17,11 +17,13 @@ interface AddGearScreenProps {
   onAdd: (gear: Gear) => void;
   onRemove: (gearId: string) => void;
   onWrite: () => void;
+  /** 목록에 없는 제품을 넣어 달라고 한다. 찾던 말을 넘긴다 */
+  onRequest: (searched: string) => void;
   onClose: () => void;
 }
 
 /** 제품을 찾아 여러 개를 이어 더하는 화면 */
-const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, onWrite, onClose }) => {
+const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, onWrite, onRequest, onClose }) => {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
@@ -81,14 +83,22 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
       <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
         {t('gearPreset.missingBody')}
       </Text>
-      <Button
-        mode="outlined"
-        icon="pencil-outline"
-        textColor={colors.onSurface}
-        style={[styles.writeButton, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
-        onPress={onWrite}>
-        {t('gearPreset.write')}
-      </Button>
+      <View style={styles.writeButtons}>
+        {[
+          { icon: 'pencil-outline', label: t('gearPreset.write'), onPress: onWrite },
+          { icon: 'send-outline', label: t('gearPreset.request'), onPress: () => onRequest(query.trim()) },
+        ].map(({ icon, label, onPress }) => (
+          <Button
+            key={icon}
+            mode="outlined"
+            icon={icon}
+            textColor={colors.onSurface}
+            style={[styles.writeButton, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
+            onPress={onPress}>
+            {label}
+          </Button>
+        ))}
+      </View>
     </View>
   );
 
@@ -179,7 +189,8 @@ const styles = StyleSheet.create({
   brandsContent: { gap: 8, paddingHorizontal: 20, paddingVertical: 8 },
   brand: { justifyContent: 'center', minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1 },
   write: { gap: 6, marginTop: 12, padding: 16, borderRadius: 14 },
-  writeButton: { alignSelf: 'flex-start', marginTop: 6, borderRadius: 20 },
+  writeButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
+  writeButton: { borderRadius: 20 },
   note: { marginTop: 14, marginBottom: 4, lineHeight: 18 },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingVertical: 10, borderBottomWidth: 1 },
   info: { flex: 1, marginRight: 12 },
