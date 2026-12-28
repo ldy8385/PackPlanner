@@ -20,3 +20,17 @@ export const getDday = (startDate: Date, now: Date = new Date()): string => {
   if (diff === 0) return 'D-Day';
   return diff > 0 ? `D-${diff}` : `D+${-diff}`;
 };
+
+/** 다가오는 계획은 가까운 날짜부터, 지난 계획은 그 아래에 최근 순으로 놓는다. */
+export const sortPlansByDate = <T extends {startDate: Date; endDate: Date}>(
+  plans: T[],
+  now: Date = new Date(),
+): T[] => {
+  const today = toDateKey(now);
+  const isPast = (p: T) => toDateKey(p.endDate) < today;
+  return [...plans].sort((a, b) => {
+    if (isPast(a) !== isPast(b)) return isPast(a) ? 1 : -1;
+    const diff = a.startDate.getTime() - b.startDate.getTime();
+    return isPast(a) ? -diff : diff;
+  });
+};

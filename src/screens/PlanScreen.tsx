@@ -30,7 +30,7 @@ import KakaoMap from '../components/KakaoMap';
 import {OPENWEATHER_KEY} from '../config/apiKeys';
 import {firestoreService} from '../utils/firestore';
 import {countAllItems, formatNumber} from '../utils/gearHierarchy';
-import {fromDateKey, getDday, toDateKey} from '../utils/date';
+import {fromDateKey, getDday, sortPlansByDate, toDateKey} from '../utils/date';
 import PlanShareImage from '../components/PlanShareImage';
 import {useBackHandler} from '../hooks/useBackHandler';
 import {useSharePlanImage} from '../hooks/useSharePlanImage';
@@ -426,12 +426,13 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
 
   // 계획 필터링: 지난 계획 표시 여부에 따라
   const filteredPlans = useMemo(() => {
+    const sorted = sortPlansByDate(plans);
     if (showPastPlans) {
-      return plans;
+      return sorted;
     }
     const today = new Date();
     today.setHours(0, 0, 0, 0);
-    return plans.filter(plan => {
+    return sorted.filter(plan => {
       const planEnd = new Date(plan.endDate);
       planEnd.setHours(0, 0, 0, 0);
       return planEnd >= today;

@@ -149,3 +149,19 @@ it('체크 목록은 장비 이름을 눌러도 체크된다', async () => {
   expect(items.find(i => i.gearId === 'g2').isChecked).toBe(true);
   expect(items.find(i => i.gearId === 'g3').isChecked).toBe(false);
 });
+
+it('계획은 가까운 날짜부터, 지난 계획은 그 아래 최근 순으로 나온다', async () => {
+  fake.write(`${U}/plans`, {
+    a: plan('far', at(12, 31).replace('2026', '2027'), at(12, 31).replace('2026', '2027')),
+    b: plan('old', at(3, 1), at(3, 2)),
+    c: plan('near', at(12, 30), at(12, 31)),
+    d: plan('recent', at(12, 1), at(12, 2)),
+    e: plan('today', at(12, 26), at(12, 27)),
+  });
+  app = await launch();
+  await app.press('계획');
+  const names = () => app.texts().filter(s => s.startsWith('plan-'));
+  expect(names()).toEqual(['plan-today', 'plan-near', 'plan-far']);
+  await app.press('지난 계획 보기');
+  expect(names()).toEqual(['plan-today', 'plan-near', 'plan-far', 'plan-recent', 'plan-old']);
+});
