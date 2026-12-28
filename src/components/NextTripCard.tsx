@@ -23,7 +23,7 @@ interface NextTripCardProps {
 const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onChooseGear, onBringList }) => {
   const { colors, dark } = useTheme();
   const { t, i18n } = useTranslation();
-  const { days } = useWeather(plan);
+  const { status, days } = useWeather(plan);
   // 캠핑 중이면 오늘, 아니면 떠나는 날의 날씨
   const forecast = (days.find(d => d.date === toDateKey(new Date())) || days[0])?.forecast;
   const { total, checked } = countAllItems(plan.items);
@@ -57,11 +57,12 @@ const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onCho
         </Text>
       </View>
 
-      {forecast && (
+      {/* 받는 동안에도 줄을 비워 두어 아래 단추가 움직이지 않게 한다 */}
+      {(forecast || status === 'loading') && (
         <View style={styles.weather}>
           <Icon name="thermometer" size={20} color={SOFT} />
           <Text variant="bodyMedium" style={styles.white}>
-            {t('camp.weather', { ...forecast })}
+            {forecast ? t('camp.weather', { ...forecast }) : t('plan.weatherLoading')}
           </Text>
         </View>
       )}

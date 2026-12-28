@@ -72,6 +72,13 @@ describe('첫 화면', () => {
     await app.back();
     expect(app.has('Low -14°, high -2°, clear sky')).toBe(true);
   });
+
+  it('날씨를 받는 동안에도 자리를 잡아 두어 짐 싸기 단추가 움직이지 않는다', async () => {
+    fake.write(`${U}/plans/p1/location`, { name: 'Seoul', latitude: 37.2, longitude: 127 });
+    global.fetch = jest.fn(() => new Promise(() => {}));
+    app = await screens.open();
+    expect(app.has('날씨 정보 로딩 중...')).toBe(true);
+  });
 });
 
 describe('아래 탭과 오른쪽 단추', () => {
