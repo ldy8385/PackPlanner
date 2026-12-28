@@ -5287,8 +5287,11 @@ const catalog: { [brand: string]: Row[] } = {
 
   // veracamp.com
   veracamp: [
-    ['X5 리파인드', 'X5 Refined', CHAIR, 580],
+    ['Q체어 490', 'Q Chair 490', CHAIR, 530],
+    ['Q체어 520', 'Q Chair 520', CHAIR, 600],
     ['Q하이백체어', 'Q High Back Chair', CHAIR, 680],
+    ['X5', 'X5', CHAIR, 600],
+    ['X5 리파인드', 'X5 Refined', CHAIR, 580],
     ['X3', 'X3', CHAIR],
     ['Q2M 울트라 라이트 카본 폴', 'Q2M Ultra Light Carbon Pole', ACCESSORIES, 185],
   ],
