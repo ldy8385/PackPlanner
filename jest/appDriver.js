@@ -1,7 +1,7 @@
 /* eslint-env jest */
 import React from 'react';
 import renderer, { act } from 'react-test-renderer';
-import { BackHandler } from 'react-native';
+import { BackHandler, StyleSheet } from 'react-native';
 import App from '../App';
 
 const wait = ms => new Promise(r => setTimeout(r, ms));
@@ -9,6 +9,15 @@ export const settle = () => act(async () => { await wait(30); });
 
 const textOf = node =>
   node.children.map(c => (typeof c === 'string' ? c : '')).join('');
+
+/** 다른 화면에 덮여 숨은 부분은 빼고 찾는다 */
+const findVisible = (node, test, found = []) => {
+  if (typeof node === 'string') { return found; }
+  if (node.type === 'View' && StyleSheet.flatten(node.props.style)?.display === 'none') { return found; }
+  if (test(node)) { found.push(node); }
+  node.children.forEach(child => findVisible(child, test, found));
+  return found;
+};
 
 /** 앱을 켜고, 사람이 화면에서 하듯 글자나 아이콘을 눌러 움직인다. */
 export const launch = async () => {
@@ -22,13 +31,13 @@ export const launch = async () => {
   await settle();
 
   const nodes = label =>
-    tree.root.findAll(n => n.type === 'Text' && textOf(n) === label);
+    findVisible(tree.root, n => n.type === 'Text' && textOf(n) === label);
   const pickerMap = () =>
     tree.root.findAll(n => n.props.onMessage && n.props.source?.html.includes('center-pin'))[0];
   const app = {
     has: label => nodes(label).length > 0,
-    texts: () => tree.root.findAll(n => n.type === 'Text').map(textOf),
-    images: () => tree.root.findAll(n => n.type === 'Image').map(n => n.props.source?.uri),
+    texts: () => findVisible(tree.root, n => n.type === 'Text').map(textOf),
+    images: () => findVisible(tree.root, n => n.type === 'Image').map(n => n.props.source?.uri),
     press: async (label, index = 0) => {
       const found = nodes(label);
       let node = found[index < 0 ? found.length + index : index];
@@ -53,7 +62,7 @@ export const launch = async () => {
       await settle();
     },
     type: async (placeholder, value) => {
-      const input = tree.root.findAll(n => n.props.placeholder === placeholder && n.props.onChangeText)[0];
+      const input = findVisible(tree.root, n => n.props.placeholder === placeholder && n.props.onChangeText)[0];
       await act(async () => { input.props.onChangeText(value); });
     },
     /** 장소 고르는 창의 지도가 처음 보여 주는 가운데 좌표 */

@@ -74,13 +74,13 @@ describe('휴대폰 뒤로 가기', () => {
     expect(app.has('템플릿 수정')).toBe(true);
   });
 
-  it('약관에서 마이페이지로 돌아가고, 한 번 더 누르면 홈이다', async () => {
+  it('약관에서 마이페이지로 돌아가고, 한 번 더 누르면 첫 화면이다', async () => {
     app = await screens.open();
-    await app.press('마이');
+    await app.press('icon:account-outline');
     await app.press('이용약관');
     await app.back();
     expect(app.has('마이페이지')).toBe(true);
     await app.back();
-    expect(app.has('다음 모험을 준비하세요!')).toBe(true);
+    expect(app.has('새 캠핑')).toBe(true);
   });
 });

@@ -61,7 +61,7 @@ export const useSeededApp = () => {
       await app.press('tpl-1');
       return app;
     },
-    openPlan: () => open('계획', 'plan-p1'),
-    openPack: () => open('계획', 'plan-p1', '짐 싸기'),
+    openPlan: () => open('plan-p1'),
+    openPack: () => open('짐 싸기'),
   };
 };

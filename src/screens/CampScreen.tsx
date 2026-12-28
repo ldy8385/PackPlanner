@@ -1,0 +1,161 @@
+import React from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Button, IconButton, Text, useTheme } from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { Plan } from '../types';
+import NextTripCard from '../components/NextTripCard';
+import { formatDateRange } from '../utils/date';
+import { countAllItems, formatWeight } from '../utils/gearHierarchy';
+import { splitTrips } from '../utils/trips';
+
+interface CampScreenProps {
+  plans: Plan[];
+  onOpenTrip: (plan: Plan) => void;
+  onPack: (plan: Plan) => void;
+  onChooseGear: (plan: Plan) => void;
+  onCreate: () => void;
+  onShowGears: () => void;
+  onOpenMyPage: () => void;
+}
+
+/** 앱을 열면 처음 보는 화면. 다음 캠핑에서 지금 할 일이 맨 위에 온다. */
+const CampScreen: React.FC<CampScreenProps> = ({
+  plans,
+  onOpenTrip,
+  onPack,
+  onChooseGear,
+  onCreate,
+  onShowGears,
+  onOpenMyPage,
+}) => {
+  const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
+  const { next, later, past } = splitTrips(plans);
+
+  const describe = (plan: Plan) => {
+    const { total, weight } = countAllItems(plan.items);
+    return [
+      formatDateRange(plan.startDate, plan.endDate, i18n.language),
+      total > 0 ? t('camp.gearSummary', { count: total, weight: formatWeight(weight) }) : t('camp.noGear'),
+    ].join(', ');
+  };
+
+  const renderTrips = (title: string, trips: Plan[]) =>
+    trips.length > 0 && (
+      <View style={styles.section}>
+        <Text variant="titleMedium" style={[styles.bold, { color: colors.onSurface }]}>
+          {title}
+        </Text>
+        {trips.map(plan => (
+          <TouchableOpacity
+            key={plan.id}
+            style={[styles.row, { borderBottomColor: colors.outlineVariant }]}
+            activeOpacity={0.6}
+            accessibilityRole="button"
+            onPress={() => onOpenTrip(plan)}>
+            <View style={styles.rowText}>
+              <Text variant="titleMedium" style={[styles.semibold, { color: colors.onSurface }]}>
+                {plan.name}
+              </Text>
+              <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+                {describe(plan)}
+              </Text>
+            </View>
+          </TouchableOpacity>
+        ))}
+      </View>
+    );
+
+  return (
+    <SafeAreaView style={styles.container} edges={['top', 'left', 'right']}>
+      <ScrollView contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
+        <View style={styles.header}>
+          <Text variant="headlineMedium" style={[styles.headerTitle, { color: colors.onSurface }]}>
+            {t('camp.title')}
+          </Text>
+          <IconButton
+            icon="account-outline"
+            size={24}
+            iconColor={colors.onSurfaceVariant}
+            containerColor={colors.surfaceVariant}
+            accessibilityLabel={t('mypage.title')}
+            onPress={onOpenMyPage}
+          />
+        </View>
+
+        {next ? (
+          <NextTripCard
+            plan={next}
+            onOpen={() => onOpenTrip(next)}
+            onPack={() => onPack(next)}
+            onChooseGear={() => onChooseGear(next)}
+          />
+        ) : (
+          <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+            <View style={[styles.emptyIcon, { backgroundColor: colors.primaryContainer }]}>
+              <Icon name="tent" size={44} color={colors.onPrimaryContainer} />
+            </View>
+            <Text variant="titleLarge" style={[styles.bold, { color: colors.onSurface }]}>
+              {t('camp.emptyTitle')}
+            </Text>
+            <Text variant="bodyLarge" style={[styles.emptyBody, { color: colors.onSurfaceVariant }]}>
+              {t('camp.emptyBody')}
+            </Text>
+            <Button
+              mode="contained"
+              style={styles.emptyButton}
+              contentStyle={styles.emptyButtonContent}
+              labelStyle={styles.emptyButtonLabel}
+              onPress={onCreate}>
+              {t(past.length > 0 ? 'camp.createTrip' : 'camp.createFirst')}
+            </Button>
+          </View>
+        )}
+
+        {plans.length === 0 && (
+          <View style={[styles.gearNote, { backgroundColor: colors.surfaceVariant }]}>
+            <Icon name="bag-personal-outline" size={24} color={colors.onSurfaceVariant} />
+            <View style={styles.rowText}>
+              <Text variant="titleSmall" style={[styles.semibold, { color: colors.onSurface }]}>
+                {t('camp.defaultGear')}
+              </Text>
+              <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+                {t('camp.defaultGearNote')}
+              </Text>
+            </View>
+            <Button mode="outlined" compact buttonColor={colors.surface} style={styles.pill} onPress={onShowGears}>
+              {t('camp.seeGear')}
+            </Button>
+          </View>
+        )}
+
+        {renderTrips(t('camp.later'), later)}
+        {renderTrips(t('camp.past'), past)}
+      </ScrollView>
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingBottom: 24 },
+  header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10 },
+  headerTitle: { fontWeight: '800' },
+  bold: { fontWeight: '700' },
+  semibold: { fontWeight: '600' },
+  empty: { alignItems: 'center', borderWidth: 1, borderRadius: 24, paddingHorizontal: 20, paddingTop: 36, paddingBottom: 20 },
+  emptyIcon: { width: 88, height: 88, borderRadius: 44, alignItems: 'center', justifyContent: 'center', marginBottom: 20 },
+  emptyBody: { textAlign: 'center', marginTop: 10 },
+  emptyButton: { alignSelf: 'stretch', borderRadius: 14, marginTop: 20 },
+  emptyButtonContent: { height: 54 },
+  emptyButtonLabel: { fontSize: 16, fontWeight: '700' },
+  gearNote: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, padding: 14, marginTop: 20 },
+  pill: { borderRadius: 22 },
+  section: { marginTop: 28 },
+  row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, paddingVertical: 14 },
+  rowText: { flex: 1 },
+});
+
+export default CampScreen;

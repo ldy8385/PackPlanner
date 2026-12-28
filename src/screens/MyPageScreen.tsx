@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { ThemeMode } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
+import ScreenHeader from '../components/ScreenHeader';
 import { useBackHandler } from '../hooks/useBackHandler';
 import { storage } from '../utils/storage';
 import database from '@react-native-firebase/database';
@@ -27,12 +28,14 @@ interface MyPageScreenProps {
   themeMode: ThemeMode;
   onChangeThemeMode: (mode: ThemeMode) => void;
   onResetData: () => void;
+  onBack: () => void;
 }
 
 const MyPageScreen: React.FC<MyPageScreenProps> = ({
   themeMode,
   onChangeThemeMode,
   onResetData,
+  onBack,
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -174,16 +177,10 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
 
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
+      <ScreenHeader title={t('mypage.title')} onBack={onBack} />
       <ScrollView
         style={styles.scrollView}
         showsVerticalScrollIndicator={false}>
-        {/* 헤더 */}
-        <View style={styles.header}>
-          <Text variant="headlineMedium" style={[styles.headerTitle, { color: theme.colors.onBackground }]}>
-            {t('mypage.title')}
-          </Text>
-        </View>
-
         {/* 프로필 섹션 */}
         <Surface style={[styles.profileCard, { backgroundColor: theme.colors.surface }]} elevation={0}>
           <View style={[styles.avatarContainer, { backgroundColor: theme.colors.primaryContainer }]}>

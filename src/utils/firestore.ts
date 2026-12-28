@@ -166,14 +166,6 @@ export const firestoreService = {
     await getUserRef(userId, `gears/${gear.id}`).set(gear);
   },
 
-  saveGears: async (userId: string, gears: Gear[]): Promise<void> => {
-    const updates: Record<string, any> = {};
-    gears.forEach(gear => {
-      updates[gear.id] = gear;
-    });
-    await getUserRef(userId, 'gears').update(updates);
-  },
-
   deleteGear: async (userId: string, gearId: string): Promise<void> => {
     await getUserRef(userId, `gears/${gearId}`).remove();
   },

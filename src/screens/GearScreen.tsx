@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import {
   View,
   StyleSheet,
@@ -18,24 +18,18 @@ import CreateTemplateScreen from './CreateTemplateScreen';
 
 interface GearScreenProps {
   gears: Gear[];
-  onUpdateGears: (gears: Gear[]) => void;
   templates: GearTemplate[];
   onUpdateTemplates: (templates: GearTemplate[]) => void;
   onDeleteTemplate: (templateId: string) => void;
-  onCreateGear: () => void;
   onEditGear: (gear: Gear) => void;
-  initialSelectedTags?: string[];
 }
 
 const GearScreen: React.FC<GearScreenProps> = ({
   gears,
-  onUpdateGears: _onUpdateGears,
   templates,
   onUpdateTemplates,
   onDeleteTemplate,
-  onCreateGear,
   onEditGear,
-  initialSelectedTags = [],
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -44,8 +38,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
   const [selectedCategory, setSelectedCategory] = useState<GearCategory | null>(
     null,
   );
-  const [selectedTags, setSelectedTags] =
-    useState<string[]>(initialSelectedTags);
+  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedManufacturers, setSelectedManufacturers] = useState<string[]>(
     [],
   );
@@ -53,11 +46,6 @@ const GearScreen: React.FC<GearScreenProps> = ({
   const [editingTemplate, setEditingTemplate] = useState<GearTemplate | null>(
     null,
   );
-
-  // initialSelectedTags가 변경되면 selectedTags 업데이트
-  useEffect(() => {
-    setSelectedTags(initialSelectedTags);
-  }, [initialSelectedTags]);
 
   const allTags = useMemo(() => {
     const tagSet = new Set<string>();
@@ -360,16 +348,6 @@ const GearScreen: React.FC<GearScreenProps> = ({
               </View>
             )}
           </ScrollView>
-
-          {/* FAB */}
-          <Surface style={[styles.fab, { backgroundColor: theme.colors.primary, borderRadius: 16 }]} elevation={4}>
-            <TouchableOpacity
-              style={styles.fabTouchable}
-              onPress={onCreateGear}
-              activeOpacity={0.8}>
-              <Icon name="plus" size={28} color={theme.colors.onPrimary} />
-            </TouchableOpacity>
-          </Surface>
         </>
       ) : showCreateTemplate ? (
         <CreateTemplateScreen

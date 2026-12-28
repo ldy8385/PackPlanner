@@ -17,7 +17,6 @@ const plan = (id, extra) => ({
   items: [{ id: `i-${id}`, gearId: 'g1', isChecked: false, quantity: 1 }], ...extra,
 });
 const openPlan = async (app, name = 'plan-p1') => {
-  await app.press('계획');
   await app.press(name);
 };
 const pickImage = uri =>
@@ -100,12 +99,14 @@ describe('저장된 데이터', () => {
   it('데이터를 초기화하면 화면과 사진도 비고, 이후 저장으로 되살아나지 않는다', async () => {
     fake.write(`${U}/plans/p1/photos`, [await photo('a.jpg')]);
     app = await launch();
-    await app.press('마이');
+    await app.press('icon:account-outline');
     await app.press('데이터 관리');
     await app.press('데이터 초기화');
     await app.press('데이터 초기화', -1);
     await app.press('확인', -1);
-    await app.press('계획');
+    await app.back();
+    await app.back();
+    expect(app.has('새 캠핑')).toBe(true);
     expect(app.has('plan-p1')).toBe(false);
     expect(fake.read(`${U}/plans`)).toBeUndefined();
     expect(fake.state.files).toEqual({});
@@ -122,6 +123,7 @@ it('가방 안의 파우치를 삭제해도 파우치에 든 장비는 계획에
   await app.press('pouch');
   await app.press('icon:delete-outline');
   await app.press('삭제', -1);
+  await app.press('캠핑');
   await openPlan(app);
   expect(app.has('pouch')).toBe(false);
   expect(app.has('gear-1')).toBe(true);
@@ -133,7 +135,7 @@ it('가방 안의 파우치를 삭제해도 파우치에 든 장비는 계획에
 describe('계정 삭제', () => {
   const removeAccount = async () => {
     app = await launch();
-    await app.press('마이');
+    await app.press('icon:account-outline');
     await app.press('계정 삭제');
     await app.press('삭제', -1);
   };
@@ -221,8 +223,6 @@ describe('날짜', () => {
     jest.setSystemTime(new Date(2026, 11, day, hour));
     app = await launch();
     expect(app.has(expected)).toBe(true);
-    await app.press('계획');
-    expect(app.has(expected)).toBe(true);
   });
 
   it('일정과 같은 날짜의 날씨를 한국 시간 기준으로 보여 준다', async () => {
@@ -257,11 +257,11 @@ describe('날짜', () => {
   });
 });
 
-it('계획 상세에서 뒤로가기 두 번이면 홈으로 간다', async () => {
+it('캠핑 상세에서 뒤로 가면 첫 화면이고, 한 번 더 누르면 앱을 끌지 묻는다', async () => {
   app = await launch();
   await app.press('plan-p1');
   expect(await app.back()).toBe(true);
   expect(app.has('icon:dots-vertical')).toBe(false);
   expect(await app.back()).toBe(true);
-  expect(app.has('빠른 작업')).toBe(true);
+  expect(app.has('앱 종료')).toBe(true);
 });

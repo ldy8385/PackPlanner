@@ -5,7 +5,6 @@ import crashlytics from '@react-native-firebase/crashlytics';
 import {
   View,
   StyleSheet,
-  TouchableOpacity,
   BackHandler,
 } from 'react-native';
 import {
@@ -16,15 +15,19 @@ import {
   ActivityIndicator,
 } from 'react-native-paper';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
 import LoginScreen from './src/screens/LoginScreen';
-import HomeScreen from './src/screens/HomeScreen';
-import PlanScreen from './src/screens/PlanScreen';
+import CampScreen from './src/screens/CampScreen';
+import TripScreen from './src/screens/TripScreen';
+import PackingScreen from './src/screens/PackingScreen';
+import GearSelectScreen from './src/screens/GearSelectScreen';
 import GearScreen from './src/screens/GearScreen';
 import CreatePlanScreen from './src/screens/CreatePlanScreen';
 import CreateGearScreen from './src/screens/CreateGearScreen';
 import MyPageScreen from './src/screens/MyPageScreen';
+import AdBanner from './src/components/AdBanner';
+import StackLayer from './src/components/StackLayer';
+import TabBar, { Tab } from './src/components/TabBar';
 
 import { Plan, Gear, GearTemplate, PlanItem } from './src/types';
 import { ThemeProvider, useThemeMode } from './src/contexts/ThemeContext';
@@ -36,6 +39,7 @@ import {
   getAllGearIdsFromPlanItems,
   hydratePlanItemGears,
   restorePlanItemHierarchy,
+  toggleChecked,
 } from './src/utils/gearHierarchy';
 
 // Material Design 3 테마
@@ -121,24 +125,28 @@ const darkTheme = {
   roundness: 3,
 };
 
+/** 탭 위에 차례로 열리는 화면. 뒤로 가면 맨 위 것부터 닫힌다. */
+type Route =
+  | { name: 'trip' | 'pack' | 'chooseGear' | 'editTrip'; planId: string }
+  | { name: 'newTrip' }
+  | { name: 'editGear'; gear?: Gear }
+  | { name: 'mypage' };
+
 const AppContent = () => {
   const { isDarkMode, themeMode, setThemeMode } = useThemeMode();
   const { user, isLoading: isAuthLoading } = useAuth();
   const { t } = useTranslation();
   const { showAlert, showConfirm } = useDialog();
   const theme = isDarkMode ? darkTheme : lightTheme;
-  const [activeTab, setActiveTab] = useState<'home' | 'plan' | 'gear' | 'mypage'>('home');
-  const [showCreatePlan, setShowCreatePlan] = useState(false);
-  const [editingPlan, setEditingPlan] = useState<Plan | null>(null);
-  const [showCreateGear, setShowCreateGear] = useState(false);
-  const [editingGear, setEditingGear] = useState<Gear | null>(null);
+  const [activeTab, setActiveTab] = useState<Tab>('camp');
+  const [routes, setRoutes] = useState<Route[]>([]);
+  const open = (route: Route) => setRoutes(prev => [...prev, route]);
+  const goBack = () => setRoutes(prev => prev.slice(0, -1));
   const [plans, setPlans] = useState<Plan[]>([]);
   const [gears, setGears] = useState<Gear[]>([]);
   const [templates, setTemplates] = useState<GearTemplate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
-  const [initialPlanId, setInitialPlanId] = useState<string | null>(null);
-  const [initialGearTags, setInitialGearTags] = useState<string[]>([]);
 
   // gears에서 태그 실시간 추출 (useMemo로 캐싱)
   const tags = useMemo(() => {
@@ -177,6 +185,8 @@ const AppContent = () => {
       setPlans([]);
       setGears([]);
       setTemplates([]);
+      setRoutes([]);
+      setActiveTab('camp');
       setIsLoading(false);
       return;
     }
@@ -270,14 +280,6 @@ const AppContent = () => {
     }
   };
 
-  // Gears 업데이트 및 저장
-  const handleUpdateGears = (newGears: Gear[]) => {
-    setGears(newGears);
-    if (user) {
-      saveInBackground(firestoreService.saveGears(user.uid, newGears));
-    }
-  };
-
   // Gear 삭제 및 연결된 계획에서도 제거
   const handleDeleteGear = (
     gearId: string,
@@ -356,7 +358,7 @@ const AppContent = () => {
       cancelText: t('common.cancel'),
       onConfirm: () => {
         handleDeleteGear(gear.id, affectedPlans.map(p => p.id));
-        setEditingGear(null);
+        goBack();
       },
     });
   };
@@ -382,15 +384,13 @@ const AppContent = () => {
     if (user) {
       saveInBackground(firestoreService.savePlan(user.uid, newPlan));
     }
-    setShowCreatePlan(false);
-    setActiveTab('plan');
+    setRoutes([{ name: 'trip', planId: newPlan.id }]);
   };
 
   // 계획 수정
   const handleUpdatePlan = (updatedPlan: Plan) => {
     changePlan(updatedPlan.id, () => updatedPlan);
-    setEditingPlan(null);
-    setInitialPlanId(updatedPlan.id);
+    goBack();
   };
 
   // 사진은 연결이 있어야 올릴 수 있다. 실패하면 알리고 null 을 돌려준다.
@@ -416,7 +416,7 @@ const AppContent = () => {
     if (user) {
       saveInBackground(firestoreService.saveGear(user.uid, gear));
     }
-    setShowCreateGear(false);
+    goBack();
   };
 
   // 장비 수정
@@ -424,14 +424,15 @@ const AppContent = () => {
     const gear = await uploadGearImage(updatedGear, localImageUri);
     if (!gear) return;
     // 이미지 삭제된 경우 (기존에 있었는데 없어짐)
-    if (user && !gear.imageUrl && editingGear?.imageUrl) {
+    const before = gears.find(g => g.id === gear.id);
+    if (user && !gear.imageUrl && before?.imageUrl) {
       firestoreService.deleteGearImage(user.uid, gear.id);
     }
     setGears(gears.map(g => (g.id === gear.id ? gear : g)));
     if (user) {
       saveInBackground(firestoreService.saveGear(user.uid, gear));
     }
-    setEditingGear(null);
+    goBack();
   };
 
   // 데이터 초기화: 화면에 남은 내용이 다시 저장되지 않도록 함께 비운다
@@ -444,27 +445,12 @@ const AppContent = () => {
     setTemplates([]);
   };
 
-  // 특정 계획 상세로 이동
-  const navigateToPlanDetail = (planId: string) => {
-    setInitialPlanId(planId);
-    setActiveTab('plan');
-  };
-
-  // 뒤로가기 버튼 처리 (안쪽 화면이 먼저 처리하고, 남은 것만 여기로 온다)
+  // 뒤로가기 버튼 처리 (열린 화면이 먼저 처리하고, 남은 것만 여기로 온다)
   useBackHandler(() => {
-    // 1. 계획 상세 화면인 경우 → 계획 목록으로
-    if (initialPlanId) {
-      setInitialPlanId(null);
+    if (activeTab !== 'camp') {
+      setActiveTab('camp');
       return true;
     }
-
-    // 2. 다른 탭인 경우 → 홈으로 이동
-    if (activeTab !== 'home') {
-      setActiveTab('home');
-      return true;
-    }
-
-    // 3. 홈 화면인 경우 → 앱 종료 확인
     showConfirm({
       title: t('app.exitTitle'),
       message: t('app.exitMessage'),
@@ -475,13 +461,6 @@ const AppContent = () => {
     });
     return true;
   });
-
-  // 탭 변경 시 initialPlanId 초기화
-  useEffect(() => {
-    if (activeTab !== 'plan') {
-      setInitialPlanId(null);
-    }
-  }, [activeTab]);
 
   // 현재 화면 렌더링
   const renderScreen = () => {
@@ -500,190 +479,119 @@ const AppContent = () => {
       return <LoginScreen />;
     }
 
-    // 새 계획 만들기 화면 또는 계획 수정 화면
-    if (showCreatePlan || editingPlan) {
-      return (
-        <CreatePlanScreen
-          onSave={editingPlan ? handleUpdatePlan : handleCreatePlan}
-          onCancel={() => {
-            setShowCreatePlan(false);
-            setEditingPlan(null);
-          }}
-          editingPlan={editingPlan}
-        />
-      );
-    }
-
-    const isGearEditorOpen = showCreateGear || !!editingGear;
-
-    // 메인 탭 화면
     return (
-      <View style={styles.container}>
-        <View
-          style={[styles.container, { backgroundColor: theme.colors.background }]}
-          accessibilityElementsHidden={isGearEditorOpen}
-          importantForAccessibility={isGearEditorOpen ? 'no-hide-descendants' : 'auto'}>
-          <View style={styles.content}>{renderTabContent()}</View>
-          <View style={[styles.tabBar, { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.outlineVariant }]}>
-            <TouchableOpacity
-              style={[
-                styles.tabButton,
-                activeTab === 'home' && styles.tabButtonActive,
-              ]}
-              onPress={() => setActiveTab('home')}>
-              <Icon
-                name="home"
-                size={24}
-                color={activeTab === 'home' ? theme.colors.primary : theme.colors.outline}
-              />
-              <Text
-                style={[
-                  styles.tabLabel,
-                  { color: activeTab === 'home' ? theme.colors.primary : theme.colors.outline },
-                ]}>
-                {t('tabs.home')}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.tabButton,
-                activeTab === 'plan' && styles.tabButtonActive,
-              ]}
-              onPress={() => setActiveTab('plan')}>
-              <Icon
-                name="calendar-check"
-                size={24}
-                color={activeTab === 'plan' ? theme.colors.primary : theme.colors.outline}
-              />
-              <Text
-                style={[
-                  styles.tabLabel,
-                  { color: activeTab === 'plan' ? theme.colors.primary : theme.colors.outline },
-                ]}>
-                {t('tabs.plan')}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.tabButton,
-                activeTab === 'gear' && styles.tabButtonActive,
-              ]}
-              onPress={() => setActiveTab('gear')}>
-              <Icon
-                name="briefcase"
-                size={24}
-                color={activeTab === 'gear' ? theme.colors.primary : theme.colors.outline}
-              />
-              <Text
-                style={[
-                  styles.tabLabel,
-                  { color: activeTab === 'gear' ? theme.colors.primary : theme.colors.outline },
-                ]}>
-                {t('tabs.gear')}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.tabButton,
-                activeTab === 'mypage' && styles.tabButtonActive,
-              ]}
-              onPress={() => setActiveTab('mypage')}>
-              <Icon
-                name="account"
-                size={24}
-                color={activeTab === 'mypage' ? theme.colors.primary : theme.colors.outline}
-              />
-              <Text
-                style={[
-                  styles.tabLabel,
-                  { color: activeTab === 'mypage' ? theme.colors.primary : theme.colors.outline },
-                ]}>
-                {t('tabs.mypage')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-        {/* 장비 추가/수정 화면은 목록 위에 덮어, 닫았을 때 고른 필터와 보던 위치가 남게 한다 */}
-        {isGearEditorOpen && (
-          <View style={StyleSheet.absoluteFill}>
-            <CreateGearScreen
-              onSave={editingGear ? handleUpdateGear : handleCreateGear}
-              onCancel={() => {
-                setShowCreateGear(false);
-                setEditingGear(null);
-              }}
-              onDelete={confirmDeleteGear}
-              editingGear={editingGear}
-              tags={tags}
-            />
-          </View>
-        )}
+      <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
+        <StackLayer hidden={routes.length > 0}>
+          <View style={styles.content}>{renderTab()}</View>
+          {/* 다른 화면에 덮인 동안에는 광고를 두지 않는다 */}
+          {activeTab === 'camp' && routes.length === 0 && <AdBanner />}
+          <TabBar
+            active={activeTab}
+            onChange={setActiveTab}
+            onAdd={() => open({ name: activeTab === 'camp' ? 'newTrip' : 'editGear' })}
+          />
+        </StackLayer>
+        {routes.map((route, i) => (
+          <StackLayer key={`${i}-${route.name}`} hidden={i < routes.length - 1} onBack={goBack}>
+            {renderRoute(route)}
+          </StackLayer>
+        ))}
       </View>
     );
   };
 
-  // 탭 콘텐츠 렌더링
-  const renderTabContent = () => {
-    switch (activeTab) {
-      case 'home':
-        return (
-          <HomeScreen
-            plans={plans}
-            gears={gears}
-            onNavigateToPlans={() => setActiveTab('plan')}
-            onNavigateToGears={() => {
-              setInitialGearTags([]);
-              setActiveTab('gear');
-            }}
-            onCreateNewPlan={() => setShowCreatePlan(true)}
-            onNavigateToPlanDetail={navigateToPlanDetail}
-            onNavigateToGearsWithTag={(tag: string) => {
-              setInitialGearTags([tag]);
-              setActiveTab('gear');
-            }}
-          />
-        );
-      case 'plan':
-        return (
-          <PlanScreen
-            plans={plans}
-            gears={gears}
-            templates={templates}
-            onChangePlan={changePlan}
-            onDeletePlan={handleDeletePlan}
-            onClosePlanDetail={() => setInitialPlanId(null)}
-            initialPlanId={initialPlanId}
-            onEditPlan={plan => {
-              // 수정 화면을 닫으면 보던 계획으로 돌아온다
-              setInitialPlanId(plan.id);
-              setEditingPlan(plan);
-            }}
-            onCreateNewPlan={() => setShowCreatePlan(true)}
-          />
-        );
-      case 'gear':
-        return (
-          <GearScreen
-            gears={gears}
-            onUpdateGears={handleUpdateGears}
-            templates={templates}
-            onUpdateTemplates={handleUpdateTemplates}
-            onDeleteTemplate={handleDeleteTemplate}
-            onCreateGear={() => setShowCreateGear(true)}
-            onEditGear={(gear: Gear) => setEditingGear(gear)}
-            initialSelectedTags={initialGearTags}
-          />
-        );
+  const renderTab = () => {
+    if (activeTab === 'gear') {
+      return (
+        <GearScreen
+          gears={gears}
+          templates={templates}
+          onUpdateTemplates={handleUpdateTemplates}
+          onDeleteTemplate={handleDeleteTemplate}
+          onEditGear={gear => open({ name: 'editGear', gear })}
+        />
+      );
+    }
+    return (
+      <CampScreen
+        plans={plans}
+        onOpenTrip={plan => open({ name: 'trip', planId: plan.id })}
+        onPack={plan => open({ name: 'pack', planId: plan.id })}
+        onChooseGear={plan => open({ name: 'chooseGear', planId: plan.id })}
+        onCreate={() => open({ name: 'newTrip' })}
+        onShowGears={() => setActiveTab('gear')}
+        onOpenMyPage={() => open({ name: 'mypage' })}
+      />
+    );
+  };
+
+  const renderRoute = (route: Route) => {
+    switch (route.name) {
       case 'mypage':
         return (
           <MyPageScreen
             themeMode={themeMode}
             onChangeThemeMode={setThemeMode}
             onResetData={handleResetData}
+            onBack={goBack}
           />
         );
-      default:
-        return null;
+      case 'newTrip':
+        return <CreatePlanScreen onSave={handleCreatePlan} onCancel={goBack} />;
+      case 'editGear':
+        return (
+          <CreateGearScreen
+            onSave={route.gear ? handleUpdateGear : handleCreateGear}
+            onCancel={goBack}
+            onDelete={confirmDeleteGear}
+            editingGear={route.gear}
+            tags={tags}
+          />
+        );
+    }
+
+    const plan = plans.find(p => p.id === route.planId);
+    if (!plan) return null;
+    switch (route.name) {
+      case 'trip':
+        return (
+          <TripScreen
+            plan={plan}
+            onChange={change => changePlan(plan.id, change)}
+            onPack={() => open({ name: 'pack', planId: plan.id })}
+            onChooseGear={() => open({ name: 'chooseGear', planId: plan.id })}
+            onEdit={() => open({ name: 'editTrip', planId: plan.id })}
+            onDelete={() => {
+              goBack();
+              handleDeletePlan(plan);
+            }}
+            onBack={goBack}
+          />
+        );
+      case 'pack':
+        return (
+          <PackingScreen
+            plan={plan}
+            onToggle={itemId => changePlan(plan.id, p => ({ ...p, items: toggleChecked(p.items, itemId) }))}
+            onAddGear={() => open({ name: 'chooseGear', planId: plan.id })}
+            onBack={goBack}
+          />
+        );
+      case 'chooseGear':
+        return (
+          <GearSelectScreen
+            gears={gears}
+            selectedItems={plan.items}
+            templates={templates}
+            onSave={(_gearIds, items) => {
+              changePlan(plan.id, p => ({ ...p, items }));
+              goBack();
+            }}
+            onCancel={goBack}
+          />
+        );
+      case 'editTrip':
+        return <CreatePlanScreen editingPlan={plan} onSave={handleUpdatePlan} onCancel={goBack} />;
     }
   };
 
@@ -732,30 +640,6 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     marginTop: 16,
-  },
-  tabBar: {
-    flexDirection: 'row',
-    height: 65,
-    paddingBottom: 10,
-    paddingTop: 10,
-    borderTopWidth: 1,
-    elevation: 0,
-    shadowOpacity: 0,
-  },
-  tabButton: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    position: 'relative',
-  },
-  tabButtonActive: {
-    //
-  },
-  tabLabel: {
-    fontSize: 11,
-    marginTop: 4,
-    fontWeight: '500',
-    letterSpacing: 0.2,
   },
   savingOverlay: {
     ...StyleSheet.absoluteFillObject,

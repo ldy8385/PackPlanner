@@ -36,8 +36,6 @@ describe('무게', () => {
     await openGears();
     // 1000g 3개 + 830g + 1500g
     ['5.3kg', '1.0kg', '830g', '1.5kg'].forEach(w => expect(app.has(w)).toBe(true));
-    await app.press('홈');
-    expect(app.has('5.3kg')).toBe(true);
   });
 
   it('템플릿은 담은 개수만큼 더한다', async () => {

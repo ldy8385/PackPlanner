@@ -1,0 +1,114 @@
+import React from 'react';
+import { StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Button, ProgressBar, Text, useTheme } from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { useTranslation } from 'react-i18next';
+import { Plan } from '../types';
+import { useWeather } from '../hooks/useWeather';
+import { formatDateRange, getDday, toDateKey } from '../utils/date';
+import { countAllItems, splitForPacking } from '../utils/gearHierarchy';
+
+const NAMES_SHOWN = 3;
+const SOFT = 'rgba(255, 255, 255, 0.8)';
+
+interface NextTripCardProps {
+  plan: Plan;
+  onOpen: () => void;
+  onPack: () => void;
+  onChooseGear: () => void;
+}
+
+/** 첫 화면 맨 위의 카드. 다음 캠핑까지 남은 날과 남은 짐을 보여 준다. */
+const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onChooseGear }) => {
+  const { colors, dark } = useTheme();
+  const { t, i18n } = useTranslation();
+  const { days } = useWeather(plan);
+  // 캠핑 중이면 오늘, 아니면 떠나는 날의 날씨
+  const forecast = (days.find(d => d.date === toDateKey(new Date())) || days[0])?.forecast;
+  const { total, checked } = countAllItems(plan.items);
+  const left = splitForPacking(plan.items).left.flat().map(({ item }) => item.gear.name);
+  const names = left.slice(0, NAMES_SHOWN).join(', ');
+  const cardColor = dark ? colors.primaryContainer : colors.primary;
+
+  return (
+    <TouchableOpacity
+      style={[styles.card, { backgroundColor: cardColor }]}
+      activeOpacity={0.9}
+      accessibilityRole="button"
+      onPress={onOpen}>
+      <View style={styles.top}>
+        <View style={styles.title}>
+          <Text variant="titleLarge" numberOfLines={2} style={styles.name}>
+            {plan.name}
+          </Text>
+          <Text variant="bodyMedium" style={styles.soft}>
+            {formatDateRange(plan.startDate, plan.endDate, i18n.language)}
+          </Text>
+        </View>
+        <Text variant="headlineMedium" style={styles.dday}>
+          {getDday(plan.startDate)}
+        </Text>
+      </View>
+
+      {forecast && (
+        <View style={styles.weather}>
+          <Icon name="thermometer" size={20} color={SOFT} />
+          <Text variant="bodyMedium" style={styles.white}>
+            {t('camp.weather', { ...forecast })}
+          </Text>
+        </View>
+      )}
+
+      {total > 0 && (
+        <>
+          <View style={styles.packing}>
+            <Text variant="titleMedium" style={styles.name}>
+              {left.length > 0 ? t('pack.left', { count: left.length }) : t('pack.allPacked')}
+            </Text>
+            <Text variant="bodyMedium" style={styles.soft}>
+              {t('camp.packedOf', { total, checked })}
+            </Text>
+          </View>
+          <ProgressBar progress={checked / total} color="#FFFFFF" style={styles.progress} />
+          {left.length > 0 && (
+            <Text variant="bodyMedium" numberOfLines={1} style={styles.soft}>
+              {left.length > NAMES_SHOWN
+                ? t('camp.andMore', { names, count: left.length - NAMES_SHOWN })
+                : names}
+            </Text>
+          )}
+        </>
+      )}
+
+      <Button
+        mode="contained"
+        icon={total > 0 ? 'bag-personal-outline' : 'pencil-outline'}
+        buttonColor="#FFFFFF"
+        textColor={cardColor}
+        style={styles.button}
+        contentStyle={styles.buttonContent}
+        labelStyle={styles.buttonLabel}
+        onPress={total > 0 ? onPack : onChooseGear}>
+        {t(total > 0 ? 'pack.start' : 'pack.chooseGear')}
+      </Button>
+    </TouchableOpacity>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: { borderRadius: 24, padding: 20 },
+  top: { flexDirection: 'row', alignItems: 'center' },
+  title: { flex: 1, marginRight: 12 },
+  name: { color: '#FFFFFF', fontWeight: '700' },
+  white: { color: '#FFFFFF' },
+  soft: { color: SOFT },
+  dday: { color: '#FFFFFF', fontWeight: '700' },
+  weather: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 14 },
+  packing: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginTop: 18 },
+  progress: { height: 6, borderRadius: 3, marginVertical: 10, backgroundColor: 'rgba(255, 255, 255, 0.3)' },
+  button: { borderRadius: 14, marginTop: 18 },
+  buttonContent: { height: 52 },
+  buttonLabel: { fontSize: 17, fontWeight: '700' },
+});
+
+export default NextTripCard;
