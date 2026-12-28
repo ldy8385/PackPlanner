@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
+import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Chip, IconButton, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -8,6 +8,7 @@ import { Gear, GearCategory, GearTemplate, PlanItem } from '../types';
 import { gearCategories } from '../data/mockData';
 import BottomSheet from '../components/BottomSheet';
 import GearPickRow from '../components/GearPickRow';
+import SearchBox from '../components/SearchBox';
 import {
   addMissingItems,
   countAllItems,
@@ -230,26 +231,8 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
         )}
       </View>
 
-      <View style={[styles.search, { backgroundColor: colors.surfaceVariant }]}>
-        <Icon name="magnify" size={22} color={colors.onSurfaceVariant} />
-        <TextInput
-          style={[styles.searchInput, { color: colors.onSurface }]}
-          placeholder={t('gearSelect.searchPlaceholder')}
-          placeholderTextColor={colors.onSurfaceVariant}
-          value={query}
-          onChangeText={setQuery}
-          autoCapitalize="none"
-          autoCorrect={false}
-        />
-        {query.length > 0 && (
-          <TouchableOpacity
-            style={styles.step}
-            accessibilityRole="button"
-            accessibilityLabel={t('gearSelect.clearSearch')}
-            onPress={() => setQuery('')}>
-            <Icon name="close" size={20} color={colors.onSurfaceVariant} />
-          </TouchableOpacity>
-        )}
+      <View style={styles.search}>
+        <SearchBox placeholder={t('gearSelect.searchPlaceholder')} value={query} onChange={setQuery} />
       </View>
 
       <View style={[styles.chipBar, { borderBottomColor: colors.outlineVariant }]}>
@@ -365,15 +348,7 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', height: 56, paddingHorizontal: 4 },
   title: { flex: 1, fontWeight: '700' },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginHorizontal: 16,
-    paddingLeft: 14,
-    paddingRight: 4,
-    borderRadius: 12,
-  },
-  searchInput: { flex: 1, height: 48, marginLeft: 8, padding: 0, fontSize: 16 },
+  search: { marginHorizontal: 16 },
   chipBar: { borderBottomWidth: 1 },
   chips: { paddingHorizontal: 16, paddingVertical: 10, gap: 8 },
   chip: { borderRadius: 17 },
