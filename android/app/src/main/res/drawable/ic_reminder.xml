@@ -1,0 +1,11 @@
+<!-- 알림 줄에 나오는 작은 텐트. 안드로이드는 모양만 쓰고 색은 버린다. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:fillColor="#FFFFFF"
+      android:fillType="evenOdd"
+      android:pathData="M12,4 L22,20 H2 Z M12,12 L8,20 H16 Z" />
+</vector>

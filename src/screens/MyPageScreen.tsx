@@ -19,14 +19,18 @@ import { useTranslation } from 'react-i18next';
 import { ThemeMode } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
+import ReminderSheet from '../components/ReminderSheet';
 import ScreenHeader from '../components/ScreenHeader';
 import { useBackHandler } from '../hooks/useBackHandler';
+import { describeReminder, hasReminders, ReminderSetting } from '../utils/reminders';
 import { storage } from '../utils/storage';
 import database from '@react-native-firebase/database';
 
 interface MyPageScreenProps {
   themeMode: ThemeMode;
   onChangeThemeMode: (mode: ThemeMode) => void;
+  reminder: ReminderSetting;
+  onChangeReminder: (setting: ReminderSetting) => void;
   onResetData: () => void;
   onInquire: () => void;
   onBack: () => void;
@@ -35,6 +39,8 @@ interface MyPageScreenProps {
 const MyPageScreen: React.FC<MyPageScreenProps> = ({
   themeMode,
   onChangeThemeMode,
+  reminder,
+  onChangeReminder,
   onResetData,
   onInquire,
   onBack,
@@ -85,6 +91,7 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
   };
 
   const [showDataMenu, setShowDataMenu] = useState(false);
+  const [showReminder, setShowReminder] = useState(false);
 
   const handleDataSync = async () => {
     setShowDataMenu(false);
@@ -313,26 +320,29 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
 
             <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
 
-            {/* 알림 설정 - 비활성 */}
-            <View style={[styles.settingRow, { opacity: 0.5 }]}>
-              <View style={styles.settingRowLeft}>
-                <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.secondaryContainer }]}>
-                  <MaterialCommunityIcons
-                    name="bell-outline"
-                    size={20}
-                    color={theme.colors.secondary}
-                  />
-                </View>
-                <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
-                  {t('mypage.notifications')}
-                </Text>
-              </View>
-              <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
-                {t('mypage.notificationsPreparing')}
-              </Text>
-            </View>
+            {/* 출발 전 알림 */}
+            {hasReminders() && (
+              <>
+                <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={() => setShowReminder(true)}>
+                  <View style={styles.settingRowLeft}>
+                    <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.secondaryContainer }]}>
+                      <MaterialCommunityIcons name="bell-outline" size={20} color={theme.colors.secondary} />
+                    </View>
+                    <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
+                      {t('reminder.title')}
+                    </Text>
+                  </View>
+                  <View style={styles.settingRowRight}>
+                    <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
+                      {describeReminder(reminder, t, i18n.language)}
+                    </Text>
+                    <MaterialCommunityIcons name="chevron-right" size={24} color={theme.colors.outline} />
+                  </View>
+                </TouchableOpacity>
 
-            <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
+                <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
+              </>
+            )}
 
             {/* 데이터 관리 */}
             <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={() => setShowDataMenu(true)}>
@@ -501,6 +511,13 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
         </View>
       </ScrollView>
 
+      <ReminderSheet
+        visible={showReminder}
+        value={reminder}
+        onChange={onChangeReminder}
+        onClose={() => setShowReminder(false)}
+      />
+
       {/* Data Management Bottom Sheet */}
       <Modal
         visible={showDataMenu}
@@ -647,6 +664,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
+  },
+  settingRowRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
   },
   subScreenHeader: {
     flexDirection: 'row',

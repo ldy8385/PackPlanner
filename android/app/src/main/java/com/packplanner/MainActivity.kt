@@ -1,5 +1,6 @@
 package com.packplanner
 
+import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
@@ -16,6 +17,8 @@ import com.facebook.react.defaults.DefaultReactActivityDelegate
 class MainActivity : ReactActivity() {
 
   override fun onCreate(savedInstanceState: Bundle?) {
+    // 최근 목록에서 되살아날 때는 처음 띄운 주소가 그대로 남아 있다. 지난 알림을 다시 열지 않게 비운다
+    if (savedInstanceState != null) intent = Intent(Intent.ACTION_MAIN)
     super.onCreate(savedInstanceState)
     applySystemBarColors()
 
@@ -26,6 +29,12 @@ class MainActivity : ReactActivity() {
       view.setPadding(systemBars.left, systemBars.top, systemBars.right, maxOf(systemBars.bottom, ime.bottom))
       WindowInsetsCompat.CONSUMED
     }
+  }
+
+  /** 꺼진 앱을 알림이 되살리면 화면 코드가 뜨기 전에 주소가 온다. 나중에 읽을 수 있게 남겨 둔다 */
+  override fun onNewIntent(intent: Intent) {
+    setIntent(intent)
+    super.onNewIntent(intent)
   }
 
   override fun onConfigurationChanged(newConfig: Configuration) {

@@ -20,6 +20,13 @@ export const formatDate = (
 ): string =>
   date.toLocaleDateString(language === 'ko' ? 'ko-KR' : 'en-US', options);
 
+/** '오후 8:00' */
+export const formatTime = (hour: number, minute: number, language: string): string =>
+  new Date(2026, 0, 1, hour, minute).toLocaleTimeString(language === 'ko' ? 'ko-KR' : 'en-US', {
+    hour: 'numeric',
+    minute: '2-digit',
+  });
+
 /** 같은 달이면 뒤의 달을, 하루짜리면 끝나는 날을 뺀다. 요일을 넣으면 줄이지 않는다. */
 export const formatDateRange = (
   start: Date,

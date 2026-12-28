@@ -6,6 +6,7 @@ import {
   View,
   StyleSheet,
   BackHandler,
+  Linking,
 } from 'react-native';
 import {
   Provider as PaperProvider,
@@ -41,11 +42,12 @@ import { Plan, Gear, GearTemplate, PlanItem } from './src/types';
 import { ThemeProvider, useThemeMode } from './src/contexts/ThemeContext';
 import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { useBackHandler } from './src/hooks/useBackHandler';
+import { useReminders } from './src/hooks/useReminders';
 import { DialogProvider, useDialog } from './src/contexts/DialogContext';
 import { firestoreService, getPhotoUrls } from './src/utils/firestore';
 import { loadSavedCatalog } from './src/utils/catalogSync';
 import { getMissedItems, PackingSource, withoutUnused } from './src/utils/packingSources';
-import { splitTrips } from './src/utils/trips';
+import { isPastTrip, splitTrips } from './src/utils/trips';
 import {
   addMissingItems,
   getAllGearIdsFromPlanItems,
@@ -165,6 +167,9 @@ const AppContent = () => {
   const [templates, setTemplates] = useState<GearTemplate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
+  /** 자료를 다 불러온 사용자. 못 불러왔으면 없다 */
+  const [loadedUserId, setLoadedUserId] = useState<string>();
+  const [reminder, setReminder] = useReminders(plans, user ? loadedUserId === user.uid : !isAuthLoading);
 
   // gears에서 태그 실시간 추출 (useMemo로 캐싱)
   const tags = useMemo(() => {
@@ -205,6 +210,7 @@ const AppContent = () => {
       setTemplates([]);
       setRoutes([]);
       setActiveTab('camp');
+      setLoadedUserId(undefined);
       setIsLoading(false);
       return;
     }
@@ -243,6 +249,7 @@ const AppContent = () => {
       setPlans(hydratedPlans);
       setGears(finalGears);
       setTemplates(savedTemplates);
+      setLoadedUserId(userId);
     } catch (error) {
       console.error('Error loading data:', error);
       crashlytics().recordError(error instanceof Error ? error : new Error(String(error)));
@@ -261,6 +268,23 @@ const AppContent = () => {
       setIsLoading(false);
     }
   };
+
+  // 출발 전 알림을 누르고 들어오면 그 캠핑의 짐 싸기를 연다. 적던 화면이 있으면 그 위에 얹는다
+  const [tappedPlanId, setTappedPlanId] = useState<string>();
+  useEffect(() => {
+    const read = (url: string | null) => setTappedPlanId(url?.match(/^packplanner:\/\/trip\/(.+)$/)?.[1]);
+    Linking.getInitialURL().then(read);
+    const subscription = Linking.addEventListener('url', ({ url }) => read(url));
+    return () => subscription.remove();
+  }, []);
+  useEffect(() => {
+    if (!tappedPlanId || !loadedUserId) return;
+    setTappedPlanId(undefined);
+    const plan = plans.find(p => p.id === tappedPlanId);
+    if (!plan) return;
+    open({ name: 'trip', planId: plan.id });
+    if (plan.items.length > 0 && !isPastTrip(plan)) open({ name: 'pack', planId: plan.id });
+  }, [tappedPlanId, loadedUserId, plans]);
 
   const reportSaveError = (error: unknown) => {
     console.warn('Error saving data:', error);
@@ -608,6 +632,8 @@ const AppContent = () => {
           <MyPageScreen
             themeMode={themeMode}
             onChangeThemeMode={setThemeMode}
+            reminder={reminder}
+            onChangeReminder={setReminder}
             onResetData={handleResetData}
             onInquire={() => open({ name: 'inquiry' })}
             onBack={goBack}

@@ -4,6 +4,7 @@ import {
   flattenPlanItemHierarchy,
   restorePlanItemHierarchy,
 } from './gearHierarchy';
+import type {ReminderSetting} from './reminders';
 
 const STORAGE_KEYS = {
   PLANS: 'packplanner_plans',
@@ -12,6 +13,7 @@ const STORAGE_KEYS = {
   IS_FIRST_LAUNCH: 'packplanner_is_first_launch',
   THEME: 'packplanner_theme',
   LANGUAGE: 'packplanner_language',
+  REMINDER: 'packplanner_reminder',
 };
 
 export const storage = {
@@ -170,6 +172,25 @@ export const storage = {
       return await AsyncStorage.getItem(STORAGE_KEYS.LANGUAGE);
     } catch (error) {
       console.error('Error loading language:', error);
+      return null;
+    }
+  },
+
+  // 출발 전 알림 설정 저장
+  saveReminder: async (setting: ReminderSetting): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.REMINDER, JSON.stringify(setting));
+    } catch (error) {
+      console.error('Error saving reminder:', error);
+    }
+  },
+
+  // 출발 전 알림 설정 불러오기
+  loadReminder: async (): Promise<ReminderSetting | null> => {
+    try {
+      return JSON.parse((await AsyncStorage.getItem(STORAGE_KEYS.REMINDER)) ?? 'null');
+    } catch (error) {
+      console.error('Error loading reminder:', error);
       return null;
     }
   },

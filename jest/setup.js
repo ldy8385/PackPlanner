@@ -32,6 +32,11 @@ jest.mock('react-native-fast-image', () => {
   FastImage.resizeMode = {};
   return FastImage;
 });
+require('react-native').NativeModules.Reminders = {
+  replaceAll: jest.fn(),
+  isAllowed: jest.fn(async () => true),
+};
+jest.mock('react-native-date-picker', () => () => null);
 jest.mock('react-native-webview', () => ({ WebView: () => null }));
 jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn() }));
 jest.mock('react-native-share', () => ({ open: jest.fn() }));
