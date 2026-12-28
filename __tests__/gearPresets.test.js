@@ -33,6 +33,22 @@ describe('제품 목록', () => {
     expect(find('nemo 체어')).not.toContain('체어제로');
     expect(find('없는제품')).toEqual([]);
   });
+
+  it('이너가 두 벌 오는 텐트는 이너마다 따로 나온다', () => {
+    const weights = query => Object.fromEntries(searchPresets(query).map(p => [p.ko, p.weight]));
+    expect(weights('어썸홀리데이 래디언스')).toEqual({
+      '래디언스 2P UL (솔리드 이너)': 1985,
+      '래디언스 2P UL (메쉬 이너)': 1940,
+    });
+    expect(weights('어썸홀리데이 스위프트')).toEqual({
+      '스위프트 UL 2 (솔리드 이너)': 1500,
+      '스위프트 UL 2 (메쉬 이너)': 1415,
+    });
+    expect(weights('어썸홀리데이 문헤일로')).toEqual({
+      '문헤일로 (솔리드 스킨)': 2635,
+      '문헤일로 (메쉬 스킨)': 2690,
+    });
+  });
 });
 
 describe('장비 더하기', () => {

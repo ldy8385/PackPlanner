@@ -7,7 +7,7 @@ import { manufacturerMap } from './mockData';
  *
  * 무게(g)는 각 제조사(또는 국내 공식몰)가 공개한 값만 넣는다. 2026-12 확인.
  * - 풀패킹(폴, 팩, 그라운드시트, 수납 주머니 등 기본 구성품 전부) 기준이다.
- *   부품별로만 공개하면 더해서 넣는다. 이너가 두 벌이면 솔리드 한 벌만 더한다.
+ *   부품별로만 공개하면 더해서 넣는다. 이너나 스킨이 두 벌 오면 한 벌씩 더해 따로 적는다.
  * - 팩이나 부속 무게를 공개하지 않은 텐트는 이름에 '(팩 제외)'를 적는다.
  * - 사이즈가 여럿이면 이름에 사이즈를 적는다.
  * - 온스로만 공개한 값은 g으로 환산했다.
@@ -236,16 +236,19 @@ const catalog: { [brand: string]: Row[] } = {
 
   // jhoutdoor.co.kr (제조사 제이에이치아웃도어)
   awesomeholiday: [
-    ['래디언스 2P UL', 'Radiance 2P UL', TENT, 1985],
+    ['래디언스 2P UL (솔리드 이너)', 'Radiance 2P UL (Solid Inner)', TENT, 1985],
+    ['래디언스 2P UL (메쉬 이너)', 'Radiance 2P UL (Mesh Inner)', TENT, 1940],
     ['뉴 님버스 UL', 'New Nimbus UL', TENT, 2450],
     ['님버스 UL', 'Nimbus UL', TENT, 2275],
     ['테라패스 3P', 'Terra Path 3P', TENT, 2605],
-    ['스위프트 UL 2', 'Swift UL 2', TENT, 1500],
+    ['스위프트 UL 2 (솔리드 이너)', 'Swift UL 2 (Solid Inner)', TENT, 1500],
+    ['스위프트 UL 2 (메쉬 이너)', 'Swift UL 2 (Mesh Inner)', TENT, 1415],
     ['에토스 (팩 제외)', 'Ethos (no stakes)', TENT, 1200],
     ['리토', 'Lito', TENT, 1020],
     ['리토-D', 'Lito-D', TENT, 1080],
     ['원 싱글월 텐트', 'One Single Wall Tent', TENT, 2300],
-    ['문헤일로', 'Moon Halo', TENT, 2635],
+    ['문헤일로 (솔리드 스킨)', 'Moon Halo (Solid Skin)', TENT, 2635],
+    ['문헤일로 (메쉬 스킨)', 'Moon Halo (Mesh Skin)', TENT, 2690],
     ['오아식스', 'Oasix', TENT, 2020],
     ['이지스 쉘터', 'Aegis Shelter', TENT, 3650],
     ['실타프 350', 'Sil Tarp 350', TARP, 700],
