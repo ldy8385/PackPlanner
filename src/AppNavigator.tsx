@@ -21,6 +21,7 @@ import GearDetailScreen from './screens/GearDetailScreen';
 import GearScreen from './screens/GearScreen';
 import GearSelectScreen from './screens/GearSelectScreen';
 import InquiryScreen from './screens/InquiryScreen';
+import LegalScreen, { LegalDocument } from './screens/LegalScreen';
 import LoginScreen from './screens/LoginScreen';
 import MyPageScreen from './screens/MyPageScreen';
 import PackUpScreen from './screens/PackUpScreen';
@@ -46,6 +47,7 @@ type Route =
   | { name: 'gear'; gearId: string }
   | { name: 'editGear'; gear?: Gear }
   | { name: 'mypage' }
+  | { name: 'legal'; document: LegalDocument }
   | { name: 'inquiry'; product?: string };
 
 /** 어느 화면을 보여 줄지 정하고, 화면에서 한 일을 자료에 잇는다. */
@@ -263,9 +265,12 @@ const AppNavigator = () => {
             onChangeReminder={setReminder}
             onResetData={resetData}
             onInquire={() => open({ name: 'inquiry' })}
+            onOpenLegal={document => open({ name: 'legal', document })}
             onBack={goBack}
           />
         );
+      case 'legal':
+        return <LegalScreen document={route.document} onBack={goBack} />;
       case 'inquiry':
         return (
           <InquiryScreen
