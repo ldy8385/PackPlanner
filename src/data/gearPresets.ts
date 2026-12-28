@@ -1491,10 +1491,10 @@ const catalog: { [brand: string]: Row[] } = {
 
   // seatosummit.com (Packed Weight)
   seatosummit: [
-    ['텔로스 에보 TR2', 'Telos Evo TR2', TENT, 1625],
-    ['텔로스 에보 TR3', 'Telos Evo TR3', TENT, 2069],
-    ['이코스 에보 TR2', 'Ikos Evo TR2', TENT, 2514],
-    ['이코스 에보 TR3', 'Ikos Evo TR3', TENT, 3148],
+    ['텔러스 에보 TR2', 'Telos Evo TR2', TENT, 1625],
+    ['텔러스 에보 TR3', 'Telos Evo TR3', TENT, 2069],
+    ['아이코스 에보 TR2', 'Ikos Evo TR2', TENT, 2514],
+    ['아이코스 에보 TR3', 'Ikos Evo TR3', TENT, 3148],
     ['에어로스 울트라라이트 필로우 레귤러', 'Aeros Ultralight Pillow Regular', PILLOW, 57],
     ['에어로스 울트라라이트 필로우 라지', 'Aeros Ultralight Pillow Large', PILLOW, 85],
     ['에어로스 프리미엄 필로우 레귤러', 'Aeros Premium Pillow Regular', PILLOW, 104],
