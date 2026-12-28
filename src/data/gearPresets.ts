@@ -98,7 +98,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['플렉스 3R M', 'Flex 3R M', MAT, 510],
     ['플렉스 싯 패드', 'Flex Sit Pad', MAT, 43],
     ['울트라 필로우 M', 'Ultra Pillow M', PILLOW, 51],
-    ['버사럭스 필로우', 'Versaluxe Pillow', PILLOW, 198],
+    ['버사럭스 필로우', 'Versaluxe Pillow', PILLOW, 130],
     ['라이트닝 40 S/M', 'Lightning 40 S/M', BAG, 1148],
     ['라이트닝 50 S/M', 'Lightning 50 S/M', BAG, 1176],
     ['라이트닝 60 S/M', 'Lightning 60 S/M', BAG, 1205],
@@ -1598,6 +1598,7 @@ const brandAliases: { [brand: string]: string } = {
   hmg: '하이퍼라이트 Hyperlite Mountain Gear',
   thermarest: '서머레스트',
   seatosummit: '씨투서밋',
+  cayl: '케일',
 };
 
 /** 제조사를 찾을 때 견주는 글. 한글, 영문, 다른 표기를 모두 담는다. */
