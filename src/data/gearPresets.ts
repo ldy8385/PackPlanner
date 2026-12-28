@@ -4665,7 +4665,7 @@ const catalog: { [brand: string]: Row[] } = {
   // 공개한 무게를 찾지 못했다
   jetboil: [
     ['플래시', 'Flash', COOKING],
-    ['집', 'Zip', COOKING],
+    ['ZIP', 'Zip', COOKING],
     ['스태시', 'Stash', COOKING],
     ['미니모', 'MiniMo', COOKING],
     ['마이크로모', 'MicroMo', COOKING],
