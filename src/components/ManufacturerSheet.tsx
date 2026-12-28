@@ -51,8 +51,10 @@ const ManufacturerSheet: React.FC<ManufacturerSheetProps> = ({ visible, value, m
   const [query, setQuery] = useState('');
   const [heading, setHeading] = useState('');
   const list = useRef<SectionList<Brand>>(null);
+  const barTop = useRef(0);
   const barHeight = useRef(0);
-  const isJumping = useRef(false);
+  /** 손으로 굴리는 동안만 맨 위에 보이는 묶음을 막대에 표시한다. 막대로 간 묶음은 목록이 끝에 닿으면 맨 위에 못 온다 */
+  const isFollowing = useRef(true);
 
   const sections = useMemo(
     () =>
@@ -80,23 +82,23 @@ const ManufacturerSheet: React.FC<ManufacturerSheetProps> = ({ visible, value, m
     const touched = Math.floor((y / barHeight.current) * sections.length);
     const sectionIndex = Math.max(0, Math.min(touched, sections.length - 1));
     if (!barHeight.current || !sections[sectionIndex]) return;
-    isJumping.current = true;
+    isFollowing.current = false;
     list.current?.scrollToLocation({ sectionIndex, itemIndex: 0, animated: false });
     setHeading(sections[sectionIndex].title);
-    setTimeout(() => {
-      isJumping.current = false;
-    }, 100);
   };
 
-  // 손으로 굴리는 동안 맨 위에 보이는 묶음을 막대에 표시한다
   const followScroll = useRef(({ viewableItems }: { viewableItems: { section?: { title?: string } }[] }) => {
     const title = viewableItems[0]?.section?.title;
-    if (title && !isJumping.current) setHeading(title);
+    if (title && isFollowing.current) setHeading(title);
   }).current;
 
-  const close = () => {
-    setQuery('');
+  const search = (text: string) => {
+    setQuery(text);
     setHeading('');
+    isFollowing.current = true;
+  };
+  const close = () => {
+    search('');
     onClose();
   };
   const select = (key: string) => {
@@ -125,7 +127,7 @@ const ManufacturerSheet: React.FC<ManufacturerSheetProps> = ({ visible, value, m
         </View>
       }>
       <View style={styles.search}>
-        <SearchBox placeholder={t('manufacturer.searchPlaceholder')} value={query} onChange={setQuery} />
+        <SearchBox placeholder={t('manufacturer.searchPlaceholder')} value={query} onChange={search} />
       </View>
       <View style={[styles.content, { borderColor: colors.outlineVariant }]}>
         <SectionList
@@ -136,6 +138,9 @@ const ManufacturerSheet: React.FC<ManufacturerSheetProps> = ({ visible, value, m
           keyboardShouldPersistTaps="handled"
           stickySectionHeadersEnabled
           getItemLayout={(_, index) => rows[index]}
+          onScrollBeginDrag={() => {
+            isFollowing.current = true;
+          }}
           onViewableItemsChanged={followScroll}
           renderSectionHeader={({ section }) => (
             <View style={[styles.heading, { backgroundColor: colors.surfaceVariant }]}>
@@ -172,8 +177,12 @@ const ManufacturerSheet: React.FC<ManufacturerSheetProps> = ({ visible, value, m
             onLayout={event => {
               barHeight.current = event.nativeEvent.layout.height;
             }}
-            onTouchStart={event => jumpTo(event.nativeEvent.locationY)}
-            onTouchMove={event => jumpTo(event.nativeEvent.locationY)}>
+            onTouchStart={({ nativeEvent: { pageY, locationY } }) => {
+              barTop.current = pageY - locationY;
+              jumpTo(locationY);
+            }}
+            // 손가락이 목록 위로 넘어가면 locationY 는 막대가 아니라 그 밑에 있는 줄에서 잰 높이가 된다
+            onTouchMove={({ nativeEvent }) => jumpTo(nativeEvent.pageY - barTop.current)}>
             {sections.map(({ title }) => (
               <View
                 key={title}
@@ -212,7 +221,8 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   bold: { fontWeight: '700' },
-  bar: { width: 44, borderLeftWidth: 1 },
+  // 화면 끝에서 왼쪽으로 끌면 안드로이드가 '뒤로 가기'로 받으므로 글자를 안쪽에 둔다
+  bar: { width: 64, paddingRight: 20, borderLeftWidth: 1 },
   barItem: { flex: 1, alignItems: 'center', justifyContent: 'center', marginHorizontal: 4, borderRadius: 4 },
   barText: { fontSize: 11, lineHeight: 14, fontWeight: '600' },
   bubble: {

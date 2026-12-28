@@ -56,6 +56,44 @@ describe('제조사 고르기', () => {
       ['ㅋ', '큐물러스', 'ㅌ', '툴레', 'U', 'ULA', '#'],
     );
   });
+
+  describe('첫소리 막대', () => {
+    const BAR_TOP = 800;
+    const ROW = 10;
+    // 막대는 '초기화' 단추 바로 앞에 있고, 가리키는 첫소리를 끝에 한 번 더 크게 보여 준다
+    const pointed = () => app.texts()[app.texts().indexOf('초기화') - 1];
+    let letters;
+    const middleOf = letter => letters.indexOf(letter) * ROW + ROW / 2;
+    const press = letter =>
+      app.fire('#', 'onTouchStart', { nativeEvent: { locationY: middleOf(letter), pageY: BAR_TOP + middleOf(letter) } });
+
+    beforeEach(async () => {
+      await openMakers();
+      const shown = app.texts();
+      letters = shown.slice(shown.lastIndexOf('ㄱ'), shown.indexOf('초기화'));
+      await app.fire('#', 'onLayout', { nativeEvent: { layout: { height: letters.length * ROW } } });
+    });
+
+    it('누른 채 목록 위로 끌어도 손가락 높이의 첫소리로 간다', async () => {
+      await press('ㅅ');
+      expect(pointed()).toBe('ㅅ');
+      // 목록 위에서는 locationY 가 손가락 밑에 있는 제조사 줄 안에서의 높이로 온다
+      await app.fire('#', 'onTouchMove', { nativeEvent: { locationY: 3, pageY: BAR_TOP + middleOf('ㅎ') } });
+      expect(pointed()).toBe('ㅎ');
+    });
+
+    it('끝까지 굴러 더 못 올라가는 묶음도 누른 첫소리를 그대로 가리킨다', async () => {
+      const seeFirst = { viewableItems: [{ index: 0, item: { key: 'ㄱ' }, key: 'ㄱ', isViewable: true }], changed: [] };
+      await press('#');
+      await app.wait(150);
+      await app.fire('고싸머기어', 'onViewableItemsChanged', seeFirst);
+      expect(pointed()).toBe('#');
+      // 손으로 굴리면 다시 맨 위에 보이는 묶음을 따라간다
+      await app.fire('고싸머기어', 'onScrollBeginDrag');
+      await app.fire('고싸머기어', 'onViewableItemsChanged', seeFirst);
+      expect(pointed()).toBe('ㄱ');
+    });
+  });
 });
 
 it('분류를 고르면 창이 닫히고 저장된다', async () => {

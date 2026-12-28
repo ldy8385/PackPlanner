@@ -81,6 +81,12 @@ export const launch = async () => {
       const data = JSON.stringify({ type: 'centerChanged', lat, lng });
       await act(async () => { map.props.onMessage({ nativeEvent: { data } }); await wait(550); });
     },
+    /** 이 글자를 담은 부분에 끌기나 구르기 같은 일을 일으킨다 */
+    fire: async (label, event, detail) => {
+      let node = nodes(label)[0];
+      while (typeof node.props[event] !== 'function') { node = node.parent; }
+      await act(async () => { node.props[event](detail); });
+    },
     /** 떠 있는 창에서 휴대폰 뒤로 가기를 누른다 */
     dismiss: async () => {
       const [dialog] = tree.root.findAll(n => n.props.onRequestClose && n.props.visible);
