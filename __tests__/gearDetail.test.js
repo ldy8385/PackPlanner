@@ -56,7 +56,29 @@ describe('장비 상세', () => {
     expect(app.texts().filter(s => /^plan-|안 씀/.test(s))).toEqual(['plan-p1', 'plan-p3', '안 씀', 'plan-p2']);
   });
 
-  it('가져간 적도 메모도 없으면 무게 카드만 나온다', async () => {
+  it('캠핑 아래에 고치기 화면에서 적은 것을 모두 보여 준다', async () => {
+    fake.write(`${U}/gears/g3`, {
+      id: 'g3', name: 'bag-1', category: 'BAG', weight: 1530, tags: ['겨울', '여름'], manufacturer: 'helinox', quantity: 2, description: '팩이 모자람',
+    });
+    await openGear('bag-1');
+    const texts = app.texts();
+    expect(texts.slice(texts.indexOf('다음 캠핑'))).toEqual([
+      '다음 캠핑', 'plan-p1', '12월 31일', '상세 정보',
+      '분류', '배낭/가방', '제조사', '헬리녹스', '무게', '1,530g', '수량', '2개', '태그', '#겨울, #여름', '수납 가능 여부', '가능',
+      '메모', '팩이 모자람',
+    ]);
+  });
+
+  it('안 적은 것은 없음으로 나오고, 모르는 무게는 뺀다', async () => {
+    fake.write(`${U}/gears/g2/weight`, 0);
+    await openGear('tarp-1');
+    const texts = app.texts();
+    expect(texts.slice(texts.indexOf('상세 정보'))).toEqual([
+      '상세 정보', '분류', '타프', '제조사', '없음', '수량', '1개', '태그', '없음', '수납 가능 여부', '불가능',
+    ]);
+  });
+
+  it('가져간 적도 메모도 없으면 무게 카드와 상세 정보만 나온다', async () => {
     await openGear('tent-1');
     expect(app.has('텐트/쉘터, 3개')).toBe(true);
     ['다음 캠핑', '다녀온 캠핑', '메모', '사진 보기'].forEach(s => expect(app.has(s)).toBe(false));

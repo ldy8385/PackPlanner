@@ -15,7 +15,7 @@ import CategorySheet from '../components/CategorySheet';
 import ManufacturerSheet from '../components/ManufacturerSheet';
 import ScreenHeader from '../components/ScreenHeader';
 import TagSheet from '../components/TagSheet';
-import { createGearId, getCategoryIcon, holdsGear } from '../utils/gearHierarchy';
+import { createGearId, getCategoryIcon, groupDigits, holdsGear } from '../utils/gearHierarchy';
 import { getUsedTags } from '../utils/gearList';
 
 interface CreateGearScreenProps {
@@ -54,7 +54,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
   const weightInput = useRef<TextInput>(null);
   // 적는 동안에는 숫자만, 다 적으면 1,100처럼 끊어 보여 준다
   const shownWeight =
-    focused !== 'weight' && /^\d+$/.test(weight) ? weight.replace(/\B(?=(\d{3})+$)/g, ',') : weight;
+    focused !== 'weight' && /^\d+$/.test(weight) ? groupDigits(weight) : weight;
 
   const pickPhoto = () => {
     closeSheet();

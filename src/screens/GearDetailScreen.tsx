@@ -9,8 +9,9 @@ import { Gear, Plan } from '../types';
 import ActionMenu from '../components/ActionMenu';
 import PhotoViewer from '../components/PhotoViewer';
 import ScreenHeader from '../components/ScreenHeader';
+import { getManufacturerName } from '../data/catalog';
 import { formatDateRange } from '../utils/date';
-import { formatGearWeight, getCategoryIcon } from '../utils/gearHierarchy';
+import { formatGearWeight, getCategoryIcon, groupDigits } from '../utils/gearHierarchy';
 import { describeGear, findBagOf, getGearTrips, getWeightShare } from '../utils/gearList';
 
 const SOFT = 'rgba(255, 255, 255, 0.85)';
@@ -29,11 +30,20 @@ const GearDetailScreen: React.FC<GearDetailScreenProps> = ({ gear, gears, plans,
   const { colors, dark } = useTheme();
   const { t, i18n } = useTranslation();
   const [isViewing, setIsViewing] = useState(false);
-  const { name, category, description, imageUrl } = gear;
+  const { name, category, manufacturer, weight, quantity = 1, tags, container, description, imageUrl } = gear;
   const { upcoming, past } = getGearTrips(gear.id, plans);
   // '1.1kg'을 숫자와 단위로 나눠 숫자만 크게 적는다
   const [, amount, unit] = formatGearWeight(gear).match(/^([\d.]+)(\D+)$/) || [];
   const share = getWeightShare(gear, gears);
+  const details = [
+    [t('createGear.category'), t(`gearCategory.${category}`)],
+    [t('createGear.manufacturer'), getManufacturerName(manufacturer, i18n.language)],
+    // 카드에는 줄여 적으므로 여기에는 적은 그대로 보여 준다
+    ...(weight > 0 ? [[t('createGear.weight'), `${groupDigits(weight)}g`]] : []),
+    [t('createGear.quantity'), t('gear.count', { count: quantity })],
+    [t('createGear.tags'), (tags || []).map(tag => `#${tag}`).join(', ')],
+    [t('createGear.holdsGear'), t(container ? 'gear.canHold' : 'gear.cannotHold')],
+  ];
 
   const renderTitle = (title: string, note?: string) => (
     <View style={styles.sectionTitle}>
@@ -151,6 +161,20 @@ const GearDetailScreen: React.FC<GearDetailScreenProps> = ({ gear, gears, plans,
           ),
         )}
 
+        {renderTitle(t('gear.details'))}
+        {details.map(([label, value]) => (
+          <View key={label} style={[styles.detail, { borderBottomColor: colors.outlineVariant }]}>
+            <Text variant="bodyLarge" style={{ color: colors.onSurfaceVariant }}>
+              {label}
+            </Text>
+            <Text
+              variant="bodyLarge"
+              style={[styles.detailValue, { color: value ? colors.onSurface : colors.onSurfaceVariant }]}>
+              {value || t('createGear.none')}
+            </Text>
+          </View>
+        ))}
+
         {!!description && (
           <>
             {renderTitle(t('plan.memo'))}
@@ -197,6 +221,8 @@ const styles = StyleSheet.create({
   trip: { flexDirection: 'row', alignItems: 'center', minHeight: 64, paddingVertical: 10, borderBottomWidth: 1 },
   tripInfo: { flex: 1, marginRight: 12 },
   tripName: { fontWeight: '500' },
+  detail: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 14, borderBottomWidth: 1 },
+  detailValue: { flexShrink: 1, textAlign: 'right', fontWeight: '500' },
   unused: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8, overflow: 'hidden', fontWeight: '700' },
 });
 
