@@ -9,15 +9,15 @@ describe('장비 삭제', () => {
   it('묻고 나서 지우며, 가방 안에 담긴 계획도 알려준다', async () => {
     await openGears();
     await app.press('tarp-1');
-    await app.press('icon:delete-outline');
+    await app.menu('장비 지우기');
     expect(fake.read(`${U}/gears/g2`)).toBeTruthy();
     expect(app.texts().some(s => s.includes('plan-p1'))).toBe(true);
     await app.press('취소', -1);
-    expect(app.has('장비 고치기')).toBe(true);
-    await app.press('icon:delete-outline');
+    expect(app.has('내 장비 전체 무게의 16%')).toBe(true);
+    await app.menu('장비 지우기');
     await app.press('지우기', -1);
     expect(fake.read(`${U}/gears/g2`)).toBeFalsy();
-    expect(app.has('장비 고치기')).toBe(false);
+    expect(app.has('2개 4.5kg')).toBe(true);
   });
 });
 
@@ -140,20 +140,22 @@ describe('무게를 모르는 장비', () => {
   it('무게를 비워 저장할 수 있고, 다시 열어 이름만 고쳐도 저장된다', async () => {
     await openGears();
     await app.press('tarp-1');
+    await app.press('icon:pencil-outline');
     await app.type('예: 570', '');
-    await app.press('장비 저장');
+    await app.press('저장');
     expect(fake.read(`${U}/gears/g2`)).toMatchObject({ name: 'tarp-1', weight: 0 });
-    await app.press('tarp-1');
+    await app.press('icon:pencil-outline');
     await app.type('예: 등산화', 'tarp-2');
-    await app.press('장비 저장');
+    await app.press('저장');
     expect(fake.read(`${U}/gears/g2`)).toMatchObject({ name: 'tarp-2', weight: 0 });
   });
 
   it('숫자가 아닌 무게는 저장하지 않는다', async () => {
     await openGears();
     await app.press('tarp-1');
+    await app.press('icon:pencil-outline');
     await app.type('예: 570', '.');
-    await app.press('장비 저장');
+    await app.press('저장');
     expect(app.has('올바른 무게를 입력해주세요.')).toBe(true);
     expect(fake.read(`${U}/gears/g2`).weight).toBe(830);
   });

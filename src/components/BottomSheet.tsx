@@ -44,7 +44,9 @@ const BottomSheet: React.FC<BottomSheetProps> = ({ visible, title, note, onClose
               onPress={onClose}
             />
           </View>
-          <ScrollView style={styles.body}>{children}</ScrollView>
+          <ScrollView style={styles.body} keyboardShouldPersistTaps="handled">
+            {children}
+          </ScrollView>
           {footer && <View style={styles.footer}>{footer}</View>}
         </Surface>
       </View>

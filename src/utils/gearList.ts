@@ -1,6 +1,8 @@
+import type {TFunction} from 'i18next';
 import {brandSearchText} from '../data/gearPresets';
+import {getManufacturerName} from '../data/mockData';
 import {Gear, Plan} from '../types';
-import {getAllGearIdsFromPlanItems} from './gearHierarchy';
+import {flattenPlanItems, getAllGearIdsFromPlanItems, getTotalGearWeight} from './gearHierarchy';
 import {matchesWords} from './search';
 import {splitTrips} from './trips';
 
@@ -37,3 +39,28 @@ export const getIdleGears = (gears: Gear[], plans: Plan[]): Gear[] => {
   const taken = new Set(recent.flatMap(p => getAllGearIdsFromPlanItems(p.items)));
   return gears.filter(g => !taken.has(g.id) && getAddedAt(g) < since);
 };
+
+/** '헬리녹스, 타프, 2개, #겨울'처럼 이름 아래에 적는 설명 */
+export const describeGear = ({manufacturer, category, quantity, tags}: Gear, t: TFunction, language: string): string =>
+  [
+    manufacturer && getManufacturerName(manufacturer, language),
+    t(`gearCategory.${category}`),
+    quantity && quantity > 1 && t('gear.quantity', {count: quantity}),
+    ...(tags || []).map(tag => `#${tag}`),
+  ]
+    .filter(Boolean)
+    .join(', ');
+
+/** 가진 개수까지 곱한 무게가 내 장비 전체에서 차지하는 비율(%) */
+export const getWeightShare = (gear: Gear, gears: Gear[]): number =>
+  (getTotalGearWeight([gear]) / (getTotalGearWeight(gears) || 1)) * 100;
+
+/** 이 장비를 담은 캠핑. 다가오는 것은 가까운 날짜부터, 다녀온 것은 최근 순이다. */
+export const getGearTrips = (gearId: string, plans: Plan[]): {upcoming: Plan[]; past: Plan[]} => {
+  const {next, later, past} = splitTrips(plans.filter(p => getAllGearIdsFromPlanItems(p.items).includes(gearId)));
+  return {upcoming: next ? [next, ...later] : [], past};
+};
+
+/** 이 장비를 넣은 가방. 가방에 넣지 않았으면 없다. */
+export const findBagOf = (gearId: string, {items}: Plan): Gear | undefined =>
+  flattenPlanItems(items).find(item => item.children?.some(child => child.gearId === gearId))?.gear;

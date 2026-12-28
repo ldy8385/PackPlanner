@@ -107,7 +107,7 @@ it('가방 안의 파우치를 삭제해도 파우치에 든 장비는 계획에
   app = await launch();
   await app.press('장비', -1);
   await app.press('pouch');
-  await app.press('icon:delete-outline');
+  await app.menu('장비 지우기');
   await app.press('지우기', -1);
   await app.press('캠핑');
   await openPlan(app);
@@ -168,10 +168,11 @@ describe('오프라인과 저장 실패', () => {
     fake.state.offline = true;
     await app.press('장비', -1);
     await app.press('gear-1');
-    await app.press('icon:arrow-left'); // 취소 후 다시 열어도 동작
-    await app.press('gear-1');
+    await app.press('icon:pencil-outline');
+    await app.press('icon:close'); // 취소 후 다시 열어도 동작
+    await app.press('icon:pencil-outline');
     await app.type('예: 등산화', 'gear-x');
-    await app.press('장비 저장');
+    await app.press('저장');
     expect(app.has('저장 중...')).toBe(false);
   });
 
@@ -189,9 +190,10 @@ describe('오프라인과 저장 실패', () => {
     fake.state.failUploads = true;
     await app.press('장비', -1);
     await app.press('gear-1');
+    await app.press('icon:pencil-outline');
     pickImage('file://new.jpg');
-    await app.press('icon:camera-plus');
-    await app.press('장비 저장');
+    await app.press('icon:camera-outline');
+    await app.press('저장');
     expect(app.texts().some(t => t.startsWith('저장에 실패했습니다.'))).toBe(true);
     expect(app.has('장비 고치기')).toBe(true);
     expect(app.has('저장 중...')).toBe(false);

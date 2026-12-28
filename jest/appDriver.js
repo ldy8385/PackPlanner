@@ -62,6 +62,12 @@ export const launch = async () => {
       await act(async () => { node.props.onPress(); });
       await settle();
     },
+    // 입력칸에 보이는 글. event 를 주면 onFocus 같은 일을 먼저 일으킨다
+    input: async (placeholder, event) => {
+      const find = () => findVisible(tree.root, n => n.type === 'TextInput' && n.props.placeholder === placeholder)[0];
+      if (event) await act(async () => { find().props[event]({}); });
+      return find().props.value;
+    },
     type: async (placeholder, value) => {
       const input = findVisible(tree.root, n => n.props.placeholder === placeholder && n.props.onChangeText)[0];
       await act(async () => { input.props.onChangeText(value); });

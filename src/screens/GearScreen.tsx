@@ -8,9 +8,9 @@ import { useTranslation } from 'react-i18next';
 import { Gear, GearCategory, Plan } from '../types';
 import SearchBox from '../components/SearchBox';
 import SelectButton from '../components/SelectButton';
-import { gearCategories, getManufacturerName } from '../data/mockData';
+import { gearCategories } from '../data/mockData';
 import { formatGearWeight, formatWeight, getCategoryIcon, getTotalGearWeight } from '../utils/gearHierarchy';
-import { GearSort, IDLE_TRIPS, getIdleGears, searchGears, sortGears } from '../utils/gearList';
+import { GearSort, IDLE_TRIPS, describeGear, getIdleGears, searchGears, sortGears } from '../utils/gearList';
 
 const SORTS: GearSort[] = ['heavy', 'name', 'recent'];
 
@@ -19,10 +19,10 @@ type GearFilter = 'all' | 'idle' | GearCategory;
 interface GearScreenProps {
   gears: Gear[];
   plans: Plan[];
-  onEditGear: (gear: Gear) => void;
+  onOpenGear: (gear: Gear) => void;
 }
 
-const GearScreen: React.FC<GearScreenProps> = ({ gears, plans, onEditGear }) => {
+const GearScreen: React.FC<GearScreenProps> = ({ gears, plans, onOpenGear }) => {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
@@ -48,16 +48,6 @@ const GearScreen: React.FC<GearScreenProps> = ({ gears, plans, onEditGear }) => 
     .filter(({ value, count }) => value === 'all' || count > 0)
     .map(({ value, count }) => ({ value, label: nameOf(value), note: t('gear.count', { count }) }));
 
-  const describe = ({ manufacturer, category, quantity, tags }: Gear) =>
-    [
-      manufacturer && getManufacturerName(manufacturer, i18n.language),
-      t(`gearCategory.${category}`),
-      quantity && quantity > 1 && t('gear.quantity', { count: quantity }),
-      ...(tags || []).map(tag => `#${tag}`),
-    ]
-      .filter(Boolean)
-      .join(', ');
-
   const renderNotice = () => (
     <TouchableOpacity
       style={[styles.notice, { backgroundColor: colors.tertiaryContainer }]}
@@ -77,7 +67,7 @@ const GearScreen: React.FC<GearScreenProps> = ({ gears, plans, onEditGear }) => 
       style={[styles.row, { borderBottomColor: colors.outlineVariant }]}
       activeOpacity={0.6}
       accessibilityRole="button"
-      onPress={() => onEditGear(item)}>
+      onPress={() => onOpenGear(item)}>
       <View style={[styles.icon, { backgroundColor: colors.surfaceVariant }]}>
         {item.imageUrl ? (
           <FastImage source={{ uri: item.imageUrl }} style={styles.image} resizeMode={FastImage.resizeMode.cover} />
@@ -90,7 +80,7 @@ const GearScreen: React.FC<GearScreenProps> = ({ gears, plans, onEditGear }) => 
           {item.name}
         </Text>
         <Text variant="bodyMedium" numberOfLines={1} style={{ color: colors.onSurfaceVariant }}>
-          {describe(item)}
+          {describeGear(item, t, i18n.language)}
         </Text>
       </View>
       <Text variant="titleMedium" style={{ color: colors.onSurface }}>

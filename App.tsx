@@ -23,6 +23,7 @@ import TripScreen from './src/screens/TripScreen';
 import PackingScreen from './src/screens/PackingScreen';
 import PackUpScreen from './src/screens/PackUpScreen';
 import GearSelectScreen from './src/screens/GearSelectScreen';
+import GearDetailScreen from './src/screens/GearDetailScreen';
 import GearScreen from './src/screens/GearScreen';
 import TripFormScreen from './src/screens/TripFormScreen';
 import PastTripsScreen from './src/screens/PastTripsScreen';
@@ -142,6 +143,7 @@ type Route =
   | { name: 'editTemplate'; template?: GearTemplate }
   | { name: 'templateGear'; template: GearTemplate }
   | { name: 'addGear' }
+  | { name: 'gear'; gearId: string }
   | { name: 'editGear'; gear?: Gear }
   | { name: 'mypage' };
 
@@ -572,7 +574,7 @@ const AppContent = () => {
         <GearScreen
           gears={gears}
           plans={plans}
-          onEditGear={gear => open({ name: 'editGear', gear })}
+          onOpenGear={gear => open({ name: 'gear', gearId: gear.id })}
         />
       );
     }
@@ -664,13 +666,25 @@ const AppContent = () => {
             onClose={goBack}
           />
         );
+      case 'gear': {
+        const gear = gears.find(g => g.id === route.gearId);
+        return gear ? (
+          <GearDetailScreen
+            gear={gear}
+            gears={gears}
+            plans={plans}
+            onEdit={() => open({ name: 'editGear', gear })}
+            onDelete={() => confirmDeleteGear(gear)}
+            onBack={goBack}
+          />
+        ) : null;
+      }
       case 'editGear':
         return (
           <CreateGearScreen
             gears={gears}
             onSave={route.gear ? handleUpdateGear : handleCreateGear}
             onCancel={goBack}
-            onDelete={confirmDeleteGear}
             editingGear={route.gear}
             tags={tags}
           />

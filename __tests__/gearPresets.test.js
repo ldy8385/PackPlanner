@@ -116,7 +116,7 @@ describe('장비 더하기', () => {
     await app.press('직접 적기');
     await app.type('예: 등산화', '손수건');
     await app.type('예: 570', '30');
-    await app.press('장비 저장');
+    await app.press('저장');
     expect(added()).toEqual([expect.objectContaining({ name: '손수건', category: 'ETC', weight: 30 })]);
     await app.press('1개 더하고 닫기');
     expect(app.has('손수건')).toBe(true);
@@ -132,6 +132,7 @@ describe('장비 더하기', () => {
   it('장비를 고칠 때는 제품 찾기가 나오지 않는다', async () => {
     await app.back();
     await app.press('gear-1');
+    await app.press('icon:pencil-outline');
     expect(app.has('장비 고치기')).toBe(true);
     expect(app.has('직접 적기')).toBe(false);
   });

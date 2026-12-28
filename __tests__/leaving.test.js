@@ -10,12 +10,13 @@ describe('저장하지 않은 내용', () => {
   it('장비: 바꾼 뒤 뒤로 가면 묻고, 나가기를 눌러야 닫힌다', async () => {
     await openGears();
     await app.press('tarp-1');
+    await app.press('icon:pencil-outline');
     await app.type('예: 등산화', 'changed');
     await app.back();
     expect(app.has(LEAVE)).toBe(true);
     await app.press('계속하기');
     expect(app.has('장비 고치기')).toBe(true);
-    await app.press('icon:arrow-left');
+    await app.press('icon:close');
     await app.press('나가기');
     expect(app.has('장비 고치기')).toBe(false);
     expect(app.has('tarp-1')).toBe(true);
@@ -24,6 +25,7 @@ describe('저장하지 않은 내용', () => {
   it('바꾼 것이 없으면 묻지 않고 바로 닫힌다', async () => {
     await openGears();
     await app.press('tarp-1');
+    await app.press('icon:pencil-outline');
     await app.back();
     expect(app.has(LEAVE)).toBe(false);
     expect(app.has('장비 고치기')).toBe(false);

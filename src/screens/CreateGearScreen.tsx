@@ -1,706 +1,356 @@
-import React, { useState, useMemo, useEffect } from 'react';
-import {
-  View,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-} from 'react-native';
+import React, { ReactNode, useRef, useState } from 'react';
+import { ScrollView, StyleSheet, TextInput, TouchableOpacity, View } from 'react-native';
 import FastImage from 'react-native-fast-image';
 import { launchImageLibrary } from 'react-native-image-picker';
-import { Text, Button, TextInput, Chip, IconButton, useTheme, Surface } from 'react-native-paper';
+import { Button, IconButton, Switch, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { useDialog } from '../contexts/DialogContext';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { Gear, GearCategory } from '../types';
 import { gearCategories, manufacturers, getManufacturerName } from '../data/mockData';
-import ManufacturerSelectDrawer from '../components/ManufacturerSelectDrawer';
+import BottomSheet from '../components/BottomSheet';
 import CategorySelectDrawer from '../components/CategorySelectDrawer';
+import ManufacturerSelectDrawer from '../components/ManufacturerSelectDrawer';
 import ScreenHeader from '../components/ScreenHeader';
+import TagSheet from '../components/TagSheet';
 import { createGearId, getCategoryIcon, holdsGear } from '../utils/gearHierarchy';
 
 interface CreateGearScreenProps {
   onSave: (gear: Gear, localImageUri?: string) => void;
   onCancel: () => void;
-  onDelete?: (gear: Gear) => void;
   editingGear?: Gear | null;
   gears: Gear[];
+  /** 다른 장비에 쓰던 태그 */
   tags?: string[];
 }
 
-const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
-  onSave,
-  onCancel,
-  onDelete,
-  editingGear,
-  gears,
-  tags: availableTags = [],
-}) => {
-  const theme = useTheme();
+/** 장비를 직접 적어 더하거나 고치는 화면 */
+const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, editingGear, gears, tags: knownTags = [] }) => {
+  const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const { showAlert } = useDialog();
-  const isEditMode = !!editingGear;
 
   const [name, setName] = useState(editingGear?.name || '');
-  const [category, setCategory] = useState<GearCategory>(
-    editingGear?.category || GearCategory.ETC,
-  );
-  const [weight, setWeight] = useState(
-    editingGear?.weight ? editingGear.weight.toString() : '',
-  );
-  const [manufacturer, setManufacturer] = useState(
-    editingGear?.manufacturer || '',
-  );
-  const [description, setDescription] = useState(
-    editingGear?.description || '',
-  );
-  const [tagInput, setTagInput] = useState('');
+  const [category, setCategory] = useState<GearCategory>(editingGear?.category || GearCategory.ETC);
+  const [weight, setWeight] = useState(editingGear?.weight ? String(editingGear.weight) : '');
+  const [manufacturer, setManufacturer] = useState(editingGear?.manufacturer || '');
+  const [quantity, setQuantity] = useState(editingGear?.quantity || 1);
   const [tags, setTags] = useState<string[]>(editingGear?.tags || []);
-  const [showManufacturerDrawer, setShowManufacturerDrawer] = useState(false);
-  const [showCategoryDrawer, setShowCategoryDrawer] = useState(false);
-  const [imageUri, setImageUri] = useState<string | null>(
-    editingGear?.imageUrl || null,
-  );
-  const [container, setContainer] = useState<boolean>(
-    editingGear?.container ?? holdsGear(category),
-  );
-  const [quantity, setQuantity] = useState<string>(
-    editingGear?.quantity?.toString() || '1',
-  );
+  const [container, setContainer] = useState<boolean>(editingGear?.container ?? holdsGear(category));
+  const [description, setDescription] = useState(editingGear?.description || '');
+  const [imageUri, setImageUri] = useState<string | null>(editingGear?.imageUrl || null);
+  const [focused, setFocused] = useState<'name' | 'weight' | null>(null);
+  const [opened, setOpened] = useState<'photo' | 'category' | 'manufacturer' | 'tags' | null>(null);
 
   const close = useUnsavedGuard(
-    {
-      name, category, weight, manufacturer, description, tags,
-      tagInput: tagInput.trim(), imageUri, container, quantity,
-    },
+    { name, category, weight, manufacturer, quantity, tags, container, description, imageUri },
     onCancel,
   );
+  const closeSheet = () => setOpened(null);
+  const weightInput = useRef<TextInput>(null);
+  // 적는 동안에는 숫자만, 다 적으면 1,100처럼 끊어 보여 준다
+  const shownWeight =
+    focused !== 'weight' && /^\d+$/.test(weight) ? weight.replace(/\B(?=(\d{3})+$)/g, ',') : weight;
 
-  // Autocomplete 상태
-  const [showTagSuggestions, setShowTagSuggestions] = useState(false);
-  const [inputLayout, setInputLayout] = useState({
-    x: 0,
-    y: 0,
-    width: 0,
-    height: 0,
-  });
-
-  // 카테고리 변경 시 container 자동 설정 (배낭/파우치는 기본 true)
-  useEffect(() => {
-    if (!isEditMode) {
-      setContainer(holdsGear(category));
-    }
-  }, [category, isEditMode]);
-
-  // 태그 검색어 필터링
-  const filteredTags = useMemo(() => {
-    if (!tagInput.trim()) return [];
-    return availableTags.filter(
-      t =>
-        t.toLowerCase().includes(tagInput.toLowerCase()) && !tags.includes(t),
-    );
-  }, [tagInput, availableTags, tags]);
-
-  // 입력창 레이아웃 측정
-  const onTagInputLayout = (event: any) => {
-    const { x, y, width, height } = event.nativeEvent.layout;
-    setInputLayout({ x, y, width, height });
+  const selectCategory = (next: GearCategory) => {
+    setCategory(next);
+    // 새로 적는 배낭이나 파우치는 다른 장비를 넣는 가방으로 시작한다
+    if (!editingGear) setContainer(holdsGear(next));
   };
 
-  const handleAddTag = () => {
-    const trimmedTag = tagInput.trim();
-    if (trimmedTag && !tags.includes(trimmedTag)) {
-      setTags([...tags, trimmedTag]);
-      setTagInput('');
-      setShowTagSuggestions(false);
-    }
-  };
-
-  const handleRemoveTag = (tagToRemove: string) => {
-    setTags(tags.filter(tag => tag !== tagToRemove));
-  };
-
-  const selectTag = (t: string) => {
-    if (!tags.includes(t)) {
-      setTags([...tags, t]);
-    }
-    setTagInput('');
-    setShowTagSuggestions(false);
-  };
-
-  const handleSelectImage = () => {
+  const pickPhoto = () => {
+    closeSheet();
     launchImageLibrary(
-      {
-        mediaType: 'photo',
-        quality: 0.7,
-        maxWidth: 800,
-        maxHeight: 800,
-        selectionLimit: 1,
-      },
-      (response: any) => {
-        if (response.assets && response.assets.length > 0) {
-          const uri = response.assets[0].uri;
-          if (uri) {
-            setImageUri(uri);
-          }
-        }
+      { mediaType: 'photo', quality: 0.7, maxWidth: 800, maxHeight: 800, selectionLimit: 1 },
+      ({ assets }) => {
+        const uri = assets?.[0]?.uri;
+        if (uri) setImageUri(uri);
       },
     );
   };
 
-  const handleRemoveImage = () => {
-    setImageUri(null);
-  };
+  const showError = (message: string) =>
+    showAlert({ title: t('common.error'), message, icon: 'error', confirmText: t('common.confirm') });
 
-  const handleSave = () => {
-    const gearName = name.trim();
-
-    if (!gearName) {
-      showAlert({
-        title: t('common.error'),
-        message: t('createGear.errorName'),
-        icon: 'error',
-        confirmText: t('common.confirm'),
-      });
+  const save = () => {
+    if (!name.trim()) {
+      showError(t('createGear.errorName'));
       return;
     }
-
     // 무게를 모르면 비워 둘 수 있다
-    const weightNum = weight.trim() ? Math.round(parseFloat(weight)) : 0;
-    if (isNaN(weightNum) || weightNum < 0) {
-      showAlert({
-        title: t('common.error'),
-        message: t('createGear.errorWeight'),
-        icon: 'error',
-        confirmText: t('common.confirm'),
-      });
+    const grams = weight.trim() ? Math.round(parseFloat(weight)) : 0;
+    if (isNaN(grams) || grams < 0) {
+      showError(t('createGear.errorWeight'));
       return;
     }
-
-    const quantityNum = parseInt(quantity, 10) || 1;
-
-    // 로컬 URI인지 Storage URL인지 구분
-    const isLocalImage = imageUri && imageUri.startsWith('file://');
-    const newGear: Gear = {
-      id: editingGear?.id || createGearId(gears),
-      name: gearName,
-      category,
-      weight: weightNum,
-      manufacturer: manufacturer || undefined,
-      description: description.trim() || undefined,
-      tags,
-      imageUrl: isLocalImage ? editingGear?.imageUrl : (imageUri || undefined),
-      container: container || undefined,
-      quantity: quantityNum > 1 ? quantityNum : undefined,
-    };
-
-    onSave(newGear, isLocalImage ? imageUri : undefined);
+    // 새로 고른 사진은 올린 뒤에 주소가 정해진다
+    const isLocalImage = !!imageUri?.startsWith('file://');
+    onSave(
+      {
+        id: editingGear?.id || createGearId(gears),
+        name: name.trim(),
+        category,
+        weight: grams,
+        manufacturer: manufacturer || undefined,
+        description: description.trim() || undefined,
+        tags,
+        imageUrl: isLocalImage ? editingGear?.imageUrl : imageUri || undefined,
+        container: container || undefined,
+        quantity: quantity > 1 ? quantity : undefined,
+      },
+      isLocalImage && imageUri ? imageUri : undefined,
+    );
   };
+
+  const renderRow = (label: string, content: ReactNode, onPress?: () => void) => (
+    <TouchableOpacity
+      style={[styles.row, { borderBottomColor: colors.outlineVariant }]}
+      activeOpacity={0.6}
+      disabled={!onPress}
+      accessibilityRole={onPress && 'button'}
+      onPress={onPress}>
+      <Text variant="bodyLarge" style={{ color: colors.onSurfaceVariant }}>
+        {label}
+      </Text>
+      {content}
+    </TouchableOpacity>
+  );
+
+  const renderChoice = (label: string, value: string, sheet: 'category' | 'manufacturer' | 'tags') =>
+    renderRow(
+      label,
+      <>
+        <Text
+          variant="bodyLarge"
+          numberOfLines={1}
+          style={[styles.value, { color: value ? colors.onSurface : colors.onSurfaceVariant }]}>
+          {value || t('createGear.none')}
+        </Text>
+        <Icon name="chevron-right" size={22} color={colors.outline} />
+      </>,
+      () => setOpened(sheet),
+    );
 
   return (
-    <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <ScreenHeader title={t(isEditMode ? 'createGear.editGear' : 'gearPreset.write')} onBack={close}>
-        {onDelete && editingGear && (
-          <IconButton
-            icon="delete-outline"
-            iconColor={theme.colors.error}
-            accessibilityLabel={t('common.delete')}
-            onPress={() => onDelete(editingGear)}
-          />
-        )}
-      </ScreenHeader>
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScreenHeader icon="close" title={t(editingGear ? 'createGear.editGear' : 'gearPreset.write')} onBack={close} />
 
       <ScrollView
-        style={styles.scrollView}
+        style={styles.container}
+        contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="none">
-        <View style={styles.form}>
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.gearName')}
-          </Text>
-          <TextInput
-            mode="outlined"
-            placeholder={t('createGear.gearNamePlaceholder')}
-            placeholderTextColor={theme.colors.outline}
-            value={name}
-            onChangeText={setName}
-            style={[styles.input, { backgroundColor: theme.colors.surface }]}
-            outlineColor={theme.colors.outline}
-            activeOutlineColor={theme.colors.primary}
-            textColor={theme.colors.onSurface}
-            outlineStyle={styles.outlineRounded}
-          />
+        <View style={styles.top}>
+          <TouchableOpacity
+            style={[styles.photo, { backgroundColor: colors.primaryContainer }]}
+            activeOpacity={0.7}
+            accessibilityRole="button"
+            accessibilityLabel={t(imageUri ? 'createGear.changePhoto' : 'plan.addPhoto')}
+            onPress={() => (imageUri ? setOpened('photo') : pickPhoto())}>
+            {imageUri ? (
+              <FastImage source={{ uri: imageUri }} style={styles.image} resizeMode={FastImage.resizeMode.cover} />
+            ) : (
+              <Icon name={getCategoryIcon(category)} size={32} color={colors.onPrimaryContainer} />
+            )}
+            <View style={[styles.camera, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+              <Icon name="camera-outline" size={16} color={colors.onSurface} />
+            </View>
+          </TouchableOpacity>
+          <View
+            style={[styles.name, { borderBottomColor: focused === 'name' ? colors.primary : colors.outlineVariant }]}>
+            <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+              {t('createGear.name')}
+            </Text>
+            <TextInput
+              style={[styles.nameInput, { color: colors.onSurface }]}
+              placeholder={t('createGear.namePlaceholder')}
+              placeholderTextColor={colors.outline}
+              value={name}
+              onChangeText={setName}
+              onFocus={() => setFocused('name')}
+              onBlur={() => setFocused(null)}
+              accessibilityLabel={t('createGear.name')}
+            />
+          </View>
+        </View>
 
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
+        <TouchableOpacity
+          style={[
+            styles.weight,
+            {
+              backgroundColor: colors.surface,
+              borderColor: focused === 'weight' ? colors.primary : colors.outlineVariant,
+            },
+          ]}
+          activeOpacity={1}
+          accessible={false}
+          onPress={() => weightInput.current?.focus()}>
+          <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
             {t('createGear.weight')}
           </Text>
-          <TextInput
-            mode="outlined"
-            placeholder={t('createGear.weightPlaceholder')}
-            placeholderTextColor={theme.colors.outline}
-            value={weight}
-            onChangeText={setWeight}
-            style={[styles.input, { backgroundColor: theme.colors.surface }]}
-            keyboardType="decimal-pad"
-            right={<TextInput.Affix text="g" />}
-            outlineColor={theme.colors.outline}
-            activeOutlineColor={theme.colors.primary}
-            textColor={theme.colors.onSurface}
-            outlineStyle={styles.outlineRounded}
-          />
-
-          {/* Photo Selection */}
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.photo')}
-          </Text>
-          <TouchableOpacity
-            style={[styles.imageContainer, { backgroundColor: theme.colors.surfaceVariant, borderColor: theme.colors.outlineVariant }]}
-            onPress={handleSelectImage}
-            activeOpacity={0.7}>
-            {imageUri ? (
-              <View style={styles.imageWrapper}>
-                <FastImage source={{ uri: imageUri || undefined }} style={styles.image} resizeMode={FastImage.resizeMode.cover} />
-                <TouchableOpacity
-                  style={[styles.removeImageButton, { backgroundColor: theme.colors.surface }]}
-                  onPress={handleRemoveImage}>
-                  <Icon name="close-circle" size={24} color={theme.colors.error} />
-                </TouchableOpacity>
-              </View>
-            ) : (
-              <View style={[styles.imagePlaceholder, { backgroundColor: theme.colors.surfaceVariant }]}>
-                <Icon name="camera-plus" size={40} color={theme.colors.outline} />
-                <Text variant="bodyMedium" style={[styles.imagePlaceholderText, { color: theme.colors.outline }]}>
-                  {t('createGear.addPhoto')}
-                </Text>
-              </View>
-            )}
-          </TouchableOpacity>
-
-          {/* Category Selection */}
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.category')}
-          </Text>
-          <Surface style={[styles.selectorCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outline }]} elevation={0}>
-            <TouchableOpacity
-              style={styles.selectorTouchable}
-              onPress={() => setShowCategoryDrawer(true)}>
-              <View style={styles.selectorContent}>
-                <View style={styles.selectedItem}>
-                  <Icon name={getCategoryIcon(category)} size={24} color={theme.colors.primary} />
-                  <Text variant="bodyLarge" style={{ color: theme.colors.onSurface, fontWeight: '500' }}>
-                    {t(`gearCategory.${category}`)}
-                  </Text>
-                </View>
-              </View>
-              <Icon name="chevron-right" size={24} color={theme.colors.outline} />
-            </TouchableOpacity>
-          </Surface>
-
-          {/* Manufacturer Selection */}
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.manufacturer')}
-          </Text>
-          <Surface style={[styles.selectorCard, { backgroundColor: theme.colors.surface, borderColor: theme.colors.outline }]} elevation={0}>
-            <TouchableOpacity
-              style={styles.selectorTouchable}
-              onPress={() => setShowManufacturerDrawer(true)}>
-              <View style={styles.selectorContent}>
-                <Text variant="bodyLarge" style={{ color: manufacturer ? theme.colors.onSurface : theme.colors.outline, fontWeight: manufacturer ? '500' : '400' }}>
-                  {manufacturer ? getManufacturerName(manufacturer, i18n.language) : t('createGear.selectManufacturer')}
-                </Text>
-              </View>
-              <Icon name="chevron-right" size={24} color={theme.colors.outline} />
-            </TouchableOpacity>
-          </Surface>
-
-          {!!manufacturer && (
-            <TouchableOpacity
-              style={styles.clearManufacturer}
-              onPress={() => setManufacturer('')}>
-              <Text style={{ color: theme.colors.error }}>{t('createGear.clearSelection')}</Text>
-            </TouchableOpacity>
-          )}
-
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.tagsLabel')}
-          </Text>
-
-          {/* Tag Input */}
-          <View style={styles.autocompleteWrapper}>
-            <View style={styles.tagInputContainer} onLayout={onTagInputLayout}>
-              <TextInput
-                mode="outlined"
-                placeholder={t('createGear.tagsPlaceholder')}
-                placeholderTextColor={theme.colors.outline}
-                outlineColor={theme.colors.outline}
-                activeOutlineColor={theme.colors.primary}
-                outlineStyle={styles.outlineRounded}
-                value={tagInput}
-                onChangeText={text => {
-                  setTagInput(text);
-                  setShowTagSuggestions(!!text.trim());
-                }}
-                onFocus={() => setShowTagSuggestions(!!tagInput.trim())}
-                onBlur={() => {
-                  setTimeout(() => setShowTagSuggestions(false), 200);
-                }}
-                style={[styles.input, { flex: 1, marginBottom: 0, backgroundColor: theme.colors.surface }]}
-                textColor={theme.colors.onSurface}
-                onSubmitEditing={handleAddTag}
-              />
-              <Button
-                mode="contained-tonal"
-                onPress={handleAddTag}
-                style={{ borderRadius: 12, marginLeft: 8 }}
-                contentStyle={{ height: 56 }}
-                buttonColor={theme.colors.primaryContainer}
-                textColor={theme.colors.onPrimaryContainer}>
-                {t('common.add')}
-              </Button>
-            </View>
-
-            {showTagSuggestions && filteredTags.length > 0 && (
-              <Surface
-                style={[
-                  styles.suggestionsContainer,
-                  {
-                    top: inputLayout.height + 8,
-                    backgroundColor: theme.colors.surface,
-                    borderColor: theme.colors.outlineVariant,
-                  },
-                ]}
-                elevation={2}>
-                <ScrollView
-                  nestedScrollEnabled={true}
-                  keyboardShouldPersistTaps="handled"
-                  style={{ maxHeight: 200 }}>
-                  {filteredTags.slice(0, 5).map((t, index) => (
-                    <TouchableOpacity
-                      key={index}
-                      style={[styles.suggestionItem, { borderBottomColor: theme.colors.outlineVariant }]}
-                      onPress={() => selectTag(t)}
-                      activeOpacity={0.7}>
-                      <Icon name="tag" size={16} color={theme.colors.primary} />
-                      <Text style={[styles.suggestionText, { color: theme.colors.onSurface }]}>#{t}</Text>
-                    </TouchableOpacity>
-                  ))}
-                </ScrollView>
-              </Surface>
-            )}
+          <View style={styles.weightRow}>
+            <TextInput
+              ref={weightInput}
+              style={[styles.weightInput, { color: colors.onSurface }]}
+              placeholder={t('createGear.weightPlaceholder')}
+              placeholderTextColor={colors.outlineVariant}
+              value={shownWeight}
+              onChangeText={setWeight}
+              onFocus={() => setFocused('weight')}
+              onBlur={() => setFocused(null)}
+              keyboardType="decimal-pad"
+              accessibilityLabel={t('createGear.weight')}
+            />
+            <Text variant="titleLarge" style={{ color: colors.onSurfaceVariant }}>
+              g
+            </Text>
           </View>
+        </TouchableOpacity>
 
-          {tags.length > 0 && (
-            <View style={styles.tagsContainer}>
-              {tags.map((tag, index) => (
-                <Chip
-                  key={index}
-                  onClose={() => handleRemoveTag(tag)}
-                  style={[styles.tagChip, { backgroundColor: theme.colors.secondaryContainer }]}
-                  textStyle={{ color: theme.colors.onSecondaryContainer }}>
-                  #{tag}
-                </Chip>
-              ))}
-            </View>
-          )}
-
-          {/* Packing Options */}
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.packingOptions')}
-          </Text>
-          <View style={styles.containerToggleRow}>
-            <TouchableOpacity
-              style={[
-                styles.containerToggle,
-                container && { backgroundColor: theme.colors.tertiaryContainer, borderColor: theme.colors.tertiary },
-                !container && { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }
-              ]}
-              onPress={() => setContainer(true)}>
-              <Icon
-                name="package-variant-closed"
-                size={24}
-                color={container ? theme.colors.onTertiaryContainer : theme.colors.onSurfaceVariant}
-              />
-              <Text
-                variant="bodyLarge"
-                style={{
-                  color: container ? theme.colors.onTertiaryContainer : theme.colors.onSurfaceVariant,
-                  fontWeight: container ? '600' : '400'
-                }}>
-                {t('createGear.packedInside')}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.containerToggle,
-                !container && { backgroundColor: theme.colors.secondary, borderColor: 'transparent' },
-                container && { backgroundColor: theme.colors.surface, borderColor: theme.colors.outlineVariant }
-              ]}
-              onPress={() => setContainer(false)}>
-              <Icon
-                name="package-variant"
-                size={24}
-                color={!container ? theme.colors.onSecondary : theme.colors.onSurfaceVariant}
-              />
-              <Text
-                variant="bodyLarge"
-                style={{
-                  color: !container ? theme.colors.onSecondary : theme.colors.onSurfaceVariant,
-                  fontWeight: !container ? '600' : '400'
-                }}>
-                {t('createGear.standalone')}
-              </Text>
-            </TouchableOpacity>
-          </View>
-
-          {/* Quantity */}
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.quantity')}
+        {renderChoice(t('createGear.category'), t(`gearCategory.${category}`), 'category')}
+        {renderChoice(
+          t('createGear.manufacturer'),
+          manufacturer && getManufacturerName(manufacturer, i18n.language),
+          'manufacturer',
+        )}
+        {renderRow(
+          t('createGear.quantity'),
+          <View style={[styles.stepper, { backgroundColor: colors.surfaceVariant }]}>
+            <IconButton
+              icon="minus"
+              size={20}
+              style={styles.step}
+              iconColor={colors.onSurface}
+              disabled={quantity <= 1}
+              accessibilityLabel={t('createGear.fewer')}
+              onPress={() => setQuantity(quantity - 1)}
+            />
+            <Text variant="titleMedium" style={[styles.count, { color: colors.onSurface }]}>
+              {quantity}
+            </Text>
+            <IconButton
+              icon="plus"
+              size={20}
+              style={styles.step}
+              iconColor={colors.onSurface}
+              accessibilityLabel={t('createGear.more')}
+              onPress={() => setQuantity(quantity + 1)}
+            />
+          </View>,
+        )}
+        {renderChoice(t('createGear.tags'), tags.map(tag => `#${tag}`).join(', '), 'tags')}
+        {renderRow(
+          t('createGear.holdsGear'),
+          <View style={styles.switch} pointerEvents="none">
+            <Switch value={container} />
+          </View>,
+          () => setContainer(!container),
+        )}
+        <View style={styles.memo}>
+          <Text variant="bodyLarge" style={{ color: colors.onSurfaceVariant }}>
+            {t('plan.memo')}
           </Text>
           <TextInput
-            mode="outlined"
-            placeholder={t('createGear.quantityPlaceholder')}
-            placeholderTextColor={theme.colors.outline}
-            value={quantity}
-            onChangeText={setQuantity}
-            keyboardType="numeric"
-            style={[styles.input, { backgroundColor: theme.colors.surface }]}
-            outlineColor={theme.colors.outline}
-            activeOutlineColor={theme.colors.primary}
-            textColor={theme.colors.onSurface}
-            outlineStyle={styles.outlineRounded}
-          />
-          <Text variant="bodySmall" style={[styles.helperText, { color: theme.colors.outline }]}>
-            {t('createGear.quantityHelper')}
-          </Text>
-
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.descriptionLabel')}
-          </Text>
-          <TextInput
-            mode="outlined"
-            placeholder={t('createGear.descriptionPlaceholder')}
-            placeholderTextColor={theme.colors.outline}
+            style={[styles.memoInput, { color: colors.onSurface }]}
+            placeholder={t('createGear.memoPlaceholder')}
+            placeholderTextColor={colors.outline}
             value={description}
             onChangeText={setDescription}
             multiline
-            numberOfLines={4}
-            style={[styles.input, styles.memoInput, { backgroundColor: theme.colors.surface }]}
-            contentStyle={{ paddingTop: 12 }}
-            outlineColor={theme.colors.outline}
-            activeOutlineColor={theme.colors.primary}
-            textColor={theme.colors.onSurface}
-            outlineStyle={styles.outlineRounded}
+            accessibilityLabel={t('plan.memo')}
           />
         </View>
-
-        <View style={styles.buttonContainer}>
-          <Button
-            mode="outlined"
-            onPress={close}
-            style={[styles.cancelButton, { borderColor: theme.colors.outline }]}
-            contentStyle={{ height: 56 }}
-            textColor={theme.colors.onSurfaceVariant}>
-            {t('common.cancel')}
-          </Button>
-          <Button
-            mode="contained"
-            onPress={handleSave}
-            style={[styles.saveButton, { backgroundColor: theme.colors.primary }]}
-            contentStyle={{ height: 56 }}
-            buttonColor={theme.colors.primary}>
-            {t('createGear.saveGear')}
-          </Button>
-        </View>
-
       </ScrollView>
 
-      {/* Drawers */}
-      <ManufacturerSelectDrawer
-        visible={showManufacturerDrawer}
-        onClose={() => setShowManufacturerDrawer(false)}
-        onSelect={setManufacturer}
-        manufacturers={manufacturers}
-        selectedManufacturer={manufacturer}
-      />
+      <View style={[styles.footer, { borderTopColor: colors.outlineVariant }]}>
+        <Button
+          mode="contained"
+          style={styles.button}
+          contentStyle={styles.buttonContent}
+          labelStyle={styles.buttonLabel}
+          onPress={save}>
+          {t('common.save')}
+        </Button>
+      </View>
 
+      <BottomSheet visible={opened === 'photo'} title={t('plan.photos')} onClose={closeSheet}>
+        {[
+          { icon: 'image-outline', label: t('createGear.changePhoto'), color: colors.onSurface, onPress: pickPhoto },
+          {
+            icon: 'delete-outline',
+            label: t('createGear.deletePhoto'),
+            color: colors.error,
+            onPress: () => {
+              setImageUri(null);
+              closeSheet();
+            },
+          },
+        ].map(({ icon, label, color, onPress }) => (
+          <TouchableOpacity key={icon} style={styles.action} accessibilityRole="button" onPress={onPress}>
+            <Icon name={icon} size={22} color={color} />
+            <Text variant="bodyLarge" style={{ color }}>
+              {label}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </BottomSheet>
       <CategorySelectDrawer
-        visible={showCategoryDrawer}
-        onClose={() => setShowCategoryDrawer(false)}
-        onSelect={setCategory}
+        visible={opened === 'category'}
+        onClose={closeSheet}
+        onSelect={selectCategory}
         categories={gearCategories}
         selectedCategory={category}
         getCategoryIcon={getCategoryIcon}
       />
-    </View>
+      <ManufacturerSelectDrawer
+        visible={opened === 'manufacturer'}
+        onClose={closeSheet}
+        onSelect={setManufacturer}
+        manufacturers={manufacturers}
+        selectedManufacturer={manufacturer}
+      />
+      <TagSheet visible={opened === 'tags'} value={tags} known={knownTags} onChange={setTags} onClose={closeSheet} />
+    </SafeAreaView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  form: {
-    paddingHorizontal: 20,
-    paddingBottom: 20,
-  },
-  sectionTitle: {
-    marginTop: 24,
-    marginBottom: 12,
-    fontWeight: '600',
-  },
-  input: {
-    marginBottom: 8,
-  },
-  memoInput: {
-    minHeight: 100,
-    textAlignVertical: 'top',
-  },
-  outlineRounded: {
-    borderRadius: 12,
-  },
-  helperText: {
-    marginBottom: 16,
-    marginLeft: 4,
-  },
-  selectorCard: {
-    borderRadius: 12,
-    height: 56,
-    marginBottom: 8,
-    borderWidth: 1,
-    justifyContent: 'center',
-  },
-  selectorTouchable: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    flex: 1,
-  },
-  selectorContent: {
-    flex: 1,
-  },
-  selectedItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  clearManufacturer: {
-    alignSelf: 'flex-start',
-    marginBottom: 8,
-    paddingVertical: 6,
-    paddingHorizontal: 4,
-  },
-  autocompleteWrapper: {
-    position: 'relative',
-    zIndex: 1000,
-  },
-  suggestionsContainer: {
+  container: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingBottom: 24 },
+  top: { flexDirection: 'row', alignItems: 'center', gap: 20, marginTop: 6, marginBottom: 20 },
+  photo: { width: 84, height: 84, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  image: { width: '100%', height: '100%', borderRadius: 20 },
+  camera: {
     position: 'absolute',
-    left: 0,
-    right: 0,
-    borderRadius: 8,
+    right: -6,
+    bottom: -6,
+    width: 30,
+    height: 30,
+    borderRadius: 15,
     borderWidth: 1,
-    zIndex: 1000,
-    overflow: 'hidden',
-  },
-  suggestionItem: {
-    flexDirection: 'row',
     alignItems: 'center',
-    padding: 12,
-    borderBottomWidth: 1,
-  },
-  suggestionText: {
-    marginLeft: 8,
-    fontSize: 14,
-  },
-  tagInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  addTagButton: {
-    marginBottom: 8,
     justifyContent: 'center',
   },
-  tagsContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 8,
-    marginTop: 8,
-    marginBottom: 16,
-  },
-  tagChip: {
-    borderRadius: 16,
-  },
-  buttonContainer: {
-    flexDirection: 'row',
-    padding: 20,
-    gap: 12,
-    marginBottom: 32,
-  },
-  cancelButton: {
-    flex: 1,
-    borderRadius: 12,
-  },
-  saveButton: {
-    flex: 1,
-    borderRadius: 12,
-  },
-  deleteContainer: {
-    alignItems: 'center',
-    paddingBottom: 32,
-  },
-  containerToggleRow: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 16,
-  },
-  containerToggle: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 8,
-    padding: 16,
-    borderRadius: 16,
-    borderWidth: 1,
-  },
-  imageContainer: {
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderRadius: 12,
-    overflow: 'hidden',
-    marginBottom: 16,
-  },
-  imageWrapper: {
-    position: 'relative',
-    width: '100%',
-    height: 200,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-    resizeMode: 'cover',
-  },
-  removeImageButton: {
-    position: 'absolute',
-    top: 8,
-    right: 8,
-    borderRadius: 16,
-    padding: 2,
-  },
-  imagePlaceholder: {
-    height: 140,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  imagePlaceholderText: {
-    marginTop: 8,
-    fontWeight: '500',
-  },
+  name: { flex: 1, borderBottomWidth: 2 },
+  nameInput: { minHeight: 44, paddingHorizontal: 0, paddingVertical: 4, fontSize: 22, fontWeight: '700' },
+  weight: { borderWidth: 1, borderRadius: 18, paddingHorizontal: 18, paddingVertical: 12, marginBottom: 10 },
+  weightRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  weightInput: { flexShrink: 1, padding: 0, height: 56, fontSize: 40, fontWeight: '700' },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 58, borderBottomWidth: 1 },
+  value: { flex: 1, marginLeft: 16, marginRight: 4, textAlign: 'right', fontWeight: '500' },
+  stepper: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto', borderRadius: 12 },
+  step: { width: 44, height: 44, margin: 0 },
+  count: { minWidth: 28, textAlign: 'center', fontWeight: '700' },
+  switch: { flex: 1, alignItems: 'flex-end' },
+  memo: { paddingTop: 16 },
+  memoInput: { minHeight: 88, paddingHorizontal: 0, paddingVertical: 8, fontSize: 16, lineHeight: 24, textAlignVertical: 'top' },
+  footer: { borderTopWidth: 1, paddingHorizontal: 20, paddingVertical: 12 },
+  button: { borderRadius: 14 },
+  buttonContent: { height: 54 },
+  buttonLabel: { fontSize: 17, fontWeight: '700' },
+  action: { flexDirection: 'row', alignItems: 'center', gap: 14, height: 56, paddingHorizontal: 20 },
 });
 
 export default CreateGearScreen;
