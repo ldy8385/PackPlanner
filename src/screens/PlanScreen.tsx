@@ -1,4 +1,4 @@
-import React, {useState, useEffect, useMemo, useCallback} from 'react';
+import React, {useState, useEffect, useMemo} from 'react';
 import {
   View,
   StyleSheet,
@@ -28,7 +28,6 @@ import FastImage from 'react-native-fast-image';
 import GearSelectScreen from './GearSelectScreen';
 import KakaoMap from '../components/KakaoMap';
 import PlanChecklist from '../components/PlanChecklist';
-import {OPENWEATHER_KEY} from '../config/apiKeys';
 import {firestoreService} from '../utils/firestore';
 import {countAllItems, formatWeight} from '../utils/gearHierarchy';
 import {
@@ -41,20 +40,11 @@ import {
 } from '../utils/date';
 import {getSubAddress} from '../utils/place';
 import PlanShareImage from '../components/PlanShareImage';
+import {useWeather} from '../hooks/useWeather';
 import {useBackHandler} from '../hooks/useBackHandler';
 import {useSharePlanImage} from '../hooks/useSharePlanImage';
 import {useDialog} from '../contexts/DialogContext';
 import {useAuth} from '../contexts/AuthContext';
-
-interface DailyWeather {
-  date: string;
-  temp: number;
-  tempMin: number;
-  tempMax: number;
-  description: string;
-  icon: string;
-  humidity: number;
-}
 
 const getWeatherIcon = (iconCode: string): string => {
   if (iconCode === 'unavailable') {
@@ -128,150 +118,8 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   const [showFullMap, setShowFullMap] = useState(false);
   const [showPhotoViewer, setShowPhotoViewer] = useState<number | null>(null);
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const [weatherData, setWeatherData] = useState<DailyWeather[]>([]);
-  const [weatherLoading, setWeatherLoading] = useState(false);
-  const [weatherStatus, setWeatherStatus] = useState<
-    'available' | 'past' | 'tooFar' | 'noLocation' | 'error' | 'idle'
-  >('idle');
-  const weatherCacheRef = React.useRef<{
-    key: string;
-    data: DailyWeather[];
-    status: 'available' | 'past' | 'tooFar' | 'noLocation' | 'error' | 'idle';
-    timestamp: number;
-  } | null>(null);
+  const weather = useWeather(selectedPlan ?? undefined);
   const {viewShotRef, isGenerating, sharePlanAsImage} = useSharePlanImage();
-
-  const fetchWeather = useCallback(
-    async (plan: Plan) => {
-      if (!plan.location) {
-        setWeatherStatus('noLocation');
-        setWeatherData([]);
-        return;
-      }
-
-      const now = new Date();
-      now.setHours(0, 0, 0, 0);
-      const planStart = new Date(plan.startDate);
-      planStart.setHours(0, 0, 0, 0);
-      const planEnd = new Date(plan.endDate);
-      planEnd.setHours(0, 0, 0, 0);
-
-      // 지난 일정인 경우
-      if (planEnd < now) {
-        setWeatherStatus('past');
-        setWeatherData([]);
-        return;
-      }
-
-      // 5일 이후 시작 일정인 경우
-      const fiveDaysLater = new Date(now);
-      fiveDaysLater.setDate(fiveDaysLater.getDate() + 5);
-      if (planStart > fiveDaysLater) {
-        setWeatherStatus('tooFar');
-        setWeatherData([]);
-        return;
-      }
-
-      // 캐시 확인 (위치+날짜 기준, 3시간 TTL)
-      const cacheKey = `${plan.location.latitude},${plan.location.longitude},${planStart.toISOString()},${planEnd.toISOString()}`;
-      const cache = weatherCacheRef.current;
-      if (cache && cache.key === cacheKey && Date.now() - cache.timestamp < 3 * 60 * 60 * 1000) {
-        setWeatherData(cache.data);
-        setWeatherStatus(cache.status);
-        return;
-      }
-
-      setWeatherLoading(true);
-      setWeatherStatus('idle');
-
-      try {
-        const lang = i18n.language === 'ko' ? 'kr' : 'en';
-        const response = await fetch(
-          `https://api.openweathermap.org/data/2.5/forecast?lat=${plan.location.latitude}&lon=${plan.location.longitude}&appid=${OPENWEATHER_KEY}&units=metric&lang=${lang}`,
-        );
-
-        if (!response.ok) {
-          throw new Error('Weather fetch failed');
-        }
-
-        const data = await response.json();
-
-        // 3시간 간격 데이터를 일별로 그룹핑
-        const dailyMap = new Map<string, any[]>();
-        for (const item of data.list) {
-          // dt_txt 는 UTC 라서 dt(초)로 기기 시간대의 날짜를 구한다
-          const dateKey = toDateKey(new Date(item.dt * 1000));
-          if (!dailyMap.has(dateKey)) {
-            dailyMap.set(dateKey, []);
-          }
-          dailyMap.get(dateKey)!.push(item);
-        }
-
-        // 일정의 모든 날짜 생성
-        const allDates: DailyWeather[] = [];
-        const currentDate = new Date(planStart);
-
-        while (currentDate <= planEnd) {
-          const dateKey = toDateKey(currentDate);
-          const items = dailyMap.get(dateKey);
-
-          if (items) {
-            // 날씨 데이터가 있는 경우
-            const noonItem =
-              items.find((i: any) => new Date(i.dt * 1000).getHours() === 12) ||
-              items[Math.floor(items.length / 2)];
-            const temps = items.map((i: any) => i.main.temp);
-            allDates.push({
-              date: dateKey,
-              temp: Math.round(noonItem.main.temp),
-              tempMin: Math.round(Math.min(...temps)),
-              tempMax: Math.round(Math.max(...temps)),
-              description: noonItem.weather[0].description,
-              icon: noonItem.weather[0].icon,
-              humidity: noonItem.main.humidity,
-            });
-          } else {
-            // 5일 예보 범위를 벗어난 날짜는 unavailable 표시
-            allDates.push({
-              date: dateKey,
-              temp: 0,
-              tempMin: 0,
-              tempMax: 0,
-              description: t('plan.weatherUnavailableShort'),
-              icon: 'unavailable',
-              humidity: 0,
-            });
-          }
-
-          currentDate.setDate(currentDate.getDate() + 1);
-        }
-
-        if (allDates.length > 0) {
-          setWeatherData(allDates);
-          setWeatherStatus('available');
-          weatherCacheRef.current = { key: cacheKey, data: allDates, status: 'available', timestamp: Date.now() };
-        } else {
-          setWeatherStatus('tooFar');
-          setWeatherData([]);
-        }
-      } catch {
-        setWeatherStatus('error');
-        setWeatherData([]);
-      } finally {
-        setWeatherLoading(false);
-      }
-    },
-    [i18n.language, t],
-  );
-
-  useEffect(() => {
-    if (selectedPlan) {
-      fetchWeather(selectedPlan);
-    } else {
-      setWeatherData([]);
-      setWeatherStatus('idle');
-    }
-  }, [selectedPlan, fetchWeather]);
 
   // 계획 필터링: 지난 계획 표시 여부에 따라
   const filteredPlans = useMemo(() => {
@@ -736,7 +584,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
               </Text>
             </View>
 
-            {weatherLoading ? (
+            {weather.status === 'loading' ? (
               <View style={styles.weatherMessage}>
                 <ActivityIndicator
                   size="small"
@@ -751,7 +599,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                   {t('plan.weatherLoading')}
                 </Text>
               </View>
-            ) : weatherStatus === 'noLocation' ? (
+            ) : weather.status === 'noLocation' ? (
               <View style={styles.weatherMessage}>
                 <Icon
                   name="map-marker-off-outline"
@@ -768,7 +616,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                   {t('plan.weatherNoLocation')}
                 </Text>
               </View>
-            ) : weatherStatus === 'past' ? (
+            ) : weather.status === 'past' ? (
               <View style={styles.weatherMessage}>
                 <Icon
                   name="calendar-remove-outline"
@@ -785,7 +633,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                   {t('plan.weatherPast')}
                 </Text>
               </View>
-            ) : weatherStatus === 'tooFar' ? (
+            ) : weather.status === 'tooFar' ? (
               <View style={styles.weatherMessage}>
                 <Icon
                   name="calendar-clock-outline"
@@ -802,7 +650,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                   {t('plan.weatherUnavailable')}
                 </Text>
               </View>
-            ) : weatherStatus === 'error' ? (
+            ) : weather.status === 'error' ? (
               <View style={styles.weatherMessage}>
                 <Icon
                   name="alert-circle-outline"
@@ -815,19 +663,19 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                   {t('plan.weatherError')}
                 </Text>
               </View>
-            ) : weatherData.length > 0 ? (
+            ) : (
               <View style={styles.weatherList}>
-                {weatherData.map(day => {
-                  const dayDate = fromDateKey(day.date);
+                {weather.days.map(({date, forecast}) => {
+                  const dayDate = fromDateKey(date);
                   const dayLabel = formatDate(dayDate, i18n.language, {
                     month: 'short',
                     day: 'numeric',
                     weekday: 'short',
                   });
-                  const isUnavailable = day.icon === 'unavailable';
+                  const icon = forecast?.icon ?? 'unavailable';
                   return (
                     <View
-                      key={day.date}
+                      key={date}
                       style={[
                         styles.weatherDayRow,
                         {borderBottomColor: theme.colors.surfaceVariant},
@@ -841,19 +689,19 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                         {dayLabel}
                       </Text>
                       <Icon
-                        name={getWeatherIcon(day.icon)}
+                        name={getWeatherIcon(icon)}
                         size={28}
-                        color={getWeatherIconColor(day.icon)}
+                        color={getWeatherIconColor(icon)}
                       />
                       <View style={styles.weatherDayInfo}>
-                        {isUnavailable ? (
+                        {!forecast ? (
                           <Text
                             variant="bodyMedium"
                             style={{
                               color: theme.colors.onSurfaceVariant,
                               fontWeight: '600',
                             }}>
-                            {day.description}
+                            {t('plan.weatherUnavailableShort')}
                           </Text>
                         ) : (
                           <>
@@ -863,13 +711,13 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                                 color: theme.colors.onSurface,
                                 fontWeight: '600',
                               }}>
-                              {day.tempMax}° / {day.tempMin}°
+                              {forecast.max}° / {forecast.min}°
                             </Text>
                             <Text
                               variant="bodySmall"
                               style={{color: theme.colors.onSurfaceVariant}}>
-                              {day.description} · {t('plan.weatherHumidity')}{' '}
-                              {day.humidity}%
+                              {forecast.description} · {t('plan.weatherHumidity')}{' '}
+                              {forecast.humidity}%
                             </Text>
                           </>
                         )}
@@ -878,7 +726,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                   );
                 })}
               </View>
-            ) : null}
+            )}
           </Surface>
 
           {selectedPlan.description ? (
