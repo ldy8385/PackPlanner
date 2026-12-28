@@ -1,5 +1,5 @@
 import { GearCategory } from '../types';
-import { matchesWords } from '../utils/search';
+import { createMatcher, toSearchText } from '../utils/search';
 import { manufacturerMap } from './mockData';
 
 /**
@@ -609,6 +609,13 @@ export const brandSearchText = (key: string): string => {
   return [names?.ko ?? key, names?.en, brandAliases[key]].filter(Boolean).join(' ');
 };
 
+let searchTexts: string[] | undefined;
+
 /** 브랜드와 제품 이름은 한글, 영문 모두 된다. */
-export const searchPresets = (query: string): GearPreset[] =>
-  gearPresets.filter(p => matchesWords(query, `${brandSearchText(p.brand)} ${p.ko} ${p.en}`));
+export const searchPresets = (query: string): GearPreset[] => {
+  // 제품이 수천 개라 글자를 칠 때마다 다듬으면 느리다. 처음 찾을 때 한 번만 한다.
+  searchTexts ??= gearPresets.map(p => toSearchText(`${brandSearchText(p.brand)} ${p.ko} ${p.en}`));
+  const texts = searchTexts;
+  const matches = createMatcher(query);
+  return gearPresets.filter((_, i) => matches(texts[i]));
+};
