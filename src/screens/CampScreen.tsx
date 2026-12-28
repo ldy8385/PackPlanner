@@ -61,7 +61,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
             {title}
           </Text>
           {onSeeAll && (
-            <Button mode="text" compact onPress={onSeeAll}>
+            <Button mode="text" compact style={styles.seeAll} onPress={onSeeAll}>
               {t('camp.seeAll')}
             </Button>
           )}
@@ -215,6 +215,8 @@ const styles = StyleSheet.create({
   pillContent: { height: 42, paddingHorizontal: 4 },
   section: { marginTop: 24 },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
+  // 글자 단추의 안쪽 여백만큼 당겨 옆 줄과 끝을 맞춘다
+  seeAll: { marginRight: -8 },
   templates: { alignSelf: 'flex-start', marginTop: 16, marginLeft: -12 },
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, paddingVertical: 14 },
   rowText: { flex: 1 },

@@ -207,7 +207,7 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
                 <Text variant="bodyMedium" style={[styles.autoNameText, { color: colors.onSurfaceVariant }]}>
                   {t('tripForm.autoName', { name: autoName })}
                 </Text>
-                <Button mode="text" compact onPress={() => setIsNaming(true)}>
+                <Button mode="text" compact style={styles.rename} onPress={() => setIsNaming(true)}>
                   {t('tripForm.rename')}
                 </Button>
               </View>
@@ -300,7 +300,9 @@ const styles = StyleSheet.create({
   autoName: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   autoNameText: { flex: 1 },
   question: { fontWeight: '700', marginTop: 16, marginBottom: 12 },
-  browse: { alignSelf: 'flex-start' },
+  // 글자 단추의 안쪽 여백만큼 당겨 옆 줄과 끝을 맞춘다
+  rename: { marginRight: -8 },
+  browse: { alignSelf: 'flex-start', marginLeft: -8 },
   footer: { paddingHorizontal: 20, paddingVertical: 12 },
   button: { borderRadius: 14 },
   buttonContent: { height: 54 },
