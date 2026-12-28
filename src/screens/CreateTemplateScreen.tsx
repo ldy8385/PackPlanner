@@ -12,6 +12,7 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Gear, GearTemplate, PlanItem } from '../types';
+import { useBackHandler } from '../hooks/useBackHandler';
 import { useDialog } from '../contexts/DialogContext';
 import { getCategoryIcon, formatNumber } from '../utils/gearHierarchy';
 import GearSelectScreen from './GearSelectScreen';
@@ -45,6 +46,15 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
     editingTemplate?.items || [],
   );
   const [showGearSelect, setShowGearSelect] = useState(false);
+
+  useBackHandler(() => {
+    if (showGearSelect) {
+      setShowGearSelect(false);
+    } else {
+      onCancel();
+    }
+    return true;
+  });
 
   const selectedGears = useMemo(() => {
     return gears.filter(g => selectedGearIds.includes(g.id));

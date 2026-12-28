@@ -1,0 +1,77 @@
+import { launch } from '../jest/appDriver';
+import fake from '../jest/fakeFirebase';
+
+const U = 'users/u1';
+const at = (month, day) => new Date(2026, month - 1, day, 12).toISOString();
+const plan = (id, start, end, items = []) => ({
+  id, name: `plan-${id}`, startDate: start, endDate: end, createdAt: at(1, 1),
+  destination: 'Seoul', type: 'BACKPACKING', isCompleted: false, items,
+});
+const item = (id, gearId, extra) => ({ id, gearId, isChecked: false, quantity: 1, ...extra });
+const LEAVE = '저장하지 않고 나갈까요?';
+
+let app;
+beforeEach(() => {
+  jest.useFakeTimers({
+    now: new Date(2026, 11, 27, 9),
+    doNotFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'setImmediate',
+      'clearImmediate', 'nextTick', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame', 'performance'],
+  });
+  fake.reset();
+  fake.write(`${U}/gears/g1`, { id: 'g1', name: 'tent-1', category: 'TENT', weight: 1000, tags: [], quantity: 3 });
+  fake.write(`${U}/gears/g2`, { id: 'g2', name: 'tarp-1', category: 'TARP', weight: 830, tags: [] });
+  fake.write(`${U}/gears/g3`, { id: 'g3', name: 'bag-1', category: 'BAG', weight: 1500, tags: [], container: true });
+  fake.write(`${U}/plans/p1`, plan('p1', at(12, 31), at(12, 31), [
+    item('i3', 'g3'), item('i2', 'g2', { parentId: 'i3' }),
+  ]));
+  fake.write(`${U}/templates/t1`, { id: 't1', name: 'tpl-1', gearIds: ['g1', 'g1', 'g2'], createdAt: at(1, 1), updatedAt: at(1, 1) });
+  fake.signIn('u1');
+  global.fetch = jest.fn(async () => { throw new Error('offline'); });
+});
+afterEach(async () => {
+  await app?.close();
+  jest.useRealTimers();
+});
+
+const openGears = async () => {
+  app = await launch();
+  await app.press('장비', -1);
+};
+const openTemplate = async () => {
+  await openGears();
+  await app.press('템플릿');
+  await app.press('tpl-1');
+};
+const openPlan = async () => {
+  app = await launch();
+  await app.press('계획');
+  await app.press('plan-p1');
+};
+
+describe('휴대폰 뒤로 가기', () => {
+  it('템플릿 수정에서 템플릿 목록으로 돌아간다', async () => {
+    await openTemplate();
+    await app.back();
+    expect(app.has('템플릿 수정')).toBe(false);
+    expect(app.has('tpl-1')).toBe(true);
+  });
+
+  it('템플릿의 장비 선택에서 템플릿 수정으로 돌아간다', async () => {
+    await openTemplate();
+    await app.press('장비 선택', -1);
+    expect(app.has('패킹 리스트')).toBe(true);
+    await app.back();
+    expect(app.has('패킹 리스트')).toBe(false);
+    expect(app.has('템플릿 수정')).toBe(true);
+  });
+
+  it('약관에서 마이페이지로 돌아가고, 한 번 더 누르면 홈이다', async () => {
+    app = await launch();
+    await app.press('마이');
+    await app.press('이용약관');
+    await app.back();
+    expect(app.has('마이페이지')).toBe(true);
+    await app.back();
+    expect(app.has('다음 모험을 준비하세요!')).toBe(true);
+  });
+});

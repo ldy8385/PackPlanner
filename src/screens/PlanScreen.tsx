@@ -5,7 +5,6 @@ import {
   FlatList,
   SafeAreaView,
   ScrollView,
-  BackHandler,
   TouchableOpacity,
   ActivityIndicator,
   Modal,
@@ -33,6 +32,7 @@ import {firestoreService} from '../utils/firestore';
 import {countAllItems, formatNumber} from '../utils/gearHierarchy';
 import {fromDateKey, getDday, toDateKey} from '../utils/date';
 import PlanShareImage from '../components/PlanShareImage';
+import {useBackHandler} from '../hooks/useBackHandler';
 import {useSharePlanImage} from '../hooks/useSharePlanImage';
 import {useDialog} from '../contexts/DialogContext';
 import {useAuth} from '../contexts/AuthContext';
@@ -454,25 +454,17 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     onClosePlanDetail?.();
   };
 
-  useEffect(() => {
-    const backAction = () => {
-      if (showGearSelect) {
-        setShowGearSelect(false);
-        return true;
-      } else if (selectedPlan) {
-        closeDetail();
-        return true;
-      }
-      return false;
-    };
-
-    const backHandler = BackHandler.addEventListener(
-      'hardwareBackPress',
-      backAction,
-    );
-
-    return () => backHandler.remove();
-  }, [selectedPlan, showGearSelect]);
+  useBackHandler(() => {
+    if (showGearSelect) {
+      setShowGearSelect(false);
+      return true;
+    }
+    if (selectedPlan) {
+      closeDetail();
+      return true;
+    }
+    return false;
+  });
 
   const deletePlan = (plan: Plan) => {
     showConfirm({

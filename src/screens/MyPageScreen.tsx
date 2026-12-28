@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next';
 import { ThemeMode } from '../contexts/ThemeContext';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
+import { useBackHandler } from '../hooks/useBackHandler';
 import { storage } from '../utils/storage';
 import database from '@react-native-firebase/database';
 
@@ -38,6 +39,12 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
   const { user, signOut, deleteAccount } = useAuth();
   const { showAlert, showConfirm } = useDialog();
   const [subScreen, setSubScreen] = useState<'terms' | 'privacy' | null>(null);
+
+  useBackHandler(() => {
+    if (!subScreen) return false;
+    setSubScreen(null);
+    return true;
+  });
 
   const handleLogout = () => {
     showConfirm({
