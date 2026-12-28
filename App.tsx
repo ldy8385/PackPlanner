@@ -541,6 +541,7 @@ const AppContent = () => {
       return (
         <GearScreen
           gears={gears}
+          plans={plans}
           onEditGear={gear => open({ name: 'editGear', gear })}
         />
       );
