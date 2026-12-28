@@ -155,7 +155,11 @@ const PlanItemList: React.FC<PlanItemListProps> = ({
 
         return (
           <View key={item.id}>
-            <View
+            <TouchableOpacity
+              onPress={() => onToggleCheck(planId, item.id)}
+              activeOpacity={0.6}
+              accessibilityRole="checkbox"
+              accessibilityState={{checked: item.isChecked}}
               style={[
                 styles.itemRow,
                 {
@@ -178,10 +182,7 @@ const PlanItemList: React.FC<PlanItemListProps> = ({
                 />
               )}
 
-              <TouchableOpacity
-                style={styles.checkboxContainer}
-                onPress={() => onToggleCheck(planId, item.id)}
-                activeOpacity={0.6}>
+              <View style={styles.checkboxContainer}>
                 <Icon
                   name={
                     item.isChecked
@@ -195,7 +196,7 @@ const PlanItemList: React.FC<PlanItemListProps> = ({
                       : theme.colors.outline
                   }
                 />
-              </TouchableOpacity>
+              </View>
 
               <View style={styles.itemInfo}>
                 <Text
@@ -230,7 +231,7 @@ const PlanItemList: React.FC<PlanItemListProps> = ({
                   />
                 </TouchableOpacity>
               )}
-            </View>
+            </TouchableOpacity>
 
             {/* 자식 아이템 렌더링 */}
             {isExpanded && hasChildren && (

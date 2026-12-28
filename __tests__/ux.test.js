@@ -141,3 +141,11 @@ describe('장비 삭제', () => {
     expect(app.has('장비 수정')).toBe(false);
   });
 });
+
+it('체크 목록은 장비 이름을 눌러도 체크된다', async () => {
+  await openPlan();
+  await app.press('tarp-1');
+  const items = Object.values(fake.read(`${U}/plans/p1/items`));
+  expect(items.find(i => i.gearId === 'g2').isChecked).toBe(true);
+  expect(items.find(i => i.gearId === 'g3').isChecked).toBe(false);
+});
