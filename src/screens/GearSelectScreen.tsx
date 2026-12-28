@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { FlatList, Keyboard, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Chip, IconButton, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,21 +9,20 @@ import { gearCategories } from '../data/mockData';
 import BottomSheet from '../components/BottomSheet';
 import GearPickRow from '../components/GearPickRow';
 import SearchBox from '../components/SearchBox';
+import StackLayer from '../components/StackLayer';
+import PackBagsScreen from './PackBagsScreen';
 import {
   addMissingItems,
   countAllItems,
   createPlanItem,
-  findPlanItemById,
   flattenPlanItems,
   formatWeight,
   getAllGearIdsFromPlanItems,
   getTemplateItems,
   getTemplateWeight,
   hydratePlanItemGears,
-  listPlanItems,
-  movePlanItem,
+  isBag,
   removePlanItem,
-  toggleId,
 } from '../utils/gearHierarchy';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 
@@ -36,7 +35,7 @@ interface GearSelectScreenProps {
   templates?: GearTemplate[];
 }
 
-type Filter = 'all' | 'packed' | GearCategory;
+type Filter = 'all' | 'picked' | GearCategory;
 
 // 처음 담겨 있는 장비. 계층이 있으면 그대로 복사하고, 없으면 ID 목록에서 만든다.
 const getInitialItems = (
@@ -72,12 +71,10 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
   const close = useUnsavedGuard(toComparable(planItems), onCancel);
   const [filter, setFilter] = useState<Filter>('all');
   const [query, setQuery] = useState('');
-  const [folded, setFolded] = useState<Set<string>>(new Set());
-  // 고르는 동안 줄이 움직이지 않도록, 열 때의 순서를 기억해 둔다
-  const [filling, setFilling] = useState<{ id: string; order: string[] } | null>(null);
   const [showTemplates, setShowTemplates] = useState(false);
+  const [packing, setPacking] = useState(false);
 
-  const packed = useMemo(() => flattenPlanItems(planItems), [planItems]);
+  const picked = useMemo(() => flattenPlanItems(planItems), [planItems]);
   const { total, weight } = countAllItems(planItems);
   const categories = useMemo(
     () => gearCategories.filter(c => gears.some(g => g.category === c)),
@@ -88,16 +85,6 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
   const matches = (gear: Gear) =>
     !search || [gear.name, ...(gear.tags || [])].some(s => s.toLowerCase().includes(search));
 
-  const describe = (gear: Gear, container?: PlanItem) =>
-    [
-      t(`gearCategory.${gear.category}`),
-      formatWeight(gear.weight),
-      container && t('gearSelect.inside', { name: container.gear.name }),
-    ]
-      .filter(Boolean)
-      .join(' · ');
-  const containerOf = (itemId: string) => packed.find(p => p.children?.some(c => c.id === itemId));
-
   const remove = (itemId: string) => setPlanItems(prev => removePlanItem(prev, itemId));
 
   const loadTemplate = (template: GearTemplate) => {
@@ -105,20 +92,20 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
     setShowTemplates(false);
   };
 
-  const openFilling = (id: string) => {
-    // 자기 자신과 자기를 담고 있는 가방은 넣을 수 없다
-    const order = packed.filter(p => !flattenPlanItems([p]).some(i => i.id === id)).map(p => p.id);
-    setFilling({ id, order });
+  const save = () => onSave(getAllGearIdsFromPlanItems(planItems), planItems);
+  const hasBag = picked.some(isBag);
+  const next = () => {
+    Keyboard.dismiss();
+    setPacking(true);
   };
 
   const renderGear = ({ item: gear }: { item: Gear }) => {
-    const mine = packed.filter(p => p.gearId === gear.id);
+    const mine = picked.filter(p => p.gearId === gear.id);
     const max = gear.quantity || 1;
-    const container = mine.map(p => containerOf(p.id)).find(Boolean);
     return (
       <GearPickRow
         name={gear.name}
-        meta={describe(gear, container)}
+        meta={`${t(`gearCategory.${gear.category}`)} · ${formatWeight(gear.weight)}`}
         picked={mine.length > 0}
         tinted
         onPress={() =>
@@ -158,43 +145,6 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
     );
   };
 
-  const renderPacked = ({ item: { item, depth } }: { item: { item: PlanItem; depth: number } }) => {
-    const inside = item.children?.length || 0;
-    const isFolded = folded.has(item.id);
-    return (
-      <GearPickRow
-        name={item.gear.name}
-        meta={
-          inside > 0
-            ? `${formatWeight(item.gear.weight)} · ${t('gearSelect.contents', { count: inside })}`
-            : describe(item.gear)
-        }
-        picked
-        depth={depth}
-        onPress={() => remove(item.id)}>
-        {item.gear.container && (
-          <Button
-            mode="outlined"
-            compact
-            style={[styles.fill, { borderColor: colors.outlineVariant }]}
-            labelStyle={styles.fillLabel}
-            onPress={() => openFilling(item.id)}>
-            {t('gearSelect.fill')}
-          </Button>
-        )}
-        {inside > 0 && !search && (
-          <TouchableOpacity
-            style={styles.fold}
-            accessibilityRole="button"
-            accessibilityLabel={t(isFolded ? 'common.expand' : 'common.collapse')}
-            onPress={() => setFolded(prev => toggleId(prev, item.id))}>
-            <Icon name={isFolded ? 'chevron-down' : 'chevron-up'} size={24} color={colors.onSurfaceVariant} />
-          </TouchableOpacity>
-        )}
-      </GearPickRow>
-    );
-  };
-
   const renderChip = (value: Filter, label: string) => {
     const selected = filter === value;
     return (
@@ -212,135 +162,102 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
 
   const empty = (
     <Text variant="bodyMedium" style={[styles.empty, { color: colors.onSurfaceVariant }]}>
-      {t(filter === 'packed' && !search ? 'gearSelect.nothingPacked' : 'gearSelect.noGearFound')}
+      {t(filter === 'picked' && !search ? 'gearSelect.nothingPicked' : 'gearSelect.noGearFound')}
     </Text>
   );
-  const fillingItem = filling && findPlanItemById(planItems, filling.id);
+  const shown = gears.filter(
+    g =>
+      matches(g) &&
+      (filter === 'all' || (filter === 'picked' ? picked.some(p => p.gearId === g.id) : g.category === filter)),
+  );
 
   return (
-    <SafeAreaView style={[styles.container, { backgroundColor: colors.surface }]}>
-      <View style={styles.header}>
-        <IconButton icon="arrow-left" iconColor={colors.onSurface} onPress={close} />
-        <Text variant="titleLarge" style={[styles.title, { color: colors.onSurface }]}>
-          {t('gearSelect.title')}
-        </Text>
-        {templates.length > 0 && (
-          <Button mode="text" icon="file-document-outline" onPress={() => setShowTemplates(true)}>
-            {t('gearSelect.template')}
-          </Button>
-        )}
-      </View>
+    <>
+      {/* 담다가 돌아와도 찾던 말과 보던 자리가 그대로 있게 숨겨만 둔다 */}
+      <StackLayer hidden={packing}>
+        <SafeAreaView style={[styles.container, { backgroundColor: colors.surface }]}>
+          <View style={styles.header}>
+            <IconButton icon="arrow-left" iconColor={colors.onSurface} onPress={close} />
+            <Text variant="titleLarge" style={[styles.title, { color: colors.onSurface }]}>
+              {t('gearSelect.title')}
+            </Text>
+            {templates.length > 0 && (
+              <Button mode="text" icon="file-document-outline" onPress={() => setShowTemplates(true)}>
+                {t('gearSelect.template')}
+              </Button>
+            )}
+          </View>
 
-      <View style={styles.search}>
-        <SearchBox placeholder={t('gearSelect.searchPlaceholder')} value={query} onChange={setQuery} />
-      </View>
+          <View style={styles.search}>
+            <SearchBox placeholder={t('gearSelect.searchPlaceholder')} value={query} onChange={setQuery} />
+          </View>
 
-      <View style={[styles.chipBar, { borderBottomColor: colors.outlineVariant }]}>
-        <ScrollView
-          horizontal
-          showsHorizontalScrollIndicator={false}
-          keyboardShouldPersistTaps="handled"
-          contentContainerStyle={styles.chips}>
-          {renderChip('all', t('common.all'))}
-          {renderChip('packed', t('gearSelect.packedFilter', { count: total }))}
-          {categories.map(c => renderChip(c, t(`gearCategory.${c}`)))}
-        </ScrollView>
-      </View>
+          <View style={[styles.chipBar, { borderBottomColor: colors.outlineVariant }]}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={styles.chips}>
+              {renderChip('all', t('common.all'))}
+              {renderChip('picked', t('gearSelect.pickedFilter', { count: total }))}
+              {categories.map(c => renderChip(c, t(`gearCategory.${c}`)))}
+            </ScrollView>
+          </View>
 
-      {filter === 'packed' ? (
-        <FlatList
-          key="packed"
-          style={styles.list}
-          data={
-            search
-              ? packed.filter(p => matches(p.gear)).map(item => ({ item, depth: 0 }))
-              : listPlanItems(planItems, folded)
-          }
-          keyExtractor={row => row.item.id}
-          renderItem={renderPacked}
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={empty}
-        />
-      ) : (
-        <FlatList
-          key="all"
-          style={styles.list}
-          data={gears.filter(g => matches(g) && (filter === 'all' || g.category === filter))}
-          extraData={planItems}
-          keyExtractor={gear => gear.id}
-          renderItem={renderGear}
-          keyboardShouldPersistTaps="handled"
-          ListEmptyComponent={empty}
-        />
+          <FlatList
+            // 고른 것만 볼 때와 전체를 볼 때 보던 자리가 섞이지 않게 한다
+            key={filter === 'picked' ? 'picked' : 'all'}
+            style={styles.list}
+            data={shown}
+            extraData={planItems}
+            keyExtractor={gear => gear.id}
+            renderItem={renderGear}
+            keyboardShouldPersistTaps="handled"
+            ListEmptyComponent={empty}
+          />
+
+          <View style={[styles.footer, { borderTopColor: colors.outlineVariant }]}>
+            <Text variant="titleSmall" style={[styles.summary, { color: colors.onSurface }]}>
+              {t('gearSelect.pickedSummary', { count: total, weight: formatWeight(weight) })}
+            </Text>
+            <Button
+              mode="contained"
+              style={styles.button}
+              contentStyle={styles.saveContent}
+              onPress={hasBag ? next : save}>
+              {t(hasBag ? 'gearSelect.next' : 'common.save')}
+            </Button>
+          </View>
+
+          <BottomSheet
+            visible={showTemplates}
+            title={t('gearSelect.loadTemplate')}
+            note={t('gearSelect.skipPicked')}
+            onClose={() => setShowTemplates(false)}>
+            {templates.map(template => (
+              <TouchableOpacity
+                key={template.id}
+                style={[styles.template, { borderTopColor: colors.surfaceVariant }]}
+                onPress={() => loadTemplate(template)}>
+                <Text variant="bodyLarge" style={[styles.templateName, { color: colors.onSurface }]}>
+                  {template.name}
+                </Text>
+                <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
+                  {`${t('gearSelect.templateCount', { count: template.gearIds.length })} · ${formatWeight(
+                    getTemplateWeight(template.gearIds, gears),
+                  )}`}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </BottomSheet>
+        </SafeAreaView>
+      </StackLayer>
+      {packing && (
+        <StackLayer hidden={false} onBack={() => setPacking(false)}>
+          <PackBagsScreen items={planItems} onChange={setPlanItems} onSave={save} onBack={() => setPacking(false)} />
+        </StackLayer>
       )}
-
-      <View style={[styles.footer, { borderTopColor: colors.outlineVariant }]}>
-        <Text variant="titleSmall" style={[styles.summary, { color: colors.onSurface }]}>
-          {t('gearSelect.packedSummary', { count: total, weight: formatWeight(weight) })}
-        </Text>
-        <Button
-          mode="contained"
-          style={styles.button}
-          contentStyle={styles.saveContent}
-          onPress={() => onSave(getAllGearIdsFromPlanItems(planItems), planItems)}>
-          {t('common.save')}
-        </Button>
-      </View>
-
-      <BottomSheet
-        visible={!!fillingItem}
-        title={t('gearSelect.fillTitle', { name: fillingItem?.gear.name })}
-        onClose={() => setFilling(null)}
-        footer={
-          <Button
-            mode="contained"
-            style={styles.button}
-            contentStyle={styles.doneContent}
-            onPress={() => setFilling(null)}>
-            {t('gearSelect.done')}
-          </Button>
-        }>
-        {filling?.order.map(id => {
-          const item = findPlanItemById(planItems, id);
-          if (!item) {
-            return null;
-          }
-          const container = containerOf(id);
-          const inHere = container?.id === filling.id;
-          return (
-            <GearPickRow
-              key={id}
-              name={item.gear.name}
-              meta={describe(item.gear, inHere ? undefined : container)}
-              picked={inHere}
-              onPress={() => setPlanItems(prev => movePlanItem(prev, id, inHere ? null : filling.id))}
-            />
-          );
-        })}
-      </BottomSheet>
-
-      <BottomSheet
-        visible={showTemplates}
-        title={t('gearSelect.loadTemplate')}
-        note={t('gearSelect.skipPacked')}
-        onClose={() => setShowTemplates(false)}>
-        {templates.map(template => (
-          <TouchableOpacity
-            key={template.id}
-            style={[styles.template, { borderTopColor: colors.surfaceVariant }]}
-            onPress={() => loadTemplate(template)}>
-            <Text variant="bodyLarge" style={[styles.templateName, { color: colors.onSurface }]}>
-              {template.name}
-            </Text>
-            <Text variant="bodySmall" style={{ color: colors.onSurfaceVariant }}>
-              {`${t('gearSelect.templateCount', { count: template.gearIds.length })} · ${formatWeight(
-                getTemplateWeight(template.gearIds, gears),
-              )}`}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </BottomSheet>
-    </SafeAreaView>
+    </>
   );
 };
 
@@ -356,9 +273,6 @@ const styles = StyleSheet.create({
   empty: { textAlign: 'center', lineHeight: 24, paddingVertical: 56, paddingHorizontal: 32 },
   stepper: { flexDirection: 'row', alignItems: 'center', borderRadius: 12 },
   step: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
-  fill: { borderRadius: 12 },
-  fillLabel: { marginHorizontal: 12 },
-  fold: { width: 40, height: 44, alignItems: 'center', justifyContent: 'center' },
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -369,7 +283,6 @@ const styles = StyleSheet.create({
   summary: { flex: 1, fontWeight: '600' },
   button: { borderRadius: 12 },
   saveContent: { height: 48, paddingHorizontal: 12 },
-  doneContent: { height: 52 },
   template: { minHeight: 64, justifyContent: 'center', paddingHorizontal: 20, borderTopWidth: 1 },
   templateName: { fontWeight: '500' },
 });

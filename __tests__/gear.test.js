@@ -130,6 +130,6 @@ describe('무게', () => {
     app = await screens.open('지난 캠핑과 템플릿');
     expect(app.has('3개 2.8kg')).toBe(true);
     await app.press('tpl-1');
-    expect(app.has('담은 장비 3개 · 2.8kg')).toBe(true);
+    expect(app.has('고른 장비 3개 · 2.8kg')).toBe(true);
   });
 });

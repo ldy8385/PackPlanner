@@ -60,6 +60,7 @@ describe('짐 싸기', () => {
     await openPack(['i1']);
     await app.press('장비 더하기');
     await app.press('lamp-1');
+    await app.press('다음');
     await app.press('저장');
     expect(app.has('4개 남음')).toBe(true);
     expect(app.has('lamp-1')).toBe(true);

@@ -87,6 +87,6 @@ describe('다녀온 캠핑 상세', () => {
     expect(['새 캠핑', '지난 캠핑, 4개 4.3kg'].filter(s => !app.has(s))).toEqual([]);
     await app.back();
     await app.menu('장비 고르기');
-    expect(app.has('담은 장비 4개 · 4.3kg')).toBe(true);
+    expect(app.has('고른 장비 4개 · 4.3kg')).toBe(true);
   });
 });

@@ -80,22 +80,9 @@ export const countAllItems = (
   return {total, checked, weight};
 };
 
-/** 가방 안의 장비까지 화면에 나올 순서대로 늘어놓는다. 접은 가방 안은 뺀다. */
-export const listPlanItems = (
-  items: PlanItem[],
-  folded?: Set<string>,
-  depth = 0,
-): {item: PlanItem; depth: number}[] =>
-  items.flatMap(item => [
-    {item, depth},
-    ...(folded?.has(item.id)
-      ? []
-      : listPlanItems(item.children || [], folded, depth + 1)),
-  ]);
-
 /** 담은 장비를 한 번씩만 늘어놓는다 */
 export const listPlanGears = (items: PlanItem[]): Gear[] => [
-  ...new Map(listPlanItems(items).map(({item}) => [item.gearId, item.gear])).values(),
+  ...new Map(flattenPlanItems(items).map(item => [item.gearId, item.gear])).values(),
 ];
 
 /** 들어 있으면 빼고 없으면 넣은 새 Set */
@@ -480,6 +467,44 @@ export const movePlanItem = (
 
   return updatedItems;
 };
+
+/** 다른 장비를 넣을 수 있거나 이미 담고 있는 것 */
+export const isBag = (item: PlanItem): boolean =>
+  !!item.gear.container || !!item.children?.length;
+
+/** 고른 것 가운데 가장 바깥 것. 가방을 함께 골랐으면 그 안의 장비는 가방을 따라가므로 뺀다. */
+export const pickOutermost = (items: PlanItem[], ids: string[]): string[] => {
+  const inside = new Set(
+    ids.flatMap(id => {
+      const item = findPlanItemById(items, id);
+      return item ? getAllChildPlanItemIds(item) : [];
+    }),
+  );
+  return ids.filter(id => !inside.has(id));
+};
+
+/** 아직 그 자리에 없는 것만 옮긴다 */
+const listMovable = (items: PlanItem[], ids: string[], bagId: string | null): string[] => {
+  const already = bagId ? findPlanItemById(items, bagId)?.children : items;
+  return pickOutermost(items, ids).filter(id => !already?.some(i => i.id === id));
+};
+
+/** 고른 것을 이 가방에(null 이면 가방 밖으로) 옮길 수 있는지. 자기 자신과 자기 안의 가방에는 못 넣는다. */
+export const canMoveInto = (items: PlanItem[], ids: string[], bagId: string | null): boolean => {
+  if (bagId) {
+    const bag = findPlanItemById(items, bagId);
+    const isInsidePicked = ids.some(id => {
+      const item = findPlanItemById(items, id);
+      return id === bagId || (!!item && getAllChildPlanItemIds(item).includes(bagId));
+    });
+    if (!bag?.gear.container || isInsidePicked) return false;
+  }
+  return listMovable(items, ids, bagId).length > 0;
+};
+
+/** 고른 것을 한 번에 옮긴다. 가방은 안에 든 것까지 통째로 옮긴다. */
+export const movePlanItems = (items: PlanItem[], ids: string[], bagId: string | null): PlanItem[] =>
+  listMovable(items, ids, bagId).reduce((list, id) => movePlanItem(list, id, bagId), items);
 
 /**
  * 모든 PlanItem을 1차원 배열로 펼치기 (검색/필터링용)

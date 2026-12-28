@@ -97,11 +97,12 @@ describe('템플릿 고치기', () => {
     await openTemplates();
     await app.press('tpl-1');
     await app.press('bag-1');
+    await app.press('다음');
     await app.press('저장');
     expect(app.has('4개 4.3kg')).toBe(true);
     expect([...saved().gearIds].sort()).toEqual(['g1', 'g1', 'g2', 'g3']);
     await app.menu('장비 고치기');
-    expect(app.has('담은 장비 4개 · 4.3kg')).toBe(true);
+    expect(app.has('고른 장비 4개 · 4.3kg')).toBe(true);
     await app.back();
     expect(app.has('tpl-1')).toBe(true);
   });
