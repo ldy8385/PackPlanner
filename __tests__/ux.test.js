@@ -125,3 +125,19 @@ describe('휴대폰 뒤로 가기', () => {
     expect(app.has('다음 모험을 준비하세요!')).toBe(true);
   });
 });
+
+describe('장비 삭제', () => {
+  it('묻고 나서 지우며, 가방 안에 담긴 계획도 알려준다', async () => {
+    await openGears();
+    await app.press('tarp-1');
+    await app.press('icon:delete-outline');
+    expect(fake.read(`${U}/gears/g2`)).toBeTruthy();
+    expect(app.texts().some(s => s.includes('plan-p1'))).toBe(true);
+    await app.press('취소', -1);
+    expect(app.has('장비 수정')).toBe(true);
+    await app.press('icon:delete-outline');
+    await app.press('삭제', -1);
+    expect(fake.read(`${U}/gears/g2`)).toBeFalsy();
+    expect(app.has('장비 수정')).toBe(false);
+  });
+});

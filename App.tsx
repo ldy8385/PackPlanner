@@ -330,6 +330,31 @@ const AppContent = () => {
     }
   };
 
+  // 장비 삭제 전에 묻는다. 담은 계획이 있으면 함께 알려준다
+  const confirmDeleteGear = (gear: Gear) => {
+    const affectedPlans = plans.filter(p =>
+      getAllGearIdsFromPlanItems(p.items).includes(gear.id),
+    );
+    showConfirm({
+      title: t('gear.deleteGearTitle'),
+      message:
+        t('gear.deleteGearMessage', { name: gear.name }) +
+        (affectedPlans.length > 0
+          ? t('gear.deleteGearPlans', {
+              count: affectedPlans.length,
+              plans: affectedPlans.map(p => p.name).join(', '),
+            })
+          : ''),
+      icon: 'delete',
+      confirmText: t('common.delete'),
+      cancelText: t('common.cancel'),
+      onConfirm: () => {
+        handleDeleteGear(gear.id, affectedPlans.map(p => p.id));
+        setEditingGear(null);
+      },
+    });
+  };
+
   // Templates 업데이트 및 저장
   const handleUpdateTemplates = (newTemplates: GearTemplate[]) => {
     setTemplates(newTemplates);
@@ -495,13 +520,7 @@ const AppContent = () => {
             setShowCreateGear(false);
             setEditingGear(null);
           }}
-          onDelete={(gear) => {
-            const affectedPlanIds = plans
-              .filter(p => getAllGearIdsFromPlanItems(p.items).includes(gear.id))
-              .map(p => p.id);
-            handleDeleteGear(gear.id, affectedPlanIds);
-            setEditingGear(null);
-          }}
+          onDelete={confirmDeleteGear}
           editingGear={editingGear}
           tags={tags}
         />
@@ -643,9 +662,7 @@ const AppContent = () => {
             onDeleteTemplate={handleDeleteTemplate}
             onCreateGear={() => setShowCreateGear(true)}
             onEditGear={(gear: Gear) => setEditingGear(gear)}
-            onDeleteGear={handleDeleteGear}
             initialSelectedTags={initialGearTags}
-            plans={plans}
           />
         );
       case 'mypage':

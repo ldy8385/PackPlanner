@@ -121,6 +121,7 @@ it('가방 안의 파우치를 삭제해도 파우치에 든 장비는 계획에
   await app.press('장비', -1);
   await app.press('pouch');
   await app.press('icon:delete-outline');
+  await app.press('삭제', -1);
   await openPlan(app);
   expect(app.has('pouch')).toBe(false);
   expect(app.has('gear-1')).toBe(true);

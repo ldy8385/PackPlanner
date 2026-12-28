@@ -128,10 +128,8 @@ export default {
     remove: 'Remove',
     deleteGearTitle: 'Delete Gear',
     deleteGearMessage: 'Are you sure you want to delete "{{name}}"?',
-    deleteGearWarning:
-      '\n\n⚠️ Warning: This gear is used in {{count}} plan(s).',
-    deleteGearPlans: '\n({{plans}})',
-    deleteGearAffected: '\nIt will be removed from those plans too.',
+    deleteGearPlans:
+      '\n\nIt will also be removed from the plans that use it ({{count}}):\n{{plans}}',
     deleteTemplateTitle: 'Delete Template',
     deleteTemplateMessage: "Delete '{{name}}'?",
     itemsCount: '{{count}} items',

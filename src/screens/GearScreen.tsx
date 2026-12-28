@@ -24,9 +24,7 @@ interface GearScreenProps {
   onDeleteTemplate: (templateId: string) => void;
   onCreateGear: () => void;
   onEditGear: (gear: Gear) => void;
-  onDeleteGear?: (gearId: string, affectedPlans: string[]) => void;
   initialSelectedTags?: string[];
-  plans?: { id: string; name: string; items: { gearId: string }[] }[];
 }
 
 const GearScreen: React.FC<GearScreenProps> = ({
@@ -37,9 +35,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
   onDeleteTemplate,
   onCreateGear,
   onEditGear,
-  onDeleteGear,
   initialSelectedTags = [],
-  plans = [],
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
@@ -102,35 +98,6 @@ const GearScreen: React.FC<GearScreenProps> = ({
   }, [gears, selectedCategory, selectedTags, selectedManufacturers]);
 
   const totalWeight = filteredGears.reduce((sum, gear) => sum + gear.weight, 0);
-
-  const handleDeleteGear = (gear: Gear) => {
-    // 연결된 계획 확인
-    const affectedPlans = plans.filter(plan =>
-      plan.items.some(planItem => planItem.gearId === gear.id),
-    );
-
-    const planNames = affectedPlans.map(plan => plan.name).join(', ');
-    const planCount = affectedPlans.length;
-
-    let alertMessage = t('gear.deleteGearMessage', { name: gear.name });
-    if (planCount > 0) {
-      alertMessage += t('gear.deleteGearWarning', { count: planCount });
-      alertMessage += t('gear.deleteGearPlans', { plans: planNames });
-      alertMessage += t('gear.deleteGearAffected');
-    }
-
-    showConfirm({
-      title: t('gear.deleteGearTitle'),
-      message: alertMessage,
-      icon: 'delete',
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      onConfirm: () => {
-        const affectedPlanIds = affectedPlans.map(plan => plan.id);
-        onDeleteGear?.(gear.id, affectedPlanIds);
-      },
-    });
-  };
 
   const renderGearItem = ({ item }: { item: Gear }) => (
     <View style={[styles.gearCard, { backgroundColor: theme.colors.surface }]}>

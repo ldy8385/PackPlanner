@@ -127,10 +127,8 @@ export default {
     remove: '삭제',
     deleteGearTitle: '장비 삭제',
     deleteGearMessage: '"{{name}}" 장비를 삭제하시겠습니까?',
-    deleteGearWarning:
-      '\n\n⚠️ 주의: 이 장비는 {{count}}개의 계획에서 사용 중입니다.',
-    deleteGearPlans: '\n({{plans}})',
-    deleteGearAffected: '\n삭제 시 해당 계획에서도 제거됩니다.',
+    deleteGearPlans:
+      '\n\n이 장비를 담은 계획 {{count}}개에서도 함께 빠집니다.\n({{plans}})',
     deleteTemplateTitle: '템플릿 삭제',
     deleteTemplateMessage: "'{{name}}'을(를) 삭제하시겠습니까?",
     itemsCount: '{{count}} items',
