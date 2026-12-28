@@ -193,7 +193,7 @@ describe('오프라인과 저장 실패', () => {
     await app.press('icon:camera-plus');
     await app.press('장비 저장');
     expect(app.texts().some(t => t.startsWith('저장에 실패했습니다.'))).toBe(true);
-    expect(app.has('장비 수정')).toBe(true);
+    expect(app.has('장비 고치기')).toBe(true);
     expect(app.has('저장 중...')).toBe(false);
   });
 });

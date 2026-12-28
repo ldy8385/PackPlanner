@@ -67,7 +67,7 @@ describe('제품에서 찾기', () => {
 
   it('장비를 수정할 때는 나오지 않는다', async () => {
     await app.press('gear-1');
-    expect(app.has('장비 수정')).toBe(true);
+    expect(app.has('장비 고치기')).toBe(true);
     expect(app.has('제품에서 찾기')).toBe(false);
   });
 });

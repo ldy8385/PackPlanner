@@ -6,7 +6,7 @@ let app;
 const openTemplate = async () => { app = await screens.openTemplate(); };
 const openPlan = async () => { app = await screens.openPlan(); };
 
-describe('짐 담기', () => {
+describe('장비 고르기', () => {
   const openPacking = async () => {
     await openPlan();
     await app.press('장비 고르기');

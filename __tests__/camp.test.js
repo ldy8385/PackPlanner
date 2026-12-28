@@ -81,7 +81,7 @@ describe('아래 탭과 오른쪽 단추', () => {
     await app.press('장비');
     expect(['새 캠핑', '장비 더하기'].map(app.has)).toEqual([false, true]);
     await app.press('장비 더하기');
-    expect(app.has('새 장비 추가')).toBe(true);
+    expect(app.has('장비 저장')).toBe(true);
     await app.back();
     expect(app.has('tent-1')).toBe(true);
     await app.back();

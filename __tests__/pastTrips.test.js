@@ -108,7 +108,7 @@ describe('템플릿 고치기', () => {
     await openTemplates();
     await app.press('새 템플릿 만들기');
     await app.type('예: 백패킹 필수품', '여름');
-    await app.press('장비 선택', -1);
+    await app.press('장비 고르기', -1);
     await app.press('tarp-1');
     await app.press('저장');
     await app.press('저장');

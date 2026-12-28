@@ -13,11 +13,11 @@ describe('장비 삭제', () => {
     expect(fake.read(`${U}/gears/g2`)).toBeTruthy();
     expect(app.texts().some(s => s.includes('plan-p1'))).toBe(true);
     await app.press('취소', -1);
-    expect(app.has('장비 수정')).toBe(true);
+    expect(app.has('장비 고치기')).toBe(true);
     await app.press('icon:delete-outline');
     await app.press('지우기', -1);
     expect(fake.read(`${U}/gears/g2`)).toBeFalsy();
-    expect(app.has('장비 수정')).toBe(false);
+    expect(app.has('장비 고치기')).toBe(false);
   });
 });
 
