@@ -417,7 +417,7 @@ export default {
     privacyEffectiveDate: 'Effective Date: January 1, 2025 (revised December 28, 2026)',
     privacyContent: [
       '## 1. Personal Information Collected',
-      'PackPlanner collects the following personal information to provide its services:\n• Email address (for sign-up and login)\n• Name/Nickname (for profile display)\n• Profile photo (if provided via Google login)\n• What you write when you contact us, your email address, app version, Android version and phone model',
+      'PackPlanner collects the following personal information to provide its services:\n• Email address (for sign-up and login)\n• Name/Nickname (for profile display)\n• Profile photo (if provided via Google login)\n• Photos you add to your gear and trips\n• What you write when you contact us, your email address, app version, Android version and phone model',
       '## 2. Purpose of Use',
       'The collected personal information is used for the following purposes:\n• User identification and login services\n• Storing and syncing user data (plans, gear, templates)\n• Service improvement and bug fixes\n• Reading and answering your messages',
       '## 3. Retention and Disposal',
