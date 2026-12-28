@@ -37,6 +37,12 @@ export const launch = async () => {
       await act(async () => { node.props.onPress({}); });
       await settle();
     },
+    longPress: async label => {
+      let node = nodes(label)[0];
+      while (node && typeof node.props.onLongPress !== 'function') { node = node.parent; }
+      await act(async () => { node.props.onLongPress({}); });
+      await settle();
+    },
     pressImage: async uri => {
       // 공유용 숨은 화면에도 같은 사진이 있어 첫 번째(목록)를 누른다
       let node = tree.root.findAll(n => n.type === 'Image' && n.props.source?.uri === uri)[0];

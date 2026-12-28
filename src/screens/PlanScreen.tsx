@@ -557,69 +557,11 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   //   }
   // };
 
-  // gear를 PlanItem으로 변환 (flat 구조로 - 계층은 사용자가 나중에 설정)
-  const convertGearToPlanItem = (gear: Gear): PlanItem => {
-    return {
-      id: `${Date.now()}_${gear.id}_${Math.random().toString(36).substr(2, 9)}`,
-      gearId: gear.id,
-      gear: gear,
-      isChecked: false,
-      quantity: 1,
-    };
-  };
-
-  const handleAddGears = (
-    selectedGearIds: string[],
-    updatedItems?: PlanItem[],
-  ) => {
+  const handleSaveGears = (_gearIds: string[], items: PlanItem[]) => {
     if (!selectedPlan) return;
-
-    // updatedItems가 있으면 계층 구조를 유지한 채 사용
-    if (updatedItems && updatedItems.length > 0) {
-      const updatedPlans = plans.map(plan => {
-        if (plan.id === selectedPlan.id) {
-          return {
-            ...plan,
-            items: updatedItems,
-          };
-        }
-        return plan;
-      });
-      onUpdatePlans(updatedPlans);
-
-      const updatedPlan = updatedPlans.find(p => p.id === selectedPlan.id);
-      if (updatedPlan) {
-        setSelectedPlan(updatedPlan);
-      }
-
-      setShowGearSelect(false);
-      return;
-    }
-
-    // Fallback: 기존 로직 (계층 구조 없이 IDs만 받은 경우)
-    const selectedGears = gears.filter(g => selectedGearIds.includes(g.id));
-    const existingItemIds = new Set(
-      selectedPlan.items.map(item => item.gearId),
-    );
-    const newGears = selectedGears.filter(g => !existingItemIds.has(g.id));
-
-    const updatedPlans = plans.map(plan => {
-      if (plan.id === selectedPlan.id) {
-        const newItems = newGears.map(gear => convertGearToPlanItem(gear));
-        return {
-          ...plan,
-          items: [...plan.items, ...newItems],
-        };
-      }
-      return plan;
-    });
-    onUpdatePlans(updatedPlans);
-
-    const updatedPlan = updatedPlans.find(p => p.id === selectedPlan.id);
-    if (updatedPlan) {
-      setSelectedPlan(updatedPlan);
-    }
-
+    const updatedPlan = {...selectedPlan, items};
+    onUpdatePlans(plans.map(p => (p.id === updatedPlan.id ? updatedPlan : p)));
+    setSelectedPlan(updatedPlan);
     setShowGearSelect(false);
   };
 
@@ -1323,7 +1265,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
       <GearSelectScreen
         gears={gears}
         selectedItems={selectedPlan.items}
-        onSave={handleAddGears}
+        onSave={handleSaveGears}
         onCancel={() => setShowGearSelect(false)}
         templates={templates}
       />

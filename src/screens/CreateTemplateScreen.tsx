@@ -92,9 +92,9 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
     onSave(template);
   };
 
-  const handleGearSelect = (gearIds: string[], items?: PlanItem[]) => {
+  const handleGearSelect = (gearIds: string[], items: PlanItem[]) => {
     setSelectedGearIds(gearIds);
-    setTemplateItems(items || []);
+    setTemplateItems(items);
     setShowGearSelect(false);
   };
 

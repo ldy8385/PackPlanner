@@ -22,7 +22,7 @@ interface GearSelectScreenProps {
   gears: Gear[];
   selectedGearIds?: string[];
   selectedItems?: PlanItem[];
-  onSave: (selectedGearIds: string[], updatedItems?: PlanItem[]) => void;
+  onSave: (selectedGearIds: string[], items: PlanItem[]) => void;
   onCancel: () => void;
   templates?: GearTemplate[];
 }

@@ -160,6 +160,17 @@ it('체크 목록은 장비 이름을 눌러도 체크된다', async () => {
   expect(items.find(i => i.gearId === 'g3').isChecked).toBe(false);
 });
 
+it('짐 담기에서 전부 빼고 저장하면 계획이 빈다', async () => {
+  fake.write(`${U}/plans/p1`, plan('p1', at(12, 31), at(12, 31), [item('i2', 'g2')]));
+  await openPlan();
+  await app.press('장비 관리');
+  await app.longPress('tarp-1');
+  await app.press('삭제');
+  await app.press('저장');
+  expect(app.has('아직 장비가 없습니다.')).toBe(true);
+  expect(fake.read(`${U}/plans/p1/items`)).toEqual([]);
+});
+
 it('계획은 가까운 날짜부터, 지난 계획은 그 아래 최근 순으로 나온다', async () => {
   fake.write(`${U}/plans`, {
     a: plan('far', at(12, 31).replace('2026', '2027'), at(12, 31).replace('2026', '2027')),
