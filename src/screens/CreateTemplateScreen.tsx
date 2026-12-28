@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Gear, GearTemplate, PlanItem } from '../types';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { useDialog } from '../contexts/DialogContext';
-import { getCategoryIcon, formatNumber } from '../utils/gearHierarchy';
+import { getCategoryIcon, formatWeight } from '../utils/gearHierarchy';
 import GearSelectScreen from './GearSelectScreen';
 
 interface CreateTemplateScreenProps {
@@ -130,7 +130,7 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
             <View style={styles.treeItemInfo}>
               <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }}>{gear.name}</Text>
               <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
-                {t(`gearCategory.${gear.category}`)} · {formatNumber(gear.weight)}g
+                {t(`gearCategory.${gear.category}`)} · {formatWeight(gear.weight)}
                 {hasChildren ? ` · ${item.children?.length} ${t('plan.gearCount')}` : ''}
               </Text>
             </View>
@@ -203,7 +203,7 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
                 </View>
                 <View style={[styles.badge, { backgroundColor: theme.colors.primaryContainer }]}>
                   <Text style={{ fontSize: 12, fontWeight: '600', color: theme.colors.primary }}>
-                    {selectedGearsWeight > 0 ? `${(selectedGearsWeight / 1000).toFixed(1)}kg` : '-'}
+                    {selectedGearsWeight > 0 ? formatWeight(selectedGearsWeight) : '-'}
                   </Text>
                 </View>
               </View>
@@ -233,7 +233,7 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
                     <View style={styles.treeItemInfo}>
                       <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }}>{gear.name}</Text>
                       <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
-                        {t(`gearCategory.${gear.category}`)} · {formatNumber(gear.weight)}g
+                        {t(`gearCategory.${gear.category}`)} · {formatWeight(gear.weight)}
                       </Text>
                     </View>
                   </View>

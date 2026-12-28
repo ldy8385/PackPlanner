@@ -41,7 +41,7 @@ export default {
   home: {
     subtitle: 'Ready for your next adventure?',
     totalGears: 'Total Gears',
-    totalKg: 'Total (kg)',
+    totalWeight: 'Total weight',
     activePlans: 'Active Plans',
     upcomingTrip: 'Upcoming Trip',
     viewAll: 'View All',
@@ -119,7 +119,7 @@ export default {
     templates: 'Templates',
     items: 'Items',
     tags: 'Tags',
-    totalKg: 'Total (kg)',
+    totalWeight: 'Total weight',
     noItemsFound: 'No items found',
     adjustFilters: 'Try adjusting filters or add new gear',
     noTemplates: 'No templates yet',
@@ -166,7 +166,7 @@ export default {
   },
   gearSelect: {
     packingList: 'Packing List',
-    itemsWeight: '{{count}} items · {{weight}}g',
+    itemsWeight: '{{count}} items · {{weight}}',
     addGearBelow: 'Add Gear Below',
     selectOrDrag: 'Select items from the list or drag to move',
     collapseGearList: 'Collapse Gear List',

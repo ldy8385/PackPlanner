@@ -41,7 +41,7 @@ export default {
   home: {
     subtitle: '다음 모험을 준비하세요!',
     totalGears: '전체 장비',
-    totalKg: '총 무게(kg)',
+    totalWeight: '총 무게',
     activePlans: '총 계획',
     upcomingTrip: '다가오는 계획',
     viewAll: '전체 보기',
@@ -118,7 +118,7 @@ export default {
     templates: '템플릿',
     items: '장비',
     tags: '태그',
-    totalKg: '총 무게(kg)',
+    totalWeight: '총 무게',
     noItemsFound: '장비를 찾을 수 없습니다',
     adjustFilters: '필터를 조정하거나 새 장비를 추가하세요',
     noTemplates: '아직 템플릿이 없습니다',
@@ -165,7 +165,7 @@ export default {
   },
   gearSelect: {
     packingList: '패킹 리스트',
-    itemsWeight: '{{count}} 개 · {{weight}}g',
+    itemsWeight: '{{count}} 개 · {{weight}}',
     addGearBelow: '아래에서 장비를 추가하세요',
     selectOrDrag: '목록에서 아이템을 선택하거나 이동하세요',
     collapseGearList: '장비 목록 접기',

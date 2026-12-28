@@ -3,7 +3,7 @@ import {View, Text, Image, StyleSheet} from 'react-native';
 import ViewShot from 'react-native-view-shot';
 import {useTranslation} from 'react-i18next';
 import {Plan, PlanItem, PlanType} from '../types';
-import {countAllItems, formatNumber} from '../utils/gearHierarchy';
+import {countAllItems, formatWeight} from '../utils/gearHierarchy';
 import {GOOGLE_MAPS_API_KEY} from '@env';
 
 const STORY_WIDTH = 360;
@@ -43,7 +43,7 @@ const GearItemRow: React.FC<GearItemRowProps> = ({item, depth}) => {
       <View style={rowStyles.row}>
         <View style={rowStyles.dot} />
         <Text style={rowStyles.name} numberOfLines={1}>{item.gear.name}</Text>
-        <Text style={rowStyles.weight}>{formatNumber(item.gear.weight)}g</Text>
+        <Text style={rowStyles.weight}>{formatWeight(item.gear.weight)}</Text>
       </View>
       {hasChildren && item.children!.map(child => (
         <GearItemRow key={child.id} item={child} depth={depth + 1} />
@@ -85,7 +85,6 @@ interface PlanShareImageProps {
 const PlanShareImage: React.FC<PlanShareImageProps> = ({plan, viewShotRef}) => {
   const {t} = useTranslation();
   const stats = countAllItems(plan.items);
-  const totalKg = (stats.weight / 1000).toFixed(1);
   const photos = plan.photos || [];
   const hasPhotos = photos.length > 0;
   const hasLocation = !!plan.location;
@@ -113,7 +112,7 @@ const PlanShareImage: React.FC<PlanShareImageProps> = ({plan, viewShotRef}) => {
                   <Text style={styles.badgeText}>{stats.total} {t('plan.gearCount')}</Text>
                 </View>
                 <View style={styles.badge}>
-                  <Text style={styles.badgeText}>{totalKg}kg</Text>
+                  <Text style={styles.badgeText}>{formatWeight(stats.weight)}</Text>
                 </View>
               </View>
             </View>

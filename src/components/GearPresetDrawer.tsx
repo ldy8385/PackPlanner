@@ -11,6 +11,7 @@ import {
 import { IconButton, Surface, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
+import { formatWeight } from '../utils/gearHierarchy';
 import { GearPreset, presetBrands, searchPresets } from '../data/gearPresets';
 import { getManufacturerName, manufacturerMap } from '../data/mockData';
 
@@ -71,7 +72,7 @@ const GearPresetDrawer: React.FC<GearPresetDrawerProps> = ({ visible, onClose, o
         </Text>
       </View>
       <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
-        {`${item.weight.toLocaleString()}g`}
+        {formatWeight(item.weight)}
       </Text>
     </TouchableOpacity>
   );

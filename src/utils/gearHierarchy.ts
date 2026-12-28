@@ -1,7 +1,10 @@
 import {PlanItem, Gear, GearCategory} from '../types';
 
-export const formatNumber = (num: number): string =>
-  num.toLocaleString();
+/** 1kg 이상은 kg, 그보다 가벼우면 g 으로 보여준다. */
+export const formatWeight = (grams: number): string => {
+  const rounded = Math.round(grams);
+  return rounded >= 1000 ? `${(rounded / 1000).toFixed(1)}kg` : `${rounded}g`;
+};
 
 export const getCategoryIcon = (category: GearCategory): string => {
   const iconMap: { [key: string]: string } = {

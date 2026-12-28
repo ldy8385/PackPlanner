@@ -14,7 +14,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 import { Gear, GearCategory, GearTemplate, PlanItem } from '../types';
 import { gearCategories } from '../data/mockData';
-import { hydratePlanItemGears, getCategoryIcon, formatNumber } from '../utils/gearHierarchy';
+import { hydratePlanItemGears, getCategoryIcon, formatWeight } from '../utils/gearHierarchy';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { t } from 'i18next';
 
@@ -389,7 +389,7 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
                 {t('gearSelect.packingList')}
               </Text>
               <Text variant="bodySmall" style={{ color: theme.colors.primary }}>
-                {t('gearSelect.itemsWeight', { count: planItems.length, weight: Math.round(totalSelectedWeight) })}
+                {t('gearSelect.itemsWeight', { count: planItems.length, weight: formatWeight(totalSelectedWeight) })}
               </Text>
             </View>
             {templates && templates.length > 0 && (
@@ -623,7 +623,7 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
                           {gear.name}
                         </Text>
                         <Text variant="bodySmall" style={[styles.gearMeta, { color: theme.colors.onSurfaceVariant }]}>
-                          {formatNumber(gear.weight)}g · {t(`gearCategory.${gear.category}`)}
+                          {formatWeight(gear.weight)} · {t(`gearCategory.${gear.category}`)}
                         </Text>
                         <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
                           {t('gearSelect.used', { used: usedQuantity, max: maxQuantity, remaining: remaining })}
@@ -688,7 +688,7 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
                           {template.name}
                         </Text>
                         <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }}>
-                          {templateGears.length} {t('plan.gearCount')} · {formatNumber(Math.round(totalWeight))}g
+                          {templateGears.length} {t('plan.gearCount')} · {formatWeight(totalWeight)}
                         </Text>
                       </View>
                       <Icon name="chevron-right" size={24} color={theme.colors.onSurfaceVariant} />
@@ -776,8 +776,8 @@ const PlanItemView: React.FC<{
                     {item.gear.name}
                   </Text>
                   <Text variant="bodySmall" style={styles.planItemMeta}>
-                    {formatNumber(item.gear.weight)}g × {item.quantity} ={' '}
-                    {formatNumber(Math.round(item.gear.weight * item.quantity))}g
+                    {formatWeight(item.gear.weight)} × {item.quantity} ={' '}
+                    {formatWeight(item.gear.weight * item.quantity)}
                   </Text>
                 </View>
 

@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useDialog } from '../contexts/DialogContext';
 import { Gear, GearCategory, GearTemplate } from '../types';
 import { gearCategories, getManufacturerName } from '../data/mockData';
-import { getCategoryIcon, formatNumber } from '../utils/gearHierarchy';
+import { getCategoryIcon, formatWeight } from '../utils/gearHierarchy';
 import CreateTemplateScreen from './CreateTemplateScreen';
 
 interface GearScreenProps {
@@ -175,7 +175,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
           <View style={styles.weightContainer}>
             <Icon name="weight-kilogram" size={16} color={theme.colors.secondary} />
             <Text variant="titleSmall" style={{ color: theme.colors.secondary, fontWeight: '600' }}>
-              {formatNumber(item.weight)}g
+              {formatWeight(item.weight)}
             </Text>
           </View>
         </View>
@@ -334,10 +334,10 @@ const GearScreen: React.FC<GearScreenProps> = ({
                 </View>
                 <View>
                   <Text variant="titleMedium" style={{ fontWeight: '700', color: theme.colors.onSurface }}>
-                    {totalWeight > 0 ? (totalWeight / 1000).toFixed(1) : '-'}
+                    {totalWeight > 0 ? formatWeight(totalWeight) : '-'}
                   </Text>
                   <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
-                    {t('gear.totalKg')}
+                    {t('gear.totalWeight')}
                   </Text>
                 </View>
               </Surface>
@@ -453,7 +453,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
                               <Text
                                 variant="bodySmall"
                                 style={{ color: theme.colors.outline }}>
-                                {formatNumber(Math.round(tWeight))}g
+                                {formatWeight(tWeight)}
                               </Text>
                             </View>
                           </View>

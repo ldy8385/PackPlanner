@@ -29,7 +29,7 @@ import GearSelectScreen from './GearSelectScreen';
 import KakaoMap from '../components/KakaoMap';
 import {OPENWEATHER_KEY} from '../config/apiKeys';
 import {firestoreService} from '../utils/firestore';
-import {countAllItems, formatNumber} from '../utils/gearHierarchy';
+import {countAllItems, formatWeight} from '../utils/gearHierarchy';
 import {fromDateKey, getDday, sortPlansByDate, toDateKey} from '../utils/date';
 import PlanShareImage from '../components/PlanShareImage';
 import {useBackHandler} from '../hooks/useBackHandler';
@@ -212,7 +212,7 @@ const PlanItemList: React.FC<PlanItemListProps> = ({
                   {item.gear.name}
                 </Text>
                 <Text variant="bodySmall" style={{color: theme.colors.outline}}>
-                  {t(`gearCategory.${item.gear.category}`)} · {formatNumber(item.gear.weight)}g
+                  {t(`gearCategory.${item.gear.category}`)} · {formatWeight(item.gear.weight)}
                   {hasChildren
                     ? ` · ${item.children?.length} ${t('plan.gearCount')}`
                     : ''}
@@ -710,7 +710,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
             <View style={styles.statDivider} />
             <View style={styles.statItem}>
               <Text variant="titleMedium" style={styles.statValue}>
-                {totalWeight > 0 ? `${(totalWeight / 1000).toFixed(1)}kg` : '-'}
+                {totalWeight > 0 ? formatWeight(totalWeight) : '-'}
               </Text>
               <Text variant="bodySmall" style={styles.statLabel}>
                 {t('plan.weight')}
@@ -915,7 +915,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                   <Text
                     variant="bodyLarge"
                     style={{color: theme.colors.onSurface}}>
-                    {t('plan.total')}: {totalWeight > 0 ? `${(totalWeight / 1000).toFixed(1)}kg` : '-'}
+                    {t('plan.total')}: {totalWeight > 0 ? formatWeight(totalWeight) : '-'}
                   </Text>
                 </View>
               </View>

@@ -19,6 +19,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import Logo from '../components/Logo';
 import AdBanner from '../components/AdBanner';
 import { getDday } from '../utils/date';
+import { formatWeight } from '../utils/gearHierarchy';
 import { Plan, Gear, PlanItem, PlanType } from '../types';
 
 interface HomeScreenProps {
@@ -168,10 +169,10 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
               </View>
               <View>
                 <Text variant="displaySmall" style={[styles.statValue, { color: theme.colors.onSurface }]}>
-                  {stats.totalWeight > 0 ? (stats.totalWeight / 1000).toFixed(1) : '-'}
+                  {stats.totalWeight > 0 ? formatWeight(stats.totalWeight) : '-'}
                 </Text>
                 <Text variant="bodySmall" style={{ color: theme.colors.outline }}>
-                  {t('home.totalKg')}
+                  {t('home.totalWeight')}
                 </Text>
               </View>
             </Surface>
