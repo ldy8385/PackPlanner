@@ -224,14 +224,33 @@ const catalog: { [brand: string]: Row[] } = {
     ['빅토리 파티오 블랭킷 L', 'Victory Patio Blanket Large', ACCESSORIES, 2000],
     ['빅토리 파티오 블랭킷 XL', 'Victory Patio Blanket XL', ACCESSORIES, 3100],
     ['헬리오 LX 압력 샤워기 22L', 'Helio LX Pressure Shower 22L', ACCESSORIES, 945],
-    ['쿠나이 풋프린트', 'Kunai Footprint', ACCESSORIES],
-    ['오로라 하이라이즈 풋프린트', 'Aurora Highrise Footprint', ACCESSORIES],
     ['호넷 풋프린트', 'Hornet Footprint', ACCESSORIES],
     ['메이플라이 OSMO 풋프린트', 'Mayfly OSMO Footprint', ACCESSORIES],
     ['트래커 OSMO 풋프린트', 'Tracker OSMO Footprint', ACCESSORIES],
     ['스윕스테이크 텐트 스테이크 (6개)', 'Sweepstake Tent Stakes (6 pcs)', ACCESSORIES],
     ['타프 폴', 'Tarp Pole', ACCESSORIES],
     ['볼텍스 펌프 색', 'Vortex Pump Sack', ACCESSORIES],
+    ['쿠나이 2P 풋프린트', 'Kunai 2P Footprint', ACCESSORIES, 200],
+    ['쿠나이 3P 풋프린트', 'Kunai 3P Footprint', ACCESSORIES, 312],
+    ['오로라 하이라이즈 4P 풋프린트', 'Aurora Highrise 4P Footprint', ACCESSORIES, 414],
+    ['오로라 하이라이즈 6P 풋프린트', 'Aurora Highrise 6P Footprint', ACCESSORIES, 556],
+    ['아톰 OSMO 1P 풋프린트', 'Atom OSMO 1P Footprint', ACCESSORIES],
+    ['아톰 OSMO 2P 풋프린트', 'Atom OSMO 2P Footprint', ACCESSORIES],
+    ['타니 OSMO 1P 풋프린트', 'Tani OSMO 1P Footprint', ACCESSORIES],
+    ['타니 OSMO 2P 풋프린트', 'Tani OSMO 2P Footprint', ACCESSORIES],
+    ['코디악 2P 풋프린트', 'Kodiak 2P Footprint', ACCESSORIES],
+    ['코디악 3P 풋프린트', 'Kodiak 3P Footprint', ACCESSORIES],
+    ['웨건탑 4P 풋프린트', 'Wagontop 4P Footprint', ACCESSORIES],
+    ['웨건탑 6P 풋프린트', 'Wagontop 6P Footprint', ACCESSORIES],
+    ['웨건탑 8P 풋프린트', 'Wagontop 8P Footprint', ACCESSORIES],
+    ['스위치 2P 풋프린트', 'Switch 2P Footprint', ACCESSORIES],
+    ['드래곤플라이 바이크팩 1P 풋프린트', 'Dragonfly Bikepack 1P Footprint', ACCESSORIES],
+    ['드래곤플라이 바이크팩 2P 풋프린트', 'Dragonfly Bikepack 2P Footprint', ACCESSORIES],
+    ['드래곤플라이 바이크팩 OSMO 2P 풋프린트', 'Dragonfly Bikepack OSMO 2P Footprint', ACCESSORIES],
+    ['대거 2P 풋프린트', 'Dagger 2P Footprint', ACCESSORIES],
+    ['대거 3P 풋프린트', 'Dagger 3P Footprint', ACCESSORIES],
+    ['갤럭시 2P 풋프린트', 'Galaxi 2P Footprint', ACCESSORIES],
+    ['프론트 포치 2P 풋프린트', 'Front Porch 2P Footprint', ACCESSORIES],
   ],
 
   // expedusa.com
@@ -957,6 +976,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['택티컬 엄브렐라', 'Tactical Umbrella', ACCESSORIES],
     ['온도계 써모 컴퍼스', 'Therm-o-Compass', ACCESSORIES],
     ['온도계 지포 게이지', 'Zip-o-gage', ACCESSORIES],
+    ['알파인돔 1.5P 풋프린트', 'Alpine Dome 1.5P Footprint', ACCESSORIES],
   ],
 
   // cascadedesigns.com
@@ -1106,6 +1126,16 @@ const catalog: { [brand: string]: Row[] } = {
     ['세라믹 2.5L 팟', 'Ceramic 2.5L Pot', COOKING, 302],
     ['세라믹 2팟 세트', 'Ceramic 2-Pot Set', COOKING, 443],
     ['가디언 정수기', 'Guardian Purifier', ACCESSORIES, 490],
+    ['유니버설 풋프린트 1P 레귤러 (허바허바 1P용)', 'Universal Footprint 1P Regular (Hubba Hubba 1P)', ACCESSORIES, 198],
+    ['유니버설 풋프린트 1P 라지 (프리라이트·액세스 1P용)', 'Universal Footprint 1P Large (FreeLite & Access 1P)', ACCESSORIES, 227],
+    ['유니버설 풋프린트 2P 레귤러 (액세스 2P용)', 'Universal Footprint 2P Regular (Access 2P)', ACCESSORIES, 227],
+    ['유니버설 풋프린트 2P 라지 (허바허바 2P용)', 'Universal Footprint 2P Large (Hubba Hubba 2P)', ACCESSORIES, 255],
+    ['유니버설 풋프린트 3P 레귤러 (프리라이트 3P용)', 'Universal Footprint 3P Regular (FreeLite 3P)', ACCESSORIES, 283],
+    ['유니버설 풋프린트 3P 라지 (허바허바·액세스 3P용)', 'Universal Footprint 3P Large (Hubba Hubba & Access 3P)', ACCESSORIES, 312],
+    ['유니버설 풋프린트 4P 레귤러 (프론트 레인지용)', 'Universal Footprint 4P Regular (Front Range)', ACCESSORIES, 369],
+    ['유니버설 풋프린트 4P 라지', 'Universal Footprint 4P Large', ACCESSORIES, 454],
+    ['유니버설 풋프린트 6P 라지', 'Universal Footprint 6P Large', ACCESSORIES, 567],
+    ['어드밴스 프로 2P 풋프린트', 'Advance Pro 2P Footprint', ACCESSORIES, 255],
   ],
 
   // kovea.co.kr
@@ -2366,6 +2396,9 @@ const catalog: { [brand: string]: Row[] } = {
     ['RAD M15 ULTRA 침낭 M', 'RAD M15 ULTRA Sleeping Bag M', SLEEPING_BAG, 825],
     ['INSTANT 35PACE ULTRA 배낭', 'INSTANT 35PACE ULTRA Pack', BAG, 450],
     ['RAD 35 ULTRA 배낭', 'RAD 35 ULTRA Pack', BAG, 580],
+    ['2P LIGHT 풋프린트', 'Footprint 2P LIGHT', ACCESSORIES, 125],
+    ['OPTI1.5 풋프린트', 'Footprint OPTI1.5', ACCESSORIES, 145],
+    ['HIGHCAMP4 풋프린트', 'Footprint HIGHCAMP4', ACCESSORIES, 305],
   ],
 
   // zpacks.com (함께 오는 주머니 포함. 팩은 별매)
@@ -2385,6 +2418,16 @@ const catalog: { [brand: string]: Row[] } = {
     ['다운 부티 S', 'Down Booties S', BOOTY, 40],
     ['다운 부티 M', 'Down Booties M', BOOTY, 44],
     ['다운 부티 L', 'Down Booties L', BOOTY, 48],
+    ['플랫 그라운드시트 (플렉스 솔로)', 'Flat Groundsheet (Plex Solo)', ACCESSORIES, 45],
+    ['플랫 그라운드시트 (피벗 솔로)', 'Flat Groundsheet (Pivot Solo)', ACCESSORIES, 47],
+    ['플랫 그라운드시트 (알타플렉스 / 듀플렉스 라이트 / 듀플렉스 XL)', 'Flat Groundsheet (Altaplex / Duplex Lite / DupleXL)', ACCESSORIES, 65],
+    ['플랫 그라운드시트 (듀플렉스 클래식)', 'Flat Groundsheet (Duplex Classic)', ACCESSORIES, 82],
+    ['플랫 그라운드시트 (듀플렉스 프로 / 피벗 듀오)', 'Flat Groundsheet (Duplex Pro / Pivot Duo)', ACCESSORIES, 75],
+    ['플랫 그라운드시트 (트리플렉스 프로 / 피벗 트리오)', 'Flat Groundsheet (Triplex Pro / Pivot Trio)', ACCESSORIES, 99],
+    ['헥사미드 배스텁 그라운드시트', 'Hexamid Bathtub Groundsheet', ACCESSORIES, 76],
+    ['컨버터블 그라운드시트 판초', 'Convertible Groundsheet Poncho', ACCESSORIES, 128],
+    ['나일로 프로 그라운드시트 5x8ft', "Nylo Pro Groundsheet 5' x 8'", ACCESSORIES, 111],
+    ['타이벡 그라운드시트 5x9ft', "Tyvek Groundsheet 5' x 9'", ACCESSORIES, 262],
   ],
 
   // mysteryranch.co.kr
@@ -2801,6 +2844,8 @@ const catalog: { [brand: string]: Row[] } = {
     ['인슐레이티드 캠프 체어 커버 (스카이라인 UL)', 'Insulated Cover - Skyline UL Camp Chair', ACCESSORIES, 219],
     ['펌프하우스 울트라', 'Pumphouse Ultra', ACCESSORIES, 76],
     ['베드락 -29℃ 롱', 'Bedrock -20℉ Long', SLEEPING_BAG, 2290],
+    ['플라이크릭 1 카본 풋프린트', 'Fly Creek 1 Carbon Footprint', ACCESSORIES, 85],
+    ['플라이크릭 UL2 바이크팩 풋프린트', 'Fly Creek UL2 Bikepack Footprint', ACCESSORIES, 198],
   ],
 
   // seatosummit.com (Packed Weight)
@@ -5473,6 +5518,17 @@ const catalog: { [brand: string]: Row[] } = {
     ['프리루프트 2 풋프린트', 'Friluft 2 Footprint', ACCESSORIES, 500],
     ['레인 커버 16-28L', 'Rain Cover 16-28L', ACCESSORIES, 70],
     ['레인 커버 20-35L', 'Rain Cover 20-35L', ACCESSORIES, 70],
+    ['돔 2 풋프린트', 'Dome 2 Footprint', ACCESSORIES],
+    ['돔 3 풋프린트', 'Dome 3 Footprint', ACCESSORIES],
+    ['인듀런스 2 풋프린트', 'Endurance 2 Footprint', ACCESSORIES],
+    ['인듀런스 3 풋프린트', 'Endurance 3 Footprint', ACCESSORIES],
+    ['인듀런스 4 풋프린트', 'Endurance 4 Footprint', ACCESSORIES],
+    ['라이트 1 풋프린트', 'Lite 1 Footprint', ACCESSORIES],
+    ['라이트 2 풋프린트', 'Lite 2 Footprint', ACCESSORIES],
+    ['라이트 3 풋프린트', 'Lite 3 Footprint', ACCESSORIES],
+    ['셰이프 2 풋프린트', 'Shape 2 Footprint', ACCESSORIES],
+    ['셰이프 3 풋프린트', 'Shape 3 Footprint', ACCESSORIES],
+    ['뷰 2 풋프린트', 'View 2 Footprint', ACCESSORIES],
   ],
 
   // klattermusen.com
@@ -7532,6 +7588,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['스프린터 500 헤드램프', 'Sprinter 500 Headlamp', LIGHTING, 130],
     ['위즈 헤드램프', 'Wiz Headlamp', LIGHTING, 56],
     ['위즈 키즈 헤드램프', 'Wiz Kid Headlamp', LIGHTING, 69],
+    ['하이라이트 2P 그라운드 클로스', 'Hilight 2P Ground Cloth', ACCESSORIES],
   ],
 
   // flextail.com
