@@ -87,7 +87,7 @@ const AppNavigator = () => {
     setActiveTab('camp');
   }, [user]);
 
-  // 출발 전 알림을 누르고 들어오면 그 캠핑의 짐 싸기를 연다. 적던 화면이 있으면 그 위에 얹는다
+  // 출발 전 알림을 누르고 들어오면 그 캠핑의 장비 보기를 연다. 적던 화면이 있으면 그 위에 얹는다
   const [tappedPlanId, setTappedPlanId] = useState<string>();
   useEffect(() => {
     const read = (url: string | null) => setTappedPlanId(url?.match(/^packplanner:\/\/trip\/(.+)$/)?.[1]);
@@ -398,7 +398,7 @@ const AppNavigator = () => {
           <PackingScreen
             plan={plan}
             onToggle={itemId => changePlan(plan.id, p => ({ ...p, items: toggleChecked(p.items, itemId) }))}
-            onAddGear={() => open({ name: 'chooseGear', planId: plan.id })}
+            onChooseGear={() => open({ name: 'chooseGear', planId: plan.id })}
             onBack={goBack}
           />
         );

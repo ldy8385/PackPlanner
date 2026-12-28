@@ -56,6 +56,6 @@ export const seedApp = () => {
     },
     openTemplate: () => open('지난 캠핑과 템플릿', 'tpl-1'),
     openPlan: () => open('plan-p1'),
-    openPack: () => open('짐 싸기'),
+    openPack: () => open('장비 보기'),
   };
 };

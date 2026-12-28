@@ -19,8 +19,8 @@ describe('첫 화면', () => {
     expect(app.has('tent-1, tent-1, tent-1 외 1개')).toBe(true);
   });
 
-  it('짐 싸기를 누르면 바로 챙길 수 있고, 돌아오면 남은 개수가 바뀌어 있다', async () => {
-    app = await screens.open('짐 싸기', 'tarp-1');
+  it('장비 보기를 누르면 바로 챙길 수 있고, 돌아오면 남은 개수가 바뀌어 있다', async () => {
+    app = await screens.open('장비 보기', 'tarp-1');
     await app.back();
     expect(['캠핑', '1개 남음', '2개 중 1개 챙김'].map(app.has)).toEqual([true, true, true]);
   });
@@ -73,7 +73,7 @@ describe('첫 화면', () => {
     expect(app.has('Low -14°, high -2°, clear sky')).toBe(true);
   });
 
-  it('날씨를 받는 동안에도 자리를 잡아 두어 짐 싸기 단추가 움직이지 않는다', async () => {
+  it('날씨를 받는 동안에도 자리를 잡아 두어 장비 보기 단추가 움직이지 않는다', async () => {
     fake.write(`${U}/plans/p1/location`, { name: 'Seoul', latitude: 37.2, longitude: 127 });
     global.fetch = jest.fn(() => new Promise(() => {}));
     app = await screens.open();

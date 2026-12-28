@@ -14,51 +14,56 @@ const openPack = async (checked = []) => {
 const isChecked = gearId =>
   Object.values(fake.read(`${U}/plans/p1/items`)).find(i => i.gearId === gearId).isChecked;
 const GEARS = ['bag-1', 'pouch-1', 'tarp-1', 'tent-1'];
-const order = () => app.texts().filter(s => GEARS.includes(s) || s.startsWith('챙긴 장비'));
+const order = () => app.texts().filter(s => [...GEARS, '가방 밖'].includes(s));
+const checks = () => app.texts().filter(s => /^icon:check(box-blank)?-circle-outline$/.test(s)).map(s => s === 'icon:check-circle-outline');
 
-describe('짐 싸기', () => {
-  it('남은 개수와 총 무게를 보여 주고, 누르면 챙긴 장비로 내려가 저장된다', async () => {
+describe('장비 보기', () => {
+  it('가방에 담은 대로 모두 보여 주고, 누르면 그 자리에서 챙긴 것으로 바뀌어 저장된다', async () => {
     await openPack();
-    expect(['4개 남음', '모두 3.4kg'].map(app.has)).toEqual([true, true]);
-    expect(order()).toEqual(GEARS);
+    expect(['4개 남음', '4개 중 0개 챙김 · 3.4kg'].map(app.has)).toEqual([true, true]);
+    expect(order()).toEqual(['bag-1', 'pouch-1', 'tarp-1', '가방 밖', 'tent-1']);
+    expect(checks()).toEqual([false, false, false, false]);
     await app.press('tarp-1');
-    expect(app.has('3개 남음')).toBe(true);
-    expect(order()).toEqual(['bag-1', 'pouch-1', 'tent-1', '챙긴 장비 1개', 'tarp-1']);
-    expect(app.has('pouch-1 안')).toBe(true);
+    expect(['3개 남음', '4개 중 1개 챙김 · 3.4kg'].map(app.has)).toEqual([true, true]);
+    expect(order()).toEqual(['bag-1', 'pouch-1', 'tarp-1', '가방 밖', 'tent-1']);
+    expect(checks()).toEqual([false, false, true, false]);
     expect(isChecked('g2')).toBe(true);
     expect(isChecked('g3')).toBe(false);
-  });
-
-  it('챙긴 장비를 다시 누르면 제자리로 돌아온다', async () => {
-    await openPack(['i2', 'i1']);
-    expect(app.has('따로')).toBe(true);
     await app.press('tarp-1');
-    expect(order()).toEqual(['bag-1', 'pouch-1', 'tarp-1', '챙긴 장비 1개', 'tent-1']);
+    expect(app.has('4개 남음')).toBe(true);
     expect(isChecked('g2')).toBe(false);
   });
 
-  it('가방을 먼저 챙겨도 안에 넣을 장비는 어디에 넣는지와 함께 남는다', async () => {
+  it('가방이 없으면 한 목록으로 보여 준다', async () => {
+    fake.write(`${U}/plans/p1/items`, [item('i2', 'g2'), item('i1', 'g1')]);
+    app = await screens.openPack();
+    expect(order()).toEqual(['tarp-1', 'tent-1']);
+  });
+
+  it('남은 것만 모아 볼 수 있고, 먼저 챙긴 가방에 넣을 장비는 어디에 넣는지 알려 준다', async () => {
     await openPack(['i3', 'i4']);
-    expect(order().slice(0, 2)).toEqual(['tarp-1', 'tent-1']);
+    expect(app.has('pouch-1 안')).toBe(false);
+    await app.press('남은 것 2');
+    expect(order()).toEqual(['tarp-1', '가방 밖', 'tent-1']);
     expect(app.has('pouch-1 안')).toBe(true);
+    await app.press('tent-1');
+    expect(order()).toEqual(['tarp-1']);
+    await app.press('전체');
+    expect(order()).toEqual(['bag-1', 'pouch-1', 'tarp-1', '가방 밖', 'tent-1']);
   });
 
-  it('챙긴 장비를 접을 수 있다', async () => {
-    await openPack(['i1']);
-    await app.press('챙긴 장비 1개');
-    expect(order()).toEqual(['bag-1', 'pouch-1', 'tarp-1', '챙긴 장비 1개']);
-  });
-
-  it('다 챙기면 알려 준다', async () => {
+  it('남은 것을 마저 챙기면 다 챙겼다고 알리고 전체를 보여 준다', async () => {
     await openPack(['i3', 'i4', 'i1']);
+    await app.press('남은 것 1');
     await app.press('tarp-1');
     expect(app.has('다 챙겼습니다')).toBe(true);
+    expect(order()).toEqual(['bag-1', 'pouch-1', 'tarp-1', '가방 밖', 'tent-1']);
   });
 
-  it('장비 더하기로 담으면 목록에 바로 나오고, 챙긴 표시는 남는다', async () => {
+  it('장비 고르기로 담으면 목록에 바로 나오고, 챙긴 표시는 남는다', async () => {
     fake.write(`${U}/gears/g5`, { id: 'g5', name: 'lamp-1', category: 'LIGHTING', weight: 200, tags: [] });
     await openPack(['i1']);
-    await app.press('장비 더하기');
+    await app.press('장비 고르기');
     await app.press('lamp-1');
     await app.press('다음');
     await app.press('저장');
@@ -71,7 +76,7 @@ describe('짐 싸기', () => {
     await openPack();
     await app.press('tent-1');
     await app.back();
-    expect(app.has('다 챙겼습니다') || app.has('챙긴 장비 1개')).toBe(false);
+    expect(order()).toEqual([]);
     expect(app.has('3개 남음')).toBe(true);
   });
 });

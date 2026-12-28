@@ -48,7 +48,7 @@ const PackUpScreen: React.FC<PackUpScreenProps> = ({ plan, onToggle, onFinish, o
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScreenHeader title={t('packUp.title', { name: plan.name })} onBack={onBack} />
       <PackingSummary
-        title={t('packUp.left', { count: left.length })}
+        title={left.length > 0 ? t('packUp.left', { count: left.length }) : t('pack.allPacked')}
         note={t('packUp.brought', { count: total })}
         checked={packed.length}
         total={total}

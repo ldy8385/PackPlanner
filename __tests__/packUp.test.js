@@ -12,19 +12,19 @@ const saved = gearId => Object.values(fake.read(`${U}/plans/p1/items`)).find(i =
 
 describe('지금 할 일', () => {
   it.each([
-    ['떠나기 전날에는 짐을 다 쌌어도', 28, 29, undefined, '짐 싸기'],
-    ['첫날 짐을 막 다 쌌으면', 27, 28, undefined, '짐 싸기'],
-    ['가운데 날 덜 챙긴 짐이 있으면', 26, 28, ['g3'], '짐 싸기'],
+    ['떠나기 전날에는 짐을 다 쌌어도', 28, 29, undefined, '장비 보기'],
+    ['첫날 짐을 막 다 쌌으면', 27, 28, undefined, '장비 보기'],
+    ['가운데 날 덜 챙긴 짐이 있으면', 26, 28, ['g3'], '장비 보기'],
     ['가운데 날 짐을 다 챙겨 두었으면', 26, 28, undefined, '철수 확인'],
     ['마지막 날이면 짐을 덜 챙겼어도', 26, 27, ['g3'], '철수 확인'],
-    ['당일치기인데 덜 챙긴 짐이 있으면', 27, 27, ['g3'], '짐 싸기'],
+    ['당일치기인데 덜 챙긴 짐이 있으면', 27, 27, ['g3'], '장비 보기'],
     ['당일치기 짐을 다 쌌으면', 27, 27, undefined, '철수 확인'],
   ])('%s', async (_, start, end, checked, button) => {
     saveTrip(start, end, checked);
     app = await screens.open();
-    expect(['짐 싸기', '철수 확인'].filter(app.has)).toEqual([button]);
+    expect(['장비 보기', '철수 확인'].filter(app.has)).toEqual([button]);
     await app.press('plan-p1');
-    expect(['짐 싸기', '철수 확인'].filter(app.has)).toEqual([button]);
+    expect(['장비 보기', '철수 확인'].filter(app.has)).toEqual([button]);
   });
 
   it('캠핑 중에는 점 세 개 단추에서 다른 쪽으로도 갈 수 있다', async () => {
@@ -37,8 +37,8 @@ describe('지금 할 일', () => {
     saveTrip(26, 27);
     await app.close();
     app = await screens.openPlan();
-    await app.menu('짐 싸기');
-    expect(app.has('챙긴 장비 3개')).toBe(true);
+    await app.menu('장비 보기');
+    expect(app.has('다 챙겼습니다')).toBe(true);
   });
 });
 

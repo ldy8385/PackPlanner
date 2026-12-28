@@ -58,7 +58,6 @@ export default {
     createTrip: '새 캠핑 만들기',
     defaultGear: '기본 장비를 넣어 두었습니다',
     defaultGearNote: '안 쓰는 장비는 지워도 됩니다.',
-    seeGear: '장비 보기',
   },
   plan: {
     gearCount: '장비',
@@ -95,14 +94,14 @@ export default {
   pack: {
     left: '{{count}}개 남음',
     allPacked: '다 챙겼습니다',
-    weight: '모두 {{weight}}',
+    progress: '{{total}}개 중 {{checked}}개 챙김 · {{weight}}',
+    leftFilter: '남은 것 {{count}}',
     packed: '챙긴 장비 {{count}}개',
     inside: '{{name}} 안',
     loose: '따로',
     summary: '{{count}}개, {{weight}}',
     chooseGear: '장비 고르기',
-    addGear: '장비 더하기',
-    start: '짐 싸기',
+    seeGear: '장비 보기',
   },
   packUp: {
     title: '{{name}} 철수',

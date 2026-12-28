@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { Plan } from '../types';
 import { useWeather } from '../hooks/useWeather';
 import { formatDateRange, getDday, toDateKey } from '../utils/date';
-import { countAllItems, splitForPacking, splitForPackUp } from '../utils/gearHierarchy';
+import { countAllItems, groupByBag, splitForPackUp } from '../utils/gearHierarchy';
 import { joinNames } from '../utils/names';
 import { isPackUpTime } from '../utils/trips';
 
@@ -29,11 +29,12 @@ const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onPac
   const { status, days } = useWeather(plan);
   // 캠핑 중이면 오늘, 아니면 떠나는 날의 날씨
   const forecast = (days.find(d => d.date === toDateKey(new Date())) || days[0])?.forecast;
-  const hasGear = countAllItems(plan.items).total > 0;
+  const gear = countAllItems(plan.items);
+  const hasGear = gear.total > 0;
   const isPackUp = isPackUpTime(plan);
-  const packing = splitForPacking(plan.items);
-  const { left, packed } = isPackUp ? splitForPackUp(plan.items) : { ...packing, left: packing.left.flat() };
-  const checked = packed.length;
+  const packUp = splitForPackUp(plan.items);
+  const left = isPackUp ? packUp.left : groupByBag(plan.items, true).flat();
+  const checked = isPackUp ? packUp.packed.length : gear.checked;
   const total = left.length + checked;
   // 철수를 시작하기 전에는 안 챙겼다고 하지 않고 가져온 개수만 알려 준다
   const isPackUpAhead = isPackUp && checked === 0;
@@ -41,7 +42,7 @@ const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onPac
     hasGear
       ? isPackUp
         ? ['clipboard-check-outline', 'packUp.start', onPackUp]
-        : ['bag-personal-outline', 'pack.start', onPack]
+        : ['bag-personal-outline', 'pack.seeGear', onPack]
       : onBringList
       ? ['history', 'camp.bringList', onBringList]
       : ['pencil-outline', 'pack.chooseGear', onChooseGear];

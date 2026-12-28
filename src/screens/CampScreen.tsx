@@ -165,7 +165,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
             'bag-personal-outline',
             t('camp.defaultGear'),
             t('camp.defaultGearNote'),
-            t('camp.seeGear'),
+            t('pack.seeGear'),
             onShowGears,
           )}
         {past.length > 0 &&

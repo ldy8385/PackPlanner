@@ -77,16 +77,24 @@ describe('다녀온 뒤', () => {
 });
 
 describe('다녀온 캠핑 상세', () => {
-  it('짐 싸기와 날씨 대신 장비 기록과 이대로 다시가 나온다', async () => {
+  it('남은 짐과 날씨 대신 장비 기록과 이대로 다시가 나온다', async () => {
     saveTrip();
     app = await screens.open('plan-a');
     expect(['장비 4개', '안 쓴 장비 표시하기', '이대로 다시'].filter(s => !app.has(s))).toEqual([]);
-    expect(app.has('짐 싸기')).toBe(false);
+    expect(app.texts().filter(s => s.includes('남음'))).toEqual([]);
     expect(app.texts().filter(s => s.includes('날씨'))).toEqual([]);
     await app.press('이대로 다시');
     expect(['새 캠핑', '지난 캠핑, 4개 4.3kg'].filter(s => !app.has(s))).toEqual([]);
     await app.back();
     await app.menu('장비 고르기');
     expect(app.has('고른 장비 4개 · 4.3kg')).toBe(true);
+  });
+
+  it('가져간 장비를 볼 수 있지만 챙긴 기록은 바꿀 수 없다', async () => {
+    saveTrip({ items: ITEMS.map(i => ({ ...i, isChecked: i.id === 'i3' })) });
+    app = await screens.open('plan-a', '장비 보기');
+    expect(['장비 4개', '4개 중 1개 챙김 · 4.3kg', 'tarp-1', '가방 밖'].filter(s => !app.has(s))).toEqual([]);
+    expect(['bag-1', 'tarp-1', 'tent-1'].map(app.canPress)).toEqual([false, false, false]);
+    expect(['남은 것 3', '장비 고르기'].filter(app.has)).toEqual([]);
   });
 });

@@ -139,27 +139,22 @@ export const toggleChecked = (
 
 export interface PackingRow {
   item: PlanItem;
-  /** 아직 안 챙긴 가방 아래로만 들여 쓴다 */
+  /** 함께 보이는 가방 아래로만 들여 쓴다 */
   depth: number;
   container?: PlanItem;
 }
 
-/** 남은 장비는 가방별로 묶고(가방에 안 넣는 장비는 맨 뒤에 한 묶음), 챙긴 장비는 한 줄로 모은다. */
-export const splitForPacking = (
-  items: PlanItem[],
-): {left: PackingRow[][]; packed: PackingRow[]} => {
-  const packed: PackingRow[] = [];
+/** 가방별로 묶고 가방에 안 넣는 장비는 맨 뒤에 한 묶음으로 둔다. 남은 것만 볼 때는 챙긴 장비를 뺀다. */
+export const groupByBag = (items: PlanItem[], onlyLeft = false): PackingRow[][] => {
   const collect = (list: PlanItem[], depth: number, container?: PlanItem): PackingRow[] =>
     list.flatMap(item => {
-      const row = {item, depth, container};
-      if (item.isChecked) packed.push(row);
-      const inside = collect(item.children || [], item.isChecked ? depth : depth + 1, item);
-      return item.isChecked ? inside : [row, ...inside];
+      const isHidden = onlyLeft && item.isChecked;
+      const inside = collect(item.children || [], isHidden ? depth : depth + 1, item);
+      return isHidden ? inside : [{item, depth, container}, ...inside];
     });
   const bags = items.filter(i => i.children?.length);
   const loose = items.filter(i => !i.children?.length);
-  const left = [...bags.map(bag => collect([bag], 0)), collect(loose, 0)];
-  return {left: left.filter(rows => rows.length > 0), packed};
+  return [...bags.map(bag => collect([bag], 0)), collect(loose, 0)].filter(rows => rows.length > 0);
 };
 
 /**

@@ -13,10 +13,10 @@ describe('계획 상세', () => {
     expect(order).toEqual([...order].sort((a, b) => a - b));
   });
 
-  it('장비가 없으면 짐 싸기 대신 장비 고르기만 나온다', async () => {
+  it('장비가 없으면 장비 보기 대신 장비 고르기만 나온다', async () => {
     fake.write(`${U}/plans/p1/items`, []);
     await openPlan();
-    expect(['아직 장비가 없습니다.', '장비 고르기', '짐 싸기'].map(app.has)).toEqual([true, true, false]);
+    expect(['아직 장비가 없습니다.', '장비 고르기', '장비 보기'].map(app.has)).toEqual([true, true, false]);
   });
 });
 

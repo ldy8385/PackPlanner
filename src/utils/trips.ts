@@ -17,7 +17,7 @@ export const isUnderway = ({startDate, endDate}: TripDates, now: Date = new Date
   toDateKey(startDate) <= toDateKey(now) && toDateKey(now) <= toDateKey(endDate);
 
 /**
- * 캠핑 중에 짐 싸기 대신 철수 확인을 권할 때인지. 마지막 날이거나 짐을 다 쌌으면 그렇다.
+ * 캠핑 중에 장비 보기 대신 철수 확인을 권할 때인지. 마지막 날이거나 짐을 다 쌌으면 그렇다.
  * 다만 떠나는 날에는 막 짐을 싸는 중일 수 있어, 당일치기 짐을 다 쌌을 때만 권한다.
  */
 export const isPackUpTime = (plan: Plan, now: Date = new Date()): boolean => {

@@ -74,7 +74,7 @@ describe('출발 전 알림', () => {
     await turnOn();
     await app.dismiss();
     await app.back();
-    await app.press('짐 싸기');
+    await app.press('장비 보기');
     await app.press('tarp-1');
     expect(text()[0]).toContain('아직 1개를 안 챙겼습니다.');
     await app.press('bag-1');
@@ -149,12 +149,12 @@ describe('출발 전 알림', () => {
     });
     afterEach(() => Linking.getInitialURL.mockResolvedValue(null));
 
-    it('꺼져 있던 앱은 그 캠핑의 짐 싸기로 열리고, 뒤로 가면 캠핑이 나온다', async () => {
+    it('꺼져 있던 앱은 그 캠핑의 장비 보기로 열리고, 뒤로 가면 캠핑이 나온다', async () => {
       Linking.getInitialURL.mockResolvedValue('packplanner://trip/p1');
       app = await open();
       expect(app.has('2개 남음')).toBe(true);
       await app.back();
-      expect(app.has('장비 고르기') || app.has('짐 싸기')).toBe(true);
+      expect(app.has('장비 고르기') || app.has('장비 보기')).toBe(true);
     });
 
     it('적던 화면은 그대로 두고 그 위에 연다', async () => {

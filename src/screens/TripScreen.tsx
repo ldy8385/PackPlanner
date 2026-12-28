@@ -60,7 +60,7 @@ const TripScreen: React.FC<TripScreenProps> = ({
   const address = getSubAddress(location);
   const isPast = isPastTrip(plan);
   const hasGear = plan.items.length > 0;
-  const pack = { icon: 'bag-personal-outline', label: t('pack.start'), onPress: onPack };
+  const pack = { icon: 'bag-personal-outline', label: t('pack.seeGear'), onPress: onPack };
   const packUp = { icon: 'clipboard-check-outline', label: t('packUp.start'), onPress: onPackUp };
   const again = { icon: 'restore', label: t('camp.again'), onPress: onRepeat };
   const main = isPast ? again : isPackUpTime(plan) ? packUp : pack;
@@ -122,7 +122,7 @@ const TripScreen: React.FC<TripScreenProps> = ({
 
         <View style={styles.card}>
           {isPast && hasGear ? (
-            <AfterTripCard plan={plan} onReview={onReview} />
+            <AfterTripCard plan={plan} onSeeGear={onPack} onReview={onReview} />
           ) : (
             <PackingCard items={plan.items} onChooseGear={onChooseGear} onBringList={onBringList} />
           )}

@@ -58,7 +58,6 @@ export default {
     createTrip: 'Plan a trip',
     defaultGear: 'We added some starter gear',
     defaultGearNote: 'Delete anything you don\'t use.',
-    seeGear: 'See gear',
   },
   plan: {
     gearCount: 'Gear',
@@ -96,14 +95,14 @@ export default {
   pack: {
     left: '{{count}} left to pack',
     allPacked: 'All packed',
-    weight: '{{weight}} total',
+    progress: '{{checked}} of {{total}} packed · {{weight}}',
+    leftFilter: 'To pack {{count}}',
     packed: '{{count}} packed',
     inside: 'In {{name}}',
     loose: 'Not in a bag',
     summary: '{{count}} items, {{weight}}',
     chooseGear: 'Choose gear',
-    addGear: 'Add gear',
-    start: 'Pack',
+    seeGear: 'See gear',
   },
   packUp: {
     title: 'Packing up {{name}}',

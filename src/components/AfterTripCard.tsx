@@ -5,8 +5,14 @@ import { useTranslation } from 'react-i18next';
 import { Plan } from '../types';
 import { countAllItems, formatWeight, listPlanGears } from '../utils/gearHierarchy';
 
+interface AfterTripCardProps {
+  plan: Plan;
+  onSeeGear: () => void;
+  onReview: () => void;
+}
+
 /** 다녀온 캠핑 상세에서 가져간 짐과 적어 둔 기록을 보여 주는 카드 */
-const AfterTripCard: React.FC<{ plan: Plan; onReview: () => void }> = ({ plan, onReview }) => {
+const AfterTripCard: React.FC<AfterTripCardProps> = ({ plan, onSeeGear, onReview }) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const { total, weight } = countAllItems(plan.items);
@@ -31,6 +37,15 @@ const AfterTripCard: React.FC<{ plan: Plan; onReview: () => void }> = ({ plan, o
           {note}
         </Text>
       ))}
+      <Button
+        mode="outlined"
+        icon="bag-personal-outline"
+        textColor={colors.onSurface}
+        style={[styles.button, { borderColor: colors.outlineVariant }]}
+        contentStyle={styles.buttonContent}
+        onPress={onSeeGear}>
+        {t('pack.seeGear')}
+      </Button>
       <Button
         mode="contained-tonal"
         icon="pencil-outline"

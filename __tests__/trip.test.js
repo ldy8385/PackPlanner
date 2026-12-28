@@ -12,7 +12,7 @@ it('사진을 올리는 동안 챙긴 표시가, 다 올린 뒤에도 남는다'
   fake.state.uploadGate = new Promise(resolve => { finishUpload = resolve; });
   launchImageLibrary.mockImplementation((_, cb) => cb({ assets: [{ uri: 'file://a.jpg' }] }));
   await app.press('icon:plus');
-  await app.press('짐 싸기');
+  await app.press('장비 보기');
   await app.press('tarp-1');
   finishUpload();
   await settle();
