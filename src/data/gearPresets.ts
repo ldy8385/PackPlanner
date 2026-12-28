@@ -326,7 +326,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['베스퍼 퀼트 32F/0C 레귤러', 'Vesper Quilt 32F/0C Regular', SLEEPING_BAG, 440],
     ['코러스 퀼트 20F/-6C 레귤러', 'Corus Quilt 20F/-6C Regular', SLEEPING_BAG, 735],
     ['코러스 퀼트 32F/0C 레귤러', 'Corus Quilt 32F/0C Regular', SLEEPING_BAG, 560],
-    ['에어헤드 필로우 라지', 'Air Head Pillow Large', PILLOW],
+    ['에어헤드 필로우 라지', 'Air Head Pillow Large', PILLOW, 220],
     ['컴프레서블 필로우 S', 'Compressible Pillow Small', PILLOW],
     ['컴프레서블 필로우 M', 'Compressible Pillow Medium', PILLOW],
     ['컴프레서블 필로우 L', 'Compressible Pillow Large', PILLOW],
@@ -4401,9 +4401,10 @@ const catalog: { [brand: string]: Row[] } = {
   klymit: [
     ['필로우 X 라지', 'Pillow X Large', PILLOW, 91],
     ['필로우 X 럭스 서밋', 'Pillow X Luxe Summit', PILLOW, 198],
-    ['필로우 X 베이스', 'Pillow X Base', PILLOW],
-    ['드리프트 베이스 필로우', 'Drift Base Pillow', PILLOW],
-    ['드리프트 서밋 필로우', 'Drift Summit Pillow', PILLOW],
+    ['필로우 X 베이스', 'Pillow X Base', PILLOW, 71],
+    ['드리프트 베이스 필로우', 'Drift Base Pillow', PILLOW, 590],
+    ['드리프트 서밋 필로우 레귤러', 'Drift Summit Pillow Regular', PILLOW, 540],
+    ['드리프트 서밋 필로우 라지', 'Drift Summit Pillow Large', PILLOW, 785],
   ],
 
   // trekology.com
