@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import {
   Provider as PaperProvider,
+  useTheme,
   DefaultTheme,
   MD3DarkTheme,
   Text,
@@ -141,11 +142,11 @@ type Route =
   | { name: 'mypage' };
 
 const AppContent = () => {
-  const { isDarkMode, themeMode, setThemeMode } = useThemeMode();
+  const { themeMode, setThemeMode } = useThemeMode();
   const { user, isLoading: isAuthLoading } = useAuth();
   const { t } = useTranslation();
   const { showAlert, showConfirm } = useDialog();
-  const theme = isDarkMode ? darkTheme : lightTheme;
+  const theme = useTheme();
   const [activeTab, setActiveTab] = useState<Tab>('camp');
   const [routes, setRoutes] = useState<Route[]>([]);
   const open = (route: Route) => setRoutes(prev => [...prev, route]);
@@ -682,19 +683,31 @@ const AppContent = () => {
   };
 
   return (
-    <SafeAreaProvider>
-      <PaperProvider theme={theme}>
-        {renderScreen()}
-        {isSaving && (
-          <View style={styles.savingOverlay}>
-            <View style={[styles.savingBox, { backgroundColor: theme.colors.surface }]}>
-              <ActivityIndicator size="small" color={theme.colors.primary} />
-              <Text style={[styles.savingText, { color: theme.colors.onSurface }]}>
-                {t('common.saving')}
-              </Text>
-            </View>
+    <>
+      {renderScreen()}
+      {isSaving && (
+        <View style={styles.savingOverlay}>
+          <View style={[styles.savingBox, { backgroundColor: theme.colors.surface }]}>
+            <ActivityIndicator size="small" color={theme.colors.primary} />
+            <Text style={[styles.savingText, { color: theme.colors.onSurface }]}>
+              {t('common.saving')}
+            </Text>
           </View>
-        )}
+        </View>
+      )}
+    </>
+  );
+};
+
+/** 묻는 창까지 앱의 색을 쓰도록 모든 화면을 감싼다 */
+const ThemedApp = () => {
+  const { isDarkMode } = useThemeMode();
+  return (
+    <SafeAreaProvider>
+      <PaperProvider theme={isDarkMode ? darkTheme : lightTheme}>
+        <DialogProvider>
+          <AppContent />
+        </DialogProvider>
       </PaperProvider>
     </SafeAreaProvider>
   );
@@ -704,9 +717,7 @@ const App = () => {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <DialogProvider>
-          <AppContent />
-        </DialogProvider>
+        <ThemedApp />
       </ThemeProvider>
     </AuthProvider>
   );

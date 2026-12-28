@@ -37,6 +37,7 @@ export const launch = async () => {
   const app = {
     has: label => nodes(label).length > 0,
     texts: () => findVisible(tree.root, n => n.type === 'Text').map(textOf),
+    colorOf: label => StyleSheet.flatten(nodes(label)[0].props.style).color,
     images: () => findVisible(tree.root, n => n.type === 'Image').map(n => n.props.source?.uri),
     press: async (label, index = 0) => {
       const found = nodes(label);

@@ -103,3 +103,10 @@ describe('아래 탭과 오른쪽 단추', () => {
     expect(app.has('plan-p1')).toBe(true);
   });
 });
+
+it('어두운 화면에서는 묻는 창도 어두운 색이다', async () => {
+  app = await screens.open('icon:account-outline', '다크');
+  await app.back();
+  await app.back();
+  expect(app.colorOf('앱 종료')).toBe('#F3F4F6');
+});
