@@ -247,11 +247,17 @@ const AppContent = () => {
     write.catch(reportSaveError);
   };
 
-  // Plans 업데이트 및 저장
-  const handleUpdatePlans = (newPlans: Plan[]) => {
-    setPlans(newPlans);
+  // 계획 하나를 고쳐 저장한다. 사진을 올리는 사이 바뀐 내용을 잃지 않도록 늘 지금의 계획을 고친다
+  const plansRef = React.useRef(plans);
+  plansRef.current = plans;
+  const changePlan = (planId: string, change: (plan: Plan) => Plan) => {
+    const plan = plansRef.current.find(p => p.id === planId);
+    if (!plan) return;
+    const changed = change(plan);
+    plansRef.current = plansRef.current.map(p => (p.id === planId ? changed : p));
+    setPlans(plansRef.current);
     if (user) {
-      saveInBackground(firestoreService.savePlans(user.uid, newPlans));
+      saveInBackground(firestoreService.savePlan(user.uid, changed));
     }
   };
 
@@ -382,10 +388,7 @@ const AppContent = () => {
 
   // 계획 수정
   const handleUpdatePlan = (updatedPlan: Plan) => {
-    setPlans(plans.map(p => (p.id === updatedPlan.id ? updatedPlan : p)));
-    if (user) {
-      saveInBackground(firestoreService.savePlan(user.uid, updatedPlan));
-    }
+    changePlan(updatedPlan.id, () => updatedPlan);
     setEditingPlan(null);
     setInitialPlanId(updatedPlan.id);
   };
@@ -646,7 +649,7 @@ const AppContent = () => {
             plans={plans}
             gears={gears}
             templates={templates}
-            onUpdatePlans={handleUpdatePlans}
+            onChangePlan={changePlan}
             onDeletePlan={handleDeletePlan}
             onClosePlanDetail={() => setInitialPlanId(null)}
             initialPlanId={initialPlanId}

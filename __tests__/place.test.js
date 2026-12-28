@@ -12,7 +12,7 @@ describe('장소', () => {
   const saved = () => fake.read(`${U}/plans/p1`);
   const editPlan = async () => {
     await openPlan();
-    await app.press('icon:pencil');
+    await app.menu('캠핑 고치기');
   };
   const pickPlace = async () => {
     await app.press('목적지 선택');
@@ -61,7 +61,7 @@ describe('장소', () => {
     const count = () => app.texts().filter(s => s === ADDRESS).length;
     // 상세에 하나, 같은 화면에 숨겨 둔 공유 이미지 지도에 하나
     expect(count()).toBe(2);
-    await app.press('icon:pencil');
+    await app.menu('캠핑 고치기');
     expect(count()).toBe(1);
     await app.press('계획 저장');
     expect(saved().destination).toBe(ADDRESS);
@@ -121,7 +121,7 @@ it('달력은 고른 시작일이 있는 달로 열린다', async () => {
   const start = new Date(2027, 1, 10, 12).toISOString();
   fake.write(`${U}/plans/p1`, plan('p1', start, start));
   await openPlan();
-  await app.press('icon:pencil');
+  await app.menu('캠핑 고치기');
   await app.press('2027년 2월 10일');
   expect(['2월', '2027'].map(app.has)).toEqual([true, true]);
   expect(app.has('12월')).toBe(false);
@@ -129,7 +129,7 @@ it('달력은 고른 시작일이 있는 달로 열린다', async () => {
 
 it('한국어에서는 달력의 달과 요일도 한국어로 나온다', async () => {
   await openPlan();
-  await app.press('icon:pencil');
+  await app.menu('캠핑 고치기');
   await app.press('2026년 12월 31일');
   expect(['12월', '일', '월', '토'].map(app.has)).toEqual([true, true, true, true]);
   expect(['December', 'Sun', 'Sat'].map(app.has)).toEqual([false, false, false]);

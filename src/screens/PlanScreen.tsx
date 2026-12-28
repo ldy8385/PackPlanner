@@ -27,8 +27,8 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import FastImage from 'react-native-fast-image';
 import GearSelectScreen from './GearSelectScreen';
 import KakaoMap from '../components/KakaoMap';
-import PackingCard from '../components/PackingCard';
 import PackingScreen from './PackingScreen';
+import TripScreen from './TripScreen';
 import {firestoreService} from '../utils/firestore';
 import {countAllItems, formatWeight, toggleChecked} from '../utils/gearHierarchy';
 import {
@@ -47,50 +47,11 @@ import {useSharePlanImage} from '../hooks/useSharePlanImage';
 import {useDialog} from '../contexts/DialogContext';
 import {useAuth} from '../contexts/AuthContext';
 
-const getWeatherIcon = (iconCode: string): string => {
-  if (iconCode === 'unavailable') {
-    return 'weather-cloudy';
-  }
-  const map: {[key: string]: string} = {
-    '01d': 'weather-sunny',
-    '01n': 'weather-night',
-    '02d': 'weather-partly-cloudy',
-    '02n': 'weather-night-partly-cloudy',
-    '03d': 'weather-cloudy',
-    '03n': 'weather-cloudy',
-    '04d': 'weather-cloudy',
-    '04n': 'weather-cloudy',
-    '09d': 'weather-rainy',
-    '09n': 'weather-rainy',
-    '10d': 'weather-pouring',
-    '10n': 'weather-pouring',
-    '11d': 'weather-lightning',
-    '11n': 'weather-lightning',
-    '13d': 'weather-snowy',
-    '13n': 'weather-snowy',
-    '50d': 'weather-fog',
-    '50n': 'weather-fog',
-  };
-  return map[iconCode] || 'weather-cloudy';
-};
-
-const getWeatherIconColor = (iconCode: string): string => {
-  if (iconCode === 'unavailable') return '#BDBDBD';
-  if (iconCode.startsWith('01')) return '#FFA726';
-  if (iconCode.startsWith('02')) return '#FFB74D';
-  if (iconCode.startsWith('03') || iconCode.startsWith('04')) return '#90A4AE';
-  if (iconCode.startsWith('09') || iconCode.startsWith('10')) return '#42A5F5';
-  if (iconCode.startsWith('11')) return '#7E57C2';
-  if (iconCode.startsWith('13')) return '#B3E5FC';
-  if (iconCode.startsWith('50')) return '#B0BEC5';
-  return '#90A4AE';
-};
-
 interface PlanScreenProps {
   plans: Plan[];
   gears: Gear[];
   templates?: GearTemplate[];
-  onUpdatePlans: (plans: Plan[]) => void;
+  onChangePlan: (planId: string, change: (plan: Plan) => Plan) => void;
   onDeletePlan: (plan: Plan) => void;
   onClosePlanDetail?: () => void;
   initialPlanId?: string | null;
@@ -102,7 +63,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   plans,
   gears,
   templates,
-  onUpdatePlans,
+  onChangePlan,
   onDeletePlan,
   onClosePlanDetail,
   initialPlanId,
@@ -113,15 +74,11 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   const {t, i18n} = useTranslation();
   const {showAlert, showConfirm} = useDialog();
   const {user} = useAuth();
-  const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(initialPlanId ?? null);
+  const selectedPlan = plans.find(p => p.id === selectedId);
   const [showGearSelect, setShowGearSelect] = useState(false);
   const [showPacking, setShowPacking] = useState(false);
   const [showPastPlans, setShowPastPlans] = useState(false);
-  const [showFullMap, setShowFullMap] = useState(false);
-  const [showPhotoViewer, setShowPhotoViewer] = useState<number | null>(null);
-  const [isUploadingPhoto, setIsUploadingPhoto] = useState(false);
-  const weather = useWeather(selectedPlan ?? undefined);
-  const {viewShotRef, isGenerating, sharePlanAsImage} = useSharePlanImage();
 
   // 계획 필터링: 지난 계획 표시 여부에 따라
   const filteredPlans = useMemo(() => {
@@ -139,19 +96,11 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   }, [plans, showPastPlans]);
 
   useEffect(() => {
-    if (initialPlanId) {
-      const plan = plans.find(p => p.id === initialPlanId);
-      if (plan) {
-        setSelectedPlan(plan);
-      }
-    } else if (initialPlanId === null) {
-      setSelectedPlan(null);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    setSelectedId(initialPlanId ?? null);
   }, [initialPlanId]);
 
   const closeDetail = () => {
-    setSelectedPlan(null);
+    setSelectedId(null);
     onClosePlanDetail?.();
   };
 
@@ -167,40 +116,6 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     return false;
   });
 
-  const deletePlan = (plan: Plan) => {
-    showConfirm({
-      title: t('plan.deleteConfirmTitle'),
-      message: t('plan.deleteConfirmMessage', {name: plan.name}),
-      icon: 'delete',
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      onConfirm: () => {
-        onDeletePlan(plan);
-        if (selectedPlan?.id === plan.id) {
-          closeDetail();
-        }
-      },
-    });
-  };
-
-  const toggleItemCheck = (itemId: string) => {
-    if (!selectedPlan) return;
-    const updatedPlan = {
-      ...selectedPlan,
-      items: toggleChecked(selectedPlan.items, itemId),
-    };
-    onUpdatePlans(plans.map(p => (p.id === updatedPlan.id ? updatedPlan : p)));
-    setSelectedPlan(updatedPlan);
-  };
-
-  const handleSaveGears = (_gearIds: string[], items: PlanItem[]) => {
-    if (!selectedPlan) return;
-    const updatedPlan = {...selectedPlan, items};
-    onUpdatePlans(plans.map(p => (p.id === updatedPlan.id ? updatedPlan : p)));
-    setSelectedPlan(updatedPlan);
-    setShowGearSelect(false);
-  };
-
   const getPlanTypeIcon = (type: PlanType): string => {
     const iconMap: {[key: string]: string} = {
       [PlanType.AUTO_CAMPING]: 'car',
@@ -209,12 +124,6 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
       [PlanType.BACKPACKING]: 'bag-personal',
     };
     return iconMap[type] || 'tent';
-  };
-
-  const handleEditPress = (plan: Plan) => {
-    if (onEditPlan) {
-      onEditPlan(plan);
-    }
   };
 
   const renderPlanItem = ({item}: {item: Plan}) => {
@@ -226,7 +135,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     return (
       <Card
         style={styles.planCard}
-        onPress={() => setSelectedPlan(item)}
+        onPress={() => setSelectedId(item.id)}
         mode="elevated">
         <Card.Content>
           <View style={styles.planHeader}>
@@ -305,542 +214,15 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     );
   };
 
-  const handleExportToCalendar = () => {
-    if (!selectedPlan) return;
-    const start = new Date(selectedPlan.startDate);
-    const end = new Date(selectedPlan.endDate);
-    end.setDate(end.getDate() + 1); // 캘린더 종일 이벤트는 다음날 00:00까지
-    const place = [selectedPlan.destination, getSubAddress(selectedPlan.location)]
-      .filter(Boolean)
-      .join(', ');
-    const toCalendarDate = (d: Date) => toDateKey(d).replace(/-/g, '');
-    const params = [
-      'action=TEMPLATE',
-      `text=${encodeURIComponent(selectedPlan.name)}`,
-      `dates=${toCalendarDate(start)}/${toCalendarDate(end)}`,
-      place ? `location=${encodeURIComponent(place)}` : '',
-      selectedPlan.description ? `details=${encodeURIComponent(selectedPlan.description)}` : '',
-    ].filter(Boolean).join('&');
-    Linking.openURL(`https://calendar.google.com/calendar/render?${params}`);
-  };
-
-  const handleAddPhoto = () => {
-    if (!selectedPlan || !user) return;
-    const currentPhotos = selectedPlan.photos || [];
-    if (currentPhotos.length >= PLAN_MAX_PHOTOS) {
-      showAlert({
-        title: t('plan.photos'),
-        message: t('plan.photoLimitReached', { max: PLAN_MAX_PHOTOS }),
-        icon: 'warning',
-      });
-      return;
-    }
-    launchImageLibrary(
-      { mediaType: 'photo', quality: 0.7, maxWidth: 1200, maxHeight: 1200, selectionLimit: 1 },
-      async (response: any) => {
-        if (response.assets && response.assets.length > 0) {
-          const uri = response.assets[0].uri;
-          if (!uri) return;
-          setIsUploadingPhoto(true);
-          try {
-            const url = await firestoreService.uploadPlanPhoto(user.uid, selectedPlan.id, uri);
-            const updatedPhotos = [...currentPhotos, url];
-            const updatedPlan = { ...selectedPlan, photos: updatedPhotos };
-            onUpdatePlans(plans.map(p => p.id === updatedPlan.id ? updatedPlan : p));
-            setSelectedPlan(updatedPlan);
-          } catch {
-            showAlert({ title: t('common.error'), message: t('common.saveError'), icon: 'error' });
-          } finally {
-            setIsUploadingPhoto(false);
-          }
-        }
-      },
-    );
-  };
-
-  const handleDeletePhoto = (photoIndex: number) => {
-    if (!selectedPlan || !user) return;
-    showConfirm({
-      title: t('plan.deletePhotoTitle'),
-      message: t('plan.deletePhotoMessage'),
-      icon: 'delete',
-      confirmText: t('common.delete'),
-      cancelText: t('common.cancel'),
-      onConfirm: async () => {
-        const currentPhotos = [...(selectedPlan.photos || [])];
-        const [removedUrl] = currentPhotos.splice(photoIndex, 1);
-        const updatedPlan = { ...selectedPlan, photos: currentPhotos.length > 0 ? currentPhotos : undefined };
-        onUpdatePlans(plans.map(p => p.id === updatedPlan.id ? updatedPlan : p));
-        setSelectedPlan(updatedPlan);
-        await firestoreService.deletePhotoByUrl(removedUrl);
-      },
-    });
-  };
-
-  const renderDetailView = () => {
-    if (!selectedPlan) return null;
-
-    return (
-      <SafeAreaView
-        style={[styles.container, {backgroundColor: theme.colors.background}]}>
-        <Surface
-          style={[styles.detailHeader, {backgroundColor: theme.colors.surface}]}
-          elevation={0}>
-          <View style={styles.detailHeaderTop}>
-            <IconButton
-              icon="arrow-left"
-              iconColor={theme.colors.onSurface}
-              onPress={closeDetail}
-            />
-            <Text
-              variant="titleLarge"
-              style={[styles.detailTitle, {color: theme.colors.onSurface}]}
-              numberOfLines={1}>
-              {selectedPlan.name}
-            </Text>
-            <View style={{flexDirection: 'row', alignItems: 'center'}}>
-              <IconButton
-                icon="calendar-export"
-                iconColor={theme.colors.onSurface}
-                size={22}
-                onPress={handleExportToCalendar}
-              />
-              <IconButton
-                icon="share-variant"
-                iconColor={theme.colors.onSurface}
-                size={22}
-                onPress={() => sharePlanAsImage(selectedPlan)}
-                disabled={isGenerating}
-              />
-              <IconButton
-                icon="pencil"
-                iconColor={theme.colors.onSurface}
-                size={22}
-                onPress={() => handleEditPress(selectedPlan)}
-              />
-            </View>
-          </View>
-        </Surface>
-
-        <ScrollView
-          contentContainerStyle={styles.detailContent}
-          showsVerticalScrollIndicator={false}>
-          <Surface
-            style={[styles.detailCard, {backgroundColor: theme.colors.surface}]}
-            elevation={0}>
-            <View style={styles.detailInfoRow}>
-              <Icon
-                name="calendar-range-outline"
-                size={20}
-                color={theme.colors.primary}
-              />
-              <Text
-                variant="bodyLarge"
-                style={[styles.detailInfoText, {color: theme.colors.onSurface}]}>
-                {formatDateRange(selectedPlan.startDate, selectedPlan.endDate, i18n.language)}
-              </Text>
-              <Icon
-                name={getPlanTypeIcon(selectedPlan.type)}
-                size={18}
-                color={theme.colors.onSurfaceVariant}
-              />
-              <Text
-                variant="bodyMedium"
-                style={{color: theme.colors.onSurfaceVariant}}>
-                {t(`planType.${selectedPlan.type}`)}
-              </Text>
-            </View>
-            <View style={styles.detailInfoRow}>
-              <Icon
-                name="map-marker-outline"
-                size={20}
-                color={theme.colors.primary}
-              />
-              <View style={styles.detailPlace}>
-                <Text
-                  variant="bodyLarge"
-                  style={[styles.detailPlaceName, {color: theme.colors.onSurface}]}>
-                  {selectedPlan.destination}
-                </Text>
-                {!!getSubAddress(selectedPlan.location) && (
-                  <Text
-                    variant="bodySmall"
-                    style={{color: theme.colors.onSurfaceVariant}}>
-                    {getSubAddress(selectedPlan.location)}
-                  </Text>
-                )}
-              </View>
-            </View>
-          </Surface>
-
-          <PackingCard
-            items={selectedPlan.items}
-            onChooseGear={() => setShowGearSelect(true)}
-          />
-
-          {selectedPlan.location && (
-            <Surface
-              style={[styles.detailCard, {backgroundColor: theme.colors.surface}]}
-              elevation={0}>
-              <View style={styles.sectionHeader}>
-                <Icon name="map-outline" size={20} color={theme.colors.primary} />
-                <Text
-                  variant="titleMedium"
-                  style={[styles.sectionTitle, {color: theme.colors.onSurface}]}>
-                  {t('plan.map')}
-                </Text>
-              </View>
-              <TouchableOpacity
-                style={[styles.mapContainer, {borderColor: theme.colors.outlineVariant}]}
-                activeOpacity={0.8}
-                onPress={() => setShowFullMap(true)}>
-                <KakaoMap
-                  latitude={selectedPlan.location.latitude}
-                  longitude={selectedPlan.location.longitude}
-                  height={180}
-                />
-              </TouchableOpacity>
-            </Surface>
-          )}
-
-          <Surface
-            style={[styles.detailCard, {backgroundColor: theme.colors.surface}]}
-            elevation={0}>
-            <View style={styles.sectionHeader}>
-              <Icon
-                name="weather-partly-cloudy"
-                size={20}
-                color={theme.colors.primary}
-              />
-              <Text
-                variant="titleMedium"
-                style={[
-                  styles.sectionTitle,
-                  {color: theme.colors.onSurface},
-                ]}>
-                {t('plan.weather')}
-              </Text>
-            </View>
-
-            {weather.status === 'loading' ? (
-              <View style={styles.weatherMessage}>
-                <ActivityIndicator
-                  size="small"
-                  color={theme.colors.primary}
-                />
-                <Text
-                  variant="bodyMedium"
-                  style={{
-                    color: theme.colors.onSurfaceVariant,
-                    marginLeft: 8,
-                  }}>
-                  {t('plan.weatherLoading')}
-                </Text>
-              </View>
-            ) : weather.status === 'noLocation' ? (
-              <View style={styles.weatherMessage}>
-                <Icon
-                  name="map-marker-off-outline"
-                  size={18}
-                  color={theme.colors.outline}
-                />
-                <Text
-                  variant="bodyMedium"
-                  style={{
-                    color: theme.colors.onSurfaceVariant,
-                    marginLeft: 8,
-                    flex: 1,
-                  }}>
-                  {t('plan.weatherNoLocation')}
-                </Text>
-              </View>
-            ) : weather.status === 'past' ? (
-              <View style={styles.weatherMessage}>
-                <Icon
-                  name="calendar-remove-outline"
-                  size={18}
-                  color={theme.colors.outline}
-                />
-                <Text
-                  variant="bodyMedium"
-                  style={{
-                    color: theme.colors.onSurfaceVariant,
-                    marginLeft: 8,
-                    flex: 1,
-                  }}>
-                  {t('plan.weatherPast')}
-                </Text>
-              </View>
-            ) : weather.status === 'tooFar' ? (
-              <View style={styles.weatherMessage}>
-                <Icon
-                  name="calendar-clock-outline"
-                  size={18}
-                  color={theme.colors.outline}
-                />
-                <Text
-                  variant="bodyMedium"
-                  style={{
-                    color: theme.colors.onSurfaceVariant,
-                    marginLeft: 8,
-                    flex: 1,
-                  }}>
-                  {t('plan.weatherUnavailable')}
-                </Text>
-              </View>
-            ) : weather.status === 'error' ? (
-              <View style={styles.weatherMessage}>
-                <Icon
-                  name="alert-circle-outline"
-                  size={18}
-                  color={theme.colors.error}
-                />
-                <Text
-                  variant="bodyMedium"
-                  style={{color: theme.colors.error, marginLeft: 8, flex: 1}}>
-                  {t('plan.weatherError')}
-                </Text>
-              </View>
-            ) : (
-              <View style={styles.weatherList}>
-                {weather.days.map(({date, forecast}) => {
-                  const dayDate = fromDateKey(date);
-                  const dayLabel = formatDate(dayDate, i18n.language, {
-                    month: 'short',
-                    day: 'numeric',
-                    weekday: 'short',
-                  });
-                  const icon = forecast?.icon ?? 'unavailable';
-                  return (
-                    <View
-                      key={date}
-                      style={[
-                        styles.weatherDayRow,
-                        {borderBottomColor: theme.colors.surfaceVariant},
-                      ]}>
-                      <Text
-                        variant="bodyMedium"
-                        style={[
-                          styles.weatherDayLabel,
-                          {color: theme.colors.onSurface},
-                        ]}>
-                        {dayLabel}
-                      </Text>
-                      <Icon
-                        name={getWeatherIcon(icon)}
-                        size={28}
-                        color={getWeatherIconColor(icon)}
-                      />
-                      <View style={styles.weatherDayInfo}>
-                        {!forecast ? (
-                          <Text
-                            variant="bodyMedium"
-                            style={{
-                              color: theme.colors.onSurfaceVariant,
-                              fontWeight: '600',
-                            }}>
-                            {t('plan.weatherUnavailableShort')}
-                          </Text>
-                        ) : (
-                          <>
-                            <Text
-                              variant="bodyMedium"
-                              style={{
-                                color: theme.colors.onSurface,
-                                fontWeight: '600',
-                              }}>
-                              {forecast.max}° / {forecast.min}°
-                            </Text>
-                            <Text
-                              variant="bodySmall"
-                              style={{color: theme.colors.onSurfaceVariant}}>
-                              {forecast.description} · {t('plan.weatherHumidity')}{' '}
-                              {forecast.humidity}%
-                            </Text>
-                          </>
-                        )}
-                      </View>
-                    </View>
-                  );
-                })}
-              </View>
-            )}
-          </Surface>
-
-          {selectedPlan.description ? (
-            <Surface
-              style={[styles.detailCard, {backgroundColor: theme.colors.surface}]}
-              elevation={0}>
-              <View style={styles.sectionHeader}>
-                <Icon name="note-text" size={20} color={theme.colors.primary} />
-                <Text
-                  variant="titleMedium"
-                  style={[styles.sectionTitle, {color: theme.colors.onSurface}]}>
-                  {t('plan.memo')}
-                </Text>
-              </View>
-              <Text
-                variant="bodyMedium"
-                style={[styles.memoText, {color: theme.colors.onSurfaceVariant}]}>
-                {selectedPlan.description}
-              </Text>
-            </Surface>
-          ) : null}
-
-          <Surface
-            style={[styles.detailCard, {backgroundColor: theme.colors.surface}]}
-            elevation={0}>
-            <View style={styles.sectionHeader}>
-              <Icon name="image-multiple" size={20} color={theme.colors.primary} />
-              <Text
-                variant="titleMedium"
-                style={[styles.sectionTitle, {color: theme.colors.onSurface}]}>
-                {`${t('plan.photos')} (${(selectedPlan.photos || []).length}/${PLAN_MAX_PHOTOS})`}
-              </Text>
-              <TouchableOpacity
-                onPress={handleAddPhoto}
-                disabled={isUploadingPhoto}
-                accessibilityRole="button"
-                accessibilityLabel={t('plan.addPhoto')}
-                style={[styles.addPhotoButton, {backgroundColor: theme.colors.primaryContainer}]}>
-                {isUploadingPhoto ? (
-                  <ActivityIndicator size="small" color={theme.colors.primary} />
-                ) : (
-                  <Icon name="plus" size={20} color={theme.colors.primary} />
-                )}
-              </TouchableOpacity>
-            </View>
-            {(selectedPlan.photos || []).length > 0 ? (
-              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.photoScroll}>
-                {(selectedPlan.photos || []).map((url, index) => (
-                  <TouchableOpacity
-                    key={index}
-                    style={styles.photoThumbnail}
-                    activeOpacity={0.8}
-                    onPress={() => setShowPhotoViewer(index)}>
-                    <FastImage
-                      source={{uri: url, priority: FastImage.priority.normal}}
-                      style={styles.photoImage}
-                      resizeMode={FastImage.resizeMode.cover}
-                    />
-                  </TouchableOpacity>
-                ))}
-              </ScrollView>
-            ) : null}
-          </Surface>
-
-          <Button
-            mode="outlined"
-            textColor={theme.colors.error}
-            style={[
-              styles.deletePlanButton,
-              {borderColor: theme.colors.errorContainer},
-            ]}
-            contentStyle={{height: 56}}
-            onPress={() => deletePlan(selectedPlan)}>
-            {t('plan.deletePlan')}
-          </Button>
-        </ScrollView>
-
-        {selectedPlan.items.length > 0 && (
-          <View style={styles.packBar}>
-            <Button
-              mode="contained"
-              icon="bag-personal-outline"
-              style={styles.packButton}
-              contentStyle={styles.packButtonContent}
-              onPress={() => setShowPacking(true)}>
-              {t('pack.start')}
-            </Button>
-          </View>
-        )}
-
-        {/* Offscreen view for image capture */}
-        <PlanShareImage plan={selectedPlan} viewShotRef={viewShotRef} />
-
-        {/* Generating overlay */}
-        {isGenerating && (
-          <View style={styles.generatingOverlay}>
-            <ActivityIndicator size="large" color={theme.colors.primary} />
-            <Text
-              variant="bodyMedium"
-              style={{color: theme.colors.onSurface, marginTop: 12}}>
-              {t('plan.generatingImage')}
-            </Text>
-          </View>
-        )}
-
-        {/* Full screen map modal */}
-        {selectedPlan.location && (
-          <Modal
-            visible={showFullMap}
-            animationType="fade"
-            transparent={false}
-            onRequestClose={() => setShowFullMap(false)}>
-            <View style={{flex: 1, backgroundColor: theme.colors.background}}>
-              <Surface style={[styles.fullMapHeader, {backgroundColor: theme.colors.surface}]} elevation={1}>
-                <IconButton
-                  icon="close"
-                  size={24}
-                  onPress={() => setShowFullMap(false)}
-                  iconColor={theme.colors.onSurface}
-                />
-                <Text variant="titleMedium" style={{color: theme.colors.onSurface, flex: 1}}>
-                  {selectedPlan.location.name}
-                </Text>
-              </Surface>
-              <KakaoMap
-                latitude={selectedPlan.location.latitude}
-                longitude={selectedPlan.location.longitude}
-                height={Dimensions.get('window').height - 60}
-                interactive
-              />
-            </View>
-          </Modal>
-        )}
-
-        {/* Photo viewer modal */}
-        {showPhotoViewer !== null && selectedPlan.photos && (
-          <Modal
-            visible={true}
-            animationType="fade"
-            transparent
-            onRequestClose={() => setShowPhotoViewer(null)}>
-            <View style={styles.photoViewerOverlay}>
-              <View style={styles.photoViewerHeader}>
-                <TouchableOpacity
-                  style={styles.photoViewerButton}
-                  onPress={() => setShowPhotoViewer(null)}>
-                  <Icon name="close" size={26} color={theme.colors.onPrimary} />
-                </TouchableOpacity>
-                <TouchableOpacity
-                  style={styles.photoViewerButton}
-                  onPress={() => {
-                    const idx = showPhotoViewer;
-                    setShowPhotoViewer(null);
-                    if (idx !== null) handleDeletePhoto(idx);
-                  }}>
-                  <Icon name="delete-outline" size={26} color={theme.colors.error} />
-                </TouchableOpacity>
-              </View>
-              <FastImage
-                source={{uri: selectedPlan.photos[showPhotoViewer]}}
-                style={styles.photoViewerImage}
-                resizeMode={FastImage.resizeMode.contain}
-              />
-            </View>
-          </Modal>
-        )}
-      </SafeAreaView>
-    );
-  };
-
   if (showGearSelect && selectedPlan) {
     return (
       <GearSelectScreen
         gears={gears}
         selectedItems={selectedPlan.items}
-        onSave={handleSaveGears}
+        onSave={(_gearIds, items) => {
+          onChangePlan(selectedPlan.id, plan => ({...plan, items}));
+          setShowGearSelect(false);
+        }}
         onCancel={() => setShowGearSelect(false)}
         templates={templates}
       />
@@ -851,7 +233,12 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     return (
       <PackingScreen
         plan={selectedPlan}
-        onToggle={toggleItemCheck}
+        onToggle={itemId =>
+          onChangePlan(selectedPlan.id, plan => ({
+            ...plan,
+            items: toggleChecked(plan.items, itemId),
+          }))
+        }
         onAddGear={() => setShowGearSelect(true)}
         onBack={() => setShowPacking(false)}
       />
@@ -859,7 +246,20 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   }
 
   if (selectedPlan) {
-    return renderDetailView();
+    return (
+      <TripScreen
+        plan={selectedPlan}
+        onChange={change => onChangePlan(selectedPlan.id, change)}
+        onPack={() => setShowPacking(true)}
+        onChooseGear={() => setShowGearSelect(true)}
+        onEdit={() => onEditPlan?.(selectedPlan)}
+        onDelete={() => {
+          closeDetail();
+          onDeletePlan(selectedPlan);
+        }}
+        onBack={closeDetail}
+      />
+    );
   }
 
   return (

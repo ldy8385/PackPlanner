@@ -47,7 +47,7 @@ describe('저장된 데이터', () => {
     fake.write(`${U}/plans/p1/photos`, [url]);
     app = await launch();
     await openPlan(app);
-    await app.press('icon:pencil');
+    await app.menu('캠핑 고치기');
     await app.press('계획 저장');
     expect(fake.read(`${U}/plans/p1/photos`)).toEqual([url]);
   });
@@ -56,7 +56,7 @@ describe('저장된 데이터', () => {
     fake.write(`${U}/plans/p1/photos`, [await photo('a.jpg')]);
     app = await launch();
     await openPlan(app);
-    await app.press('계획 삭제');
+    await app.menu('캠핑 지우기');
     await app.press('삭제', -1);
     await app.close();
     app = await launch();
@@ -167,7 +167,7 @@ describe('오프라인과 저장 실패', () => {
     app = await launch();
     fake.state.offline = true;
     await openPlan(app);
-    await app.press('icon:pencil');
+    await app.menu('캠핑 고치기');
     await app.type('예: 주말 캠핑', 'renamed');
     await app.press('계획 저장');
     expect(app.has('저장 중...')).toBe(false);
@@ -191,7 +191,7 @@ describe('오프라인과 저장 실패', () => {
     app = await launch();
     fake.state.failWrites = true;
     await openPlan(app);
-    await app.press('icon:pencil');
+    await app.menu('캠핑 고치기');
     await app.press('계획 저장');
     expect(app.texts().some(t => t.startsWith('저장에 실패했습니다.'))).toBe(true);
   });
@@ -244,15 +244,15 @@ describe('날짜', () => {
     await openPlan(app);
     await settle();
     const t = app.texts();
-    expect(t.filter(x => /\([일월화수목금토]\)/.test(x))).toEqual(['12월 28일 (월)', '12월 29일 (화)']);
-    expect(t.filter(x => x.includes('° / '))).toEqual(['28° / 28°', '29° / 29°']);
+    expect(t.filter(x => /\([일월화수목금토]\)/.test(x))).toEqual(['28일 (월)', '29일 (화)']);
+    expect(t.filter(x => x.includes('° ~ '))).toEqual(['28° ~ 28°', '29° ~ 29°']);
   });
 
   it('캘린더로 내보내면 종일 일정이 된다', async () => {
     const open = jest.spyOn(Linking, 'openURL').mockResolvedValue(true);
     app = await launch();
     await openPlan(app);
-    await app.press('icon:calendar-export');
+    await app.menu('캘린더에 넣기');
     expect(open.mock.calls[0][0]).toContain('dates=20261228/20261230');
   });
 });
@@ -261,7 +261,7 @@ it('계획 상세에서 뒤로가기 두 번이면 홈으로 간다', async () =
   app = await launch();
   await app.press('plan-p1');
   expect(await app.back()).toBe(true);
-  expect(app.has('계획 삭제')).toBe(false);
+  expect(app.has('icon:dots-vertical')).toBe(false);
   expect(await app.back()).toBe(true);
   expect(app.has('빠른 작업')).toBe(true);
 });

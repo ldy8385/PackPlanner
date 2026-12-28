@@ -10,6 +10,7 @@ const reset = () => {
   state.offline = false;
   state.failWrites = false;
   state.failUploads = false;
+  state.uploadGate = null;
   state.failReauth = false;
   state.signedInRecently = true;
   state.user = null;
@@ -67,6 +68,8 @@ const HOST = 'https://firebasestorage.googleapis.com/v0/b/test/o/';
 const fileRef = path => ({
   fullPath: path,
   putFile: async uri => {
+    // 시험에서 약속을 넣어 두면 그때까지 올리는 중으로 남는다
+    await state.uploadGate;
     if (state.offline || state.failUploads) {
       throw new Error('storage/retry-limit-exceeded');
     }

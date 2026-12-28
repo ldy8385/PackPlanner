@@ -32,7 +32,7 @@ describe('저장하지 않은 내용', () => {
 
   it('계획: 바꾼 뒤 뒤로 가면 묻고, 나가면 보던 계획으로 돌아온다', async () => {
     await openPlan();
-    await app.press('icon:pencil');
+    await app.menu('캠핑 고치기');
     await app.type('예: 주말 캠핑', 'changed');
     await app.back();
     expect(app.has(LEAVE)).toBe(true);

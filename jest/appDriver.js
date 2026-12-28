@@ -40,6 +40,11 @@ export const launch = async () => {
       await act(async () => { node.props.onPress({}); });
       await settle();
     },
+    /** 점 세 개 단추를 눌러 할 일을 고른다 */
+    menu: async (label, index = 0) => {
+      await app.press('icon:dots-vertical', index);
+      await app.press(label);
+    },
     pressImage: async uri => {
       // 공유용 숨은 화면에도 같은 사진이 있어 첫 번째(목록)를 누른다
       let node = tree.root.findAll(n => n.type === 'Image' && n.props.source?.uri === uri)[0];
