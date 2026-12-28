@@ -9,7 +9,7 @@ const openPlan = async () => { app = await screens.openPlan(); };
 describe('짐 담기', () => {
   const openPacking = async () => {
     await openPlan();
-    await app.press('장비 관리');
+    await app.press('장비 고르기');
   };
   // 저장된 계획을 '장비' 또는 '장비<가방' 으로 줄인다
   const saved = () => {

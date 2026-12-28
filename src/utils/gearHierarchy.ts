@@ -108,6 +108,41 @@ export const removePlanItem = (items: PlanItem[], itemId: string): PlanItem[] =>
     return [{...item, children: children?.length ? children : undefined}];
   });
 
+/** 챙긴 표시를 바꾼다. 가방을 챙겨도 안의 장비는 따로 확인한다. */
+export const toggleChecked = (items: PlanItem[], itemId: string): PlanItem[] =>
+  items.map(item =>
+    item.id === itemId
+      ? {...item, isChecked: !item.isChecked}
+      : item.children
+      ? {...item, children: toggleChecked(item.children, itemId)}
+      : item,
+  );
+
+export interface PackingRow {
+  item: PlanItem;
+  /** 아직 안 챙긴 가방 아래로만 들여 쓴다 */
+  depth: number;
+  container?: PlanItem;
+}
+
+/** 남은 장비는 가방별로 묶고(가방에 안 넣는 장비는 맨 뒤에 한 묶음), 챙긴 장비는 한 줄로 모은다. */
+export const splitForPacking = (
+  items: PlanItem[],
+): {left: PackingRow[][]; packed: PackingRow[]} => {
+  const packed: PackingRow[] = [];
+  const collect = (list: PlanItem[], depth: number, container?: PlanItem): PackingRow[] =>
+    list.flatMap(item => {
+      const row = {item, depth, container};
+      if (item.isChecked) packed.push(row);
+      const inside = collect(item.children || [], item.isChecked ? depth : depth + 1, item);
+      return item.isChecked ? inside : [row, ...inside];
+    });
+  const bags = items.filter(i => i.children?.length);
+  const loose = items.filter(i => !i.children?.length);
+  const left = [...bags.map(bag => collect([bag], 0)), collect(loose, 0)];
+  return {left: left.filter(rows => rows.length > 0), packed};
+};
+
 interface WantedItem {
   gearId: string;
   children?: WantedItem[];

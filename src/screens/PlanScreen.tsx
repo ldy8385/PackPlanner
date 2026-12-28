@@ -27,9 +27,10 @@ import {launchImageLibrary} from 'react-native-image-picker';
 import FastImage from 'react-native-fast-image';
 import GearSelectScreen from './GearSelectScreen';
 import KakaoMap from '../components/KakaoMap';
-import PlanChecklist from '../components/PlanChecklist';
+import PackingCard from '../components/PackingCard';
+import PackingScreen from './PackingScreen';
 import {firestoreService} from '../utils/firestore';
-import {countAllItems, formatWeight} from '../utils/gearHierarchy';
+import {countAllItems, formatWeight, toggleChecked} from '../utils/gearHierarchy';
 import {
   formatDate,
   formatDateRange,
@@ -114,6 +115,7 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   const {user} = useAuth();
   const [selectedPlan, setSelectedPlan] = useState<Plan | null>(null);
   const [showGearSelect, setShowGearSelect] = useState(false);
+  const [showPacking, setShowPacking] = useState(false);
   const [showPastPlans, setShowPastPlans] = useState(false);
   const [showFullMap, setShowFullMap] = useState(false);
   const [showPhotoViewer, setShowPhotoViewer] = useState<number | null>(null);
@@ -154,6 +156,10 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   };
 
   useBackHandler(() => {
+    if (showPacking) {
+      setShowPacking(false);
+      return true;
+    }
     if (selectedPlan) {
       closeDetail();
       return true;
@@ -177,82 +183,15 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     });
   };
 
-  const toggleItemCheck = (planId: string, itemId: string) => {
-    const updatedPlans = plans.map(plan => {
-      if (plan.id === planId) {
-        // 재귀적으로 모든 레벨의 아이템에서 체크 상태 토글
-        const toggleInTree = (items: PlanItem[]): PlanItem[] => {
-          return items.map(item => {
-            if (item.id === itemId) {
-              return {...item, isChecked: !item.isChecked};
-            }
-            if (item.children) {
-              return {...item, children: toggleInTree(item.children)};
-            }
-            return item;
-          });
-        };
-
-        return {
-          ...plan,
-          items: toggleInTree(plan.items),
-        };
-      }
-      return plan;
-    });
-    onUpdatePlans(updatedPlans);
-
-    if (selectedPlan && selectedPlan.id === planId) {
-      const updatedPlan = updatedPlans.find(p => p.id === planId);
-      if (updatedPlan) {
-        setSelectedPlan(updatedPlan);
-      }
-    }
+  const toggleItemCheck = (itemId: string) => {
+    if (!selectedPlan) return;
+    const updatedPlan = {
+      ...selectedPlan,
+      items: toggleChecked(selectedPlan.items, itemId),
+    };
+    onUpdatePlans(plans.map(p => (p.id === updatedPlan.id ? updatedPlan : p)));
+    setSelectedPlan(updatedPlan);
   };
-
-  // 삭제 기능은 체크박스로 대첵되었으므로 현재 미사용
-  // const removeItemFromPlan = (planId: string, itemId: string) => {
-  //   const updatedPlans = plans.map(plan => {
-  //     if (plan.id === planId) {
-  //       const removeFromTree = (items: PlanItem[]): PlanItem[] => {
-  //         return items
-  //           .map(item => {
-  //             if (item.id === itemId) {
-  //               return null;
-  //             }
-  //             if (item.children) {
-  //               const updatedChildren = removeFromTree(item.children);
-  //               const filtered = updatedChildren.filter(
-  //                 (i): i is PlanItem => i !== null,
-  //               );
-  //               if (filtered.length === 0) {
-  //                 // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  //                 const {children: _, ...rest} = item;
-  //                 return rest;
-  //               }
-  //               return {...item, children: filtered};
-  //             }
-  //             return item;
-  //           })
-  //           .filter((i): i is PlanItem => i !== null);
-  //       };
-  //
-  //       return {
-  //         ...plan,
-  //         items: removeFromTree(plan.items),
-  //       };
-  //     }
-  //     return plan;
-  //   });
-  //   onUpdatePlans(updatedPlans);
-  //
-  //   if (selectedPlan && selectedPlan.id === planId) {
-  //     const updatedPlan = updatedPlans.find(p => p.id === planId);
-  //     if (updatedPlan) {
-  //       setSelectedPlan(updatedPlan);
-  //     }
-  //   }
-  // };
 
   const handleSaveGears = (_gearIds: string[], items: PlanItem[]) => {
     if (!selectedPlan) return;
@@ -534,10 +473,9 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
             </View>
           </Surface>
 
-          <PlanChecklist
+          <PackingCard
             items={selectedPlan.items}
-            onToggleCheck={itemId => toggleItemCheck(selectedPlan.id, itemId)}
-            onManage={() => setShowGearSelect(true)}
+            onChooseGear={() => setShowGearSelect(true)}
           />
 
           {selectedPlan.location && (
@@ -804,6 +742,19 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
           </Button>
         </ScrollView>
 
+        {selectedPlan.items.length > 0 && (
+          <View style={styles.packBar}>
+            <Button
+              mode="contained"
+              icon="bag-personal-outline"
+              style={styles.packButton}
+              contentStyle={styles.packButtonContent}
+              onPress={() => setShowPacking(true)}>
+              {t('pack.start')}
+            </Button>
+          </View>
+        )}
+
         {/* Offscreen view for image capture */}
         <PlanShareImage plan={selectedPlan} viewShotRef={viewShotRef} />
 
@@ -892,6 +843,17 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
         onSave={handleSaveGears}
         onCancel={() => setShowGearSelect(false)}
         templates={templates}
+      />
+    );
+  }
+
+  if (showPacking && selectedPlan) {
+    return (
+      <PackingScreen
+        plan={selectedPlan}
+        onToggle={toggleItemCheck}
+        onAddGear={() => setShowGearSelect(true)}
+        onBack={() => setShowPacking(false)}
       />
     );
   }
@@ -1195,6 +1157,16 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  packBar: {
+    paddingHorizontal: 20,
+    paddingVertical: 12,
+  },
+  packButton: {
+    borderRadius: 14,
+  },
+  packButtonContent: {
+    height: 52,
   },
   deletePlanButton: {
     borderWidth: 1,

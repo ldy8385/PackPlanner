@@ -1,43 +1,23 @@
 import fake from '../jest/fakeFirebase';
-import { U, at, plan, item, useSeededApp } from '../jest/seededApp';
+import { U, at, plan, useSeededApp } from '../jest/seededApp';
 
 const screens = useSeededApp();
 let app;
 const openPlan = async () => { app = await screens.openPlan(); };
 
 describe('계획 상세', () => {
-  it('체크 목록이 날씨와 사진보다 위에 있고 준비 개수와 총 무게가 함께 나온다', async () => {
+  it('짐 현황이 날씨와 사진보다 위에 있고 남은 개수와 총 무게가 함께 나온다', async () => {
     await openPlan();
-    const order = ['장비 목록', '0/2', '총 2.3kg', '날씨', '사진 (0/10)'].map(s => app.texts().indexOf(s));
+    const order = ['2개 남음', '2개, 2.3kg', '날씨', '사진 (0/10)'].map(s => app.texts().indexOf(s));
     expect(order).not.toContain(-1);
     expect(order).toEqual([...order].sort((a, b) => a - b));
-    await app.press('tarp-1');
-    expect(app.has('1/2')).toBe(true);
   });
 
-  it('가방을 접으면 안의 장비가 숨고, 체크해도 접힌 채로 있다', async () => {
-    fake.write(`${U}/gears/g4`, { id: 'g4', name: 'pouch-1', category: 'POUCH', weight: 100, tags: [], container: true });
-    fake.write(`${U}/plans/p1`, plan('p1', at(12, 31), at(12, 31), [
-      item('i3', 'g3'), item('i4', 'g4', { parentId: 'i3' }), item('i2', 'g2', { parentId: 'i4' }), item('i1', 'g1'),
-    ]));
+  it('장비가 없으면 짐 싸기 대신 장비 고르기만 나온다', async () => {
+    fake.write(`${U}/plans/p1/items`, []);
     await openPlan();
-    // 공유용 숨은 화면에도 장비 이름이 있어 개수로 본다
-    const shown = name => app.texts().filter(s => s === name).length;
-    const before = shown('tarp-1');
-    await app.press('icon:chevron-up');
-    expect(shown('tarp-1')).toBe(before - 1);
-    await app.press('tent-1');
-    expect(shown('tarp-1')).toBe(before - 1);
-    expect(app.has('1/4')).toBe(true);
+    expect(['아직 장비가 없습니다.', '장비 고르기', '짐 싸기'].map(app.has)).toEqual([true, true, false]);
   });
-});
-
-it('체크 목록은 장비 이름을 눌러도 체크된다', async () => {
-  await openPlan();
-  await app.press('tarp-1');
-  const items = Object.values(fake.read(`${U}/plans/p1/items`));
-  expect(items.find(i => i.gearId === 'g2').isChecked).toBe(true);
-  expect(items.find(i => i.gearId === 'g3').isChecked).toBe(false);
 });
 
 it('계획은 가까운 날짜부터, 지난 계획은 그 아래 최근 순으로 나온다', async () => {

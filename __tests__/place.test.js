@@ -40,7 +40,7 @@ describe('장소', () => {
     await app.press('계획 저장');
     expect(saved().destination).toBe(NAME);
     expect(saved().location).toEqual({ name: NAME, address: ADDRESS, latitude: 37.72, longitude: 128.75 });
-    if (!app.has('장비 목록')) { await app.press('plan-p1'); }
+    if (!app.has('장비 고르기')) { await app.press('plan-p1'); }
     expect([NAME, ADDRESS].map(app.has)).toEqual([true, true]);
   });
 

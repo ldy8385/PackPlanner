@@ -62,5 +62,6 @@ export const useSeededApp = () => {
       return app;
     },
     openPlan: () => open('계획', 'plan-p1'),
+    openPack: () => open('계획', 'plan-p1', '짐 싸기'),
   };
 };

@@ -125,6 +125,7 @@ it('가방 안의 파우치를 삭제해도 파우치에 든 장비는 계획에
   await openPlan(app);
   expect(app.has('pouch')).toBe(false);
   expect(app.has('gear-1')).toBe(true);
+  await app.press('짐 싸기');
   await app.press('icon:checkbox-blank-circle-outline'); // 체크하면 계획이 다시 저장된다
   expect(Object.values(fake.read(`${U}/plans/p1/items`)).map(i => i.gearId)).toEqual(['bag', 'g1']);
 });

@@ -37,22 +37,22 @@ describe('저장하지 않은 내용', () => {
     await app.back();
     expect(app.has(LEAVE)).toBe(true);
     await app.press('나가기');
-    expect(app.has('장비 관리')).toBe(true);
+    expect(app.has('장비 고르기')).toBe(true);
     expect(app.has('changed')).toBe(false);
   });
 
   it('짐 담기: 바꾸지 않으면 바로, 바꾸면 묻고 닫는다', async () => {
     await openPlan();
-    await app.press('장비 관리');
+    await app.press('장비 고르기');
     await app.back();
     expect(app.has(LEAVE)).toBe(false);
-    expect(app.has('장비 관리')).toBe(true);
-    await app.press('장비 관리');
+    expect(app.has('장비 고르기')).toBe(true);
+    await app.press('장비 고르기');
     await app.press('tent-1');
     await app.back();
     expect(app.has(LEAVE)).toBe(true);
     await app.press('나가기');
-    expect(app.has('장비 관리')).toBe(true);
+    expect(app.has('장비 고르기')).toBe(true);
     expect(app.has('tent-1')).toBe(false);
   });
 });
