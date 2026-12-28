@@ -4,7 +4,7 @@ import {OPENWEATHER_KEY} from '../config/apiKeys';
 import {Plan} from '../types';
 import {fromDateKey, toDateKey} from '../utils/date';
 
-export interface Forecast {
+interface Forecast {
   min: number;
   max: number;
   description: string;
@@ -13,7 +13,7 @@ export interface Forecast {
 }
 
 /** forecast 가 없으면 예보 범위를 벗어난 날이다. */
-export interface DayWeather {
+interface DayWeather {
   date: string;
   forecast?: Forecast;
 }

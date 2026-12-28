@@ -400,7 +400,6 @@ const movePlanItem = (
             (i): i is PlanItem => i !== null,
           );
           if (filteredChildren.length === 0) {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             const {children: _, ...rest} = item;
             return rest;
           }

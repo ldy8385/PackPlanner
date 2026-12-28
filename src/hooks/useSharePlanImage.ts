@@ -50,7 +50,7 @@ export const useSharePlanImage = () => {
         setIsGenerating(false);
       }
     },
-    [t],
+    [t, showAlert],
   );
 
   return {viewShotRef, isGenerating, sharePlanAsImage};

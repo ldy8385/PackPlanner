@@ -4,7 +4,7 @@ import { IconButton, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 
-export interface MenuAction {
+interface MenuAction {
   icon: string;
   label: string;
   danger?: boolean;
