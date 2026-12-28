@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { ActivityIndicator, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { IconButton, Text, useTheme } from 'react-native-paper';
 import FastImage from 'react-native-fast-image';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
@@ -9,6 +9,7 @@ import { Plan, PLAN_MAX_PHOTOS } from '../types';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
 import { firestoreService } from '../utils/firestore';
+import PhotoViewer from './PhotoViewer';
 
 interface TripPhotosProps {
   plan: Plan;
@@ -104,28 +105,14 @@ const TripPhotos: React.FC<TripPhotosProps> = ({ plan, onChange }) => {
       )}
 
       {viewing && (
-        <Modal visible transparent animationType="fade" onRequestClose={() => setViewing(null)}>
-          <View style={styles.viewer}>
-            <View style={styles.viewerHeader}>
-              <IconButton
-                icon="close"
-                iconColor="#FFFFFF"
-                accessibilityLabel={t('common.close')}
-                onPress={() => setViewing(null)}
-              />
-              <IconButton
-                icon="delete-outline"
-                iconColor="#FFFFFF"
-                accessibilityLabel={t('plan.deletePhotoTitle')}
-                onPress={() => {
-                  setViewing(null);
-                  remove(viewing);
-                }}
-              />
-            </View>
-            <FastImage source={{ uri: viewing }} style={styles.photo} resizeMode={FastImage.resizeMode.contain} />
-          </View>
-        </Modal>
+        <PhotoViewer
+          uri={viewing}
+          onClose={() => setViewing(null)}
+          onDelete={() => {
+            setViewing(null);
+            remove(viewing);
+          }}
+        />
       )}
     </View>
   );
@@ -138,9 +125,6 @@ const styles = StyleSheet.create({
   uploading: { marginRight: 14 },
   thumbnails: { gap: 8, paddingBottom: 14 },
   thumbnail: { width: 96, height: 96, borderRadius: 12 },
-  viewer: { flex: 1, backgroundColor: 'rgba(0, 0, 0, 0.95)' },
-  viewerHeader: { flexDirection: 'row', justifyContent: 'space-between', paddingTop: 36, paddingHorizontal: 8 },
-  photo: { flex: 1 },
 });
 
 export default TripPhotos;
