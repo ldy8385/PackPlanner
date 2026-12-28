@@ -34,13 +34,8 @@ export const launch = async () => {
         throw new Error(`화면에 없음: ${label}\n${app.texts().join(' | ')}`);
       }
       while (node && typeof node.props.onPress !== 'function') { node = node.parent; }
+      if (node.props.disabled) { return; }
       await act(async () => { node.props.onPress({}); });
-      await settle();
-    },
-    longPress: async label => {
-      let node = nodes(label)[0];
-      while (node && typeof node.props.onLongPress !== 'function') { node = node.parent; }
-      await act(async () => { node.props.onLongPress({}); });
       await settle();
     },
     pressImage: async uri => {

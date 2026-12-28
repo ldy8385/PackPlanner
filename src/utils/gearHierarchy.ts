@@ -89,6 +89,67 @@ export const toggleId = (ids: Set<string>, id: string): Set<string> => {
   return next;
 };
 
+/** 장비 하나를 계획에 담을 때 쓰는 새 항목 */
+export const createPlanItem = (gear: Gear): PlanItem => ({
+  id: `${Date.now()}_${gear.id}_${Math.random().toString(36).slice(2, 11)}`,
+  gearId: gear.id,
+  gear,
+  isChecked: false,
+  quantity: 1,
+});
+
+/** 하나를 뺀다. 가방을 빼면 안에 있던 장비는 그 자리에 남는다. */
+export const removePlanItem = (items: PlanItem[], itemId: string): PlanItem[] =>
+  items.flatMap(item => {
+    if (item.id === itemId) {
+      return item.children || [];
+    }
+    const children = item.children && removePlanItem(item.children, itemId);
+    return [{...item, children: children?.length ? children : undefined}];
+  });
+
+interface WantedItem {
+  gearId: string;
+  children?: WantedItem[];
+}
+
+/**
+ * 템플릿에서 아직 안 담은 장비만 더한다. 이미 담은 가방에는 이어서 넣고,
+ * 가진 개수보다 많이 담지 않는다.
+ */
+export const addMissingItems = (
+  items: PlanItem[],
+  wanted: WantedItem[],
+  gears: Gear[],
+): PlanItem[] => {
+  const packed = flattenPlanItems(items);
+  const unmatched = [...packed];
+  const counts = new Map<string, number>();
+  packed.forEach(i => counts.set(i.gearId, (counts.get(i.gearId) || 0) + 1));
+
+  let result = items;
+  const add = (list: WantedItem[], parentId: string | null) =>
+    list.forEach(({gearId, children}) => {
+      const gear = gears.find(g => g.id === gearId);
+      const count = counts.get(gearId) || 0;
+      const same = unmatched.findIndex(i => i.gearId === gearId);
+      let itemId: string | null = null;
+      if (same >= 0) {
+        itemId = unmatched.splice(same, 1)[0].id;
+      } else if (gear && count < (gear.quantity || 1)) {
+        const item = createPlanItem(gear);
+        itemId = item.id;
+        counts.set(gearId, count + 1);
+        result = parentId
+          ? addChildPlanItem(result, parentId, item)
+          : [...result, item];
+      }
+      add(children || [], gear?.container && itemId ? itemId : parentId);
+    });
+  add(wanted, null);
+  return result;
+};
+
 /**
  * PlanItem 배열에 gear 데이터를 주입 (gearId → Gear 매핑)
  * gear가 삭제된 아이템은 제외됨
