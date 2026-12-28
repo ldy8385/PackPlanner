@@ -26,6 +26,7 @@ import GearScreen from './src/screens/GearScreen';
 import TripFormScreen from './src/screens/TripFormScreen';
 import PastTripsScreen from './src/screens/PastTripsScreen';
 import CreateTemplateScreen from './src/screens/CreateTemplateScreen';
+import AddGearScreen from './src/screens/AddGearScreen';
 import CreateGearScreen from './src/screens/CreateGearScreen';
 import MyPageScreen from './src/screens/MyPageScreen';
 import AdBanner from './src/components/AdBanner';
@@ -138,6 +139,7 @@ type Route =
   | { name: 'pastTrips'; onPick?: (source: PackingSource) => void }
   | { name: 'editTemplate'; template?: GearTemplate }
   | { name: 'templateGear'; template: GearTemplate }
+  | { name: 'addGear' }
   | { name: 'editGear'; gear?: Gear }
   | { name: 'mypage' };
 
@@ -296,7 +298,7 @@ const AppContent = () => {
   ) => {
     // 1. 장비 삭제 (Storage 이미지도 삭제)
     const deletingGear = gears.find(gear => gear.id === gearId);
-    setGears(gears.filter(gear => gear.id !== gearId));
+    setGears(prev => prev.filter(gear => gear.id !== gearId));
     if (user) {
       saveInBackground(firestoreService.deleteGear(user.uid, gearId));
       if (deletingGear?.imageUrl) {
@@ -420,13 +422,17 @@ const AppContent = () => {
   };
 
   // 새 장비 생성
-  const handleCreateGear = async (newGear: Gear, localImageUri?: string) => {
-    const gear = await uploadGearImage(newGear, localImageUri);
-    if (!gear) return;
-    setGears([...gears, gear]);
+  const addGear = (gear: Gear) => {
+    setGears(prev => [...prev, gear]);
     if (user) {
       saveInBackground(firestoreService.saveGear(user.uid, gear));
     }
+  };
+
+  const handleCreateGear = async (newGear: Gear, localImageUri?: string) => {
+    const gear = await uploadGearImage(newGear, localImageUri);
+    if (!gear) return;
+    addGear(gear);
     goBack();
   };
 
@@ -498,7 +504,7 @@ const AppContent = () => {
           <TabBar
             active={activeTab}
             onChange={setActiveTab}
-            onAdd={() => open({ name: activeTab === 'camp' ? 'newTrip' : 'editGear' })}
+            onAdd={() => open({ name: activeTab === 'camp' ? 'newTrip' : 'addGear' })}
           />
         </StackLayer>
         {routes.map((route, i) => (
@@ -614,9 +620,20 @@ const AppContent = () => {
             onCancel={goBack}
           />
         );
+      case 'addGear':
+        return (
+          <AddGearScreen
+            gears={gears}
+            onAdd={addGear}
+            onRemove={gearId => handleDeleteGear(gearId, [])}
+            onWrite={() => open({ name: 'editGear' })}
+            onClose={goBack}
+          />
+        );
       case 'editGear':
         return (
           <CreateGearScreen
+            gears={gears}
             onSave={route.gear ? handleUpdateGear : handleCreateGear}
             onCancel={goBack}
             onDelete={confirmDeleteGear}

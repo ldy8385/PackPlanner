@@ -1,7 +1,9 @@
 import { GearCategory } from '../types';
+import { matchesWords } from '../utils/search';
+import { manufacturerMap } from './mockData';
 
 /**
- * '제품에서 찾기'에 나오는 제품 목록.
+ * '장비 더하기'에 나오는 제품 목록.
  *
  * 무게(g)는 각 제조사(또는 국내 공식몰)가 공개한 값만 넣는다. 2026-12 확인.
  * - 풀패킹(폴, 팩, 그라운드시트, 수납 주머니 등 기본 구성품 전부) 기준이다.
@@ -585,19 +587,12 @@ const brandAliases: { [brand: string]: string } = {
   seatosummit: '씨투서밋',
 };
 
-const normalize = (s: string) => s.toLowerCase().replace(/[^\p{L}\p{N}.]/gu, '');
-
-/** 띄어쓴 낱말이 모두 들어 있는 제품을 찾는다. 브랜드와 제품 이름은 한글, 영문 모두 된다. */
-export const searchPresets = (
-  query: string,
-  brand: string | null,
-  brandNames: (key: string) => string,
-): GearPreset[] => {
-  const words = query.split(/\s+/).map(normalize).filter(Boolean);
-  return gearPresets.filter(p => {
-    if (brand && p.brand !== brand) { return false; }
-    if (words.length === 0) { return true; }
-    const target = normalize(`${brandNames(p.brand)} ${brandAliases[p.brand] ?? ''} ${p.ko} ${p.en}`);
-    return words.every(w => target.includes(w));
-  });
+/** 제조사를 찾을 때 견주는 글. 한글, 영문, 다른 표기를 모두 담는다. */
+export const brandSearchText = (key: string): string => {
+  const names = manufacturerMap.get(key);
+  return [names?.ko ?? key, names?.en, brandAliases[key]].filter(Boolean).join(' ');
 };
+
+/** 브랜드와 제품 이름은 한글, 영문 모두 된다. */
+export const searchPresets = (query: string): GearPreset[] =>
+  gearPresets.filter(p => matchesWords(query, `${brandSearchText(p.brand)} ${p.ko} ${p.en}`));

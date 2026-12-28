@@ -1,0 +1,193 @@
+import React, { useMemo, useState } from 'react';
+import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Button, Text, useTheme } from 'react-native-paper';
+import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
+import { Gear } from '../types';
+import ScreenHeader from '../components/ScreenHeader';
+import SearchBox from '../components/SearchBox';
+import { GearPreset, presetBrands, searchPresets } from '../data/gearPresets';
+import { getManufacturerName } from '../data/mockData';
+import { createGearId, formatWeight, holdsGear } from '../utils/gearHierarchy';
+
+interface AddGearScreenProps {
+  gears: Gear[];
+  /** 누르는 대로 저장한다 */
+  onAdd: (gear: Gear) => void;
+  onRemove: (gearId: string) => void;
+  onWrite: () => void;
+  onClose: () => void;
+}
+
+/** 제품을 찾아 여러 개를 이어 더하는 화면 */
+const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, onWrite, onClose }) => {
+  const { colors } = useTheme();
+  const { t, i18n } = useTranslation();
+  const [query, setQuery] = useState('');
+  // 이 화면에서 더한 제품과 그 장비의 번호
+  const [added, setAdded] = useState<{ [presetId: string]: string }>({});
+  const [before] = useState(() => new Set(gears.map(g => g.id)));
+  const addedCount = gears.filter(g => !before.has(g.id)).length;
+  const results = useMemo(() => searchPresets(query), [query]);
+
+  const toggle = (preset: GearPreset) => {
+    const { [preset.id]: gearId, ...others } = added;
+    if (gearId) {
+      onRemove(gearId);
+      setAdded(others);
+      return;
+    }
+    const id = createGearId(gears);
+    onAdd({
+      id,
+      name: i18n.language === 'en' ? preset.en : preset.ko,
+      manufacturer: preset.brand,
+      category: preset.category,
+      weight: preset.weight,
+      tags: [],
+      ...(holdsGear(preset.category) && { container: true }),
+    });
+    setAdded({ ...added, [preset.id]: id });
+  };
+
+  const renderBrands = () => (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      keyboardShouldPersistTaps="handled"
+      style={styles.brands}
+      contentContainerStyle={styles.brandsContent}>
+      {presetBrands.map(brand => {
+        const name = getManufacturerName(brand, i18n.language);
+        return (
+          <TouchableOpacity
+            key={brand}
+            style={[styles.brand, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
+            accessibilityRole="button"
+            onPress={() => setQuery(name)}>
+            <Text style={{ color: colors.onSurface }}>{name}</Text>
+          </TouchableOpacity>
+        );
+      })}
+    </ScrollView>
+  );
+
+  const renderWrite = () => (
+    <View style={[styles.write, { backgroundColor: colors.surfaceVariant }]}>
+      <Text variant="titleMedium" style={[styles.bold, { color: colors.onSurface }]}>
+        {t('gearPreset.missingTitle')}
+      </Text>
+      <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+        {t('gearPreset.missingBody')}
+      </Text>
+      <Button
+        mode="outlined"
+        icon="pencil-outline"
+        textColor={colors.onSurface}
+        style={[styles.writeButton, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
+        onPress={onWrite}>
+        {t('gearPreset.write')}
+      </Button>
+    </View>
+  );
+
+  const renderPreset = ({ item }: { item: GearPreset }) => {
+    const isAdded = !!added[item.id];
+    const color = isAdded ? colors.onSecondaryContainer : colors.onPrimaryContainer;
+    return (
+      <TouchableOpacity
+        style={[styles.row, { borderBottomColor: colors.outlineVariant }]}
+        activeOpacity={0.6}
+        accessibilityRole="checkbox"
+        accessibilityState={{ checked: isAdded }}
+        onPress={() => toggle(item)}>
+        <View style={styles.info}>
+          <Text variant="titleMedium" style={{ color: colors.onSurface }}>
+            {i18n.language === 'en' ? item.en : item.ko}
+          </Text>
+          <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+            {[
+              getManufacturerName(item.brand, i18n.language),
+              t(`gearCategory.${item.category}`),
+              formatWeight(item.weight),
+            ].join(', ')}
+          </Text>
+        </View>
+        <View
+          style={[styles.pill, { backgroundColor: isAdded ? colors.secondaryContainer : colors.primaryContainer }]}>
+          <Icon name={isAdded ? 'check' : 'plus'} size={18} color={color} />
+          <Text variant="labelLarge" style={{ color }}>
+            {t(isAdded ? 'gearPreset.added' : 'gearPreset.add')}
+          </Text>
+        </View>
+      </TouchableOpacity>
+    );
+  };
+
+  const searching = query.trim().length > 0;
+  return (
+    <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
+      <ScreenHeader title={t('tabs.addGear')} icon="close" onBack={onClose} />
+      <View style={styles.search}>
+        <SearchBox placeholder={t('gearPreset.searchPlaceholder')} value={query} onChange={setQuery} />
+      </View>
+      <FlatList
+        style={styles.list}
+        data={results}
+        extraData={added}
+        keyExtractor={preset => preset.id}
+        renderItem={renderPreset}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          <>
+            {!searching && renderBrands()}
+            {!searching && renderWrite()}
+            {results.length > 0 && (
+              <Text variant="bodySmall" style={[styles.note, { color: colors.onSurfaceVariant }]}>
+                {t('gearPreset.weightNote')}
+              </Text>
+            )}
+          </>
+        }
+        ListFooterComponent={searching ? renderWrite() : null}
+      />
+      {addedCount > 0 && (
+        <View style={styles.footer}>
+          <Button
+            mode="contained"
+            style={styles.done}
+            contentStyle={styles.doneContent}
+            labelStyle={styles.doneLabel}
+            onPress={onClose}>
+            {t('gearPreset.done', { count: addedCount })}
+          </Button>
+        </View>
+      )}
+    </SafeAreaView>
+  );
+};
+
+const styles = StyleSheet.create({
+  container: { flex: 1 },
+  bold: { fontWeight: '700' },
+  search: { paddingHorizontal: 20, paddingBottom: 8 },
+  list: { flex: 1 },
+  content: { paddingHorizontal: 20, paddingBottom: 24 },
+  brands: { marginHorizontal: -20 },
+  brandsContent: { gap: 8, paddingHorizontal: 20, paddingVertical: 8 },
+  brand: { justifyContent: 'center', minHeight: 40, paddingHorizontal: 14, borderRadius: 20, borderWidth: 1 },
+  write: { gap: 6, marginTop: 12, padding: 16, borderRadius: 14 },
+  writeButton: { alignSelf: 'flex-start', marginTop: 6, borderRadius: 20 },
+  note: { marginTop: 14, marginBottom: 4, lineHeight: 18 },
+  row: { flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingVertical: 10, borderBottomWidth: 1 },
+  info: { flex: 1, marginRight: 12 },
+  pill: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19 },
+  footer: { paddingHorizontal: 20, paddingVertical: 12 },
+  done: { borderRadius: 14 },
+  doneContent: { height: 52 },
+  doneLabel: { fontSize: 16, fontWeight: '700' },
+});
+
+export default AddGearScreen;

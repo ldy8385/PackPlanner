@@ -147,14 +147,12 @@ export default {
     deleteTemplateMessage: '{{name}} 템플릿으로 만든 짐 목록은 그대로 남습니다.',
   },
   createGear: {
-    addNewGear: '장비 더하기',
     editGear: '장비 고치기',
     gearName: '장비 이름 *',
     gearNamePlaceholder: '예: 등산화',
     photo: '사진 (선택)',
     addPhoto: '사진 추가',
-    category: '카테고리 *',
-    selectCategory: '카테고리 선택',
+    category: '분류',
     weight: '무게 (g) *',
     weightPlaceholder: '예: 570',
     manufacturer: '제조사 (선택)',
@@ -173,7 +171,6 @@ export default {
     saveGear: '장비 저장',
     errorName: '장비 이름을 입력해주세요.',
     errorWeight: '올바른 무게를 입력해주세요.',
-    errorCategory: '카테고리를 선택해주세요.',
   },
   gearSelect: {
     title: '장비 고르기',
@@ -255,7 +252,7 @@ export default {
     unknownLocation: '알 수 없는 위치',
   },
   category: {
-    selectCategory: '카테고리 선택',
+    selectCategory: '분류 고르기',
   },
   gearCategory: {
     TENT: '텐트/쉘터',
@@ -296,12 +293,14 @@ export default {
     searchPlaceholder: '브랜드 검색...',
   },
   gearPreset: {
-    open: '제품에서 찾기',
-    title: '제품 찾기',
     searchPlaceholder: '브랜드나 제품 이름',
-    allBrands: '전체',
-    empty: '찾는 제품이 없으면 직접 입력해 주세요.',
     weightNote: '제조사 공개 수치로 넣은 풀패킹 무게입니다. (팩 제외) 제품은 팩 무게를 더해 주세요.',
+    add: '더하기',
+    added: '더했음',
+    done: '{{count}}개 더하고 닫기',
+    missingTitle: '찾는 제품이 없나요?',
+    missingBody: '목록에 없으면 이름과 무게만 적어도 됩니다.',
+    write: '직접 적기',
   },
   legal: {
     termsEffectiveDate: '시행일: 2025년 1월 1일',

@@ -16,14 +16,15 @@ import { Gear, GearCategory } from '../types';
 import { gearCategories, manufacturers, getManufacturerName } from '../data/mockData';
 import ManufacturerSelectDrawer from '../components/ManufacturerSelectDrawer';
 import CategorySelectDrawer from '../components/CategorySelectDrawer';
-import GearPresetDrawer from '../components/GearPresetDrawer';
-import { GearPreset } from '../data/gearPresets';
+import ScreenHeader from '../components/ScreenHeader';
+import { createGearId, getCategoryIcon, holdsGear } from '../utils/gearHierarchy';
 
 interface CreateGearScreenProps {
   onSave: (gear: Gear, localImageUri?: string) => void;
   onCancel: () => void;
   onDelete?: (gear: Gear) => void;
   editingGear?: Gear | null;
+  gears: Gear[];
   tags?: string[];
 }
 
@@ -32,6 +33,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
   onCancel,
   onDelete,
   editingGear,
+  gears,
   tags: availableTags = [],
 }) => {
   const theme = useTheme();
@@ -40,8 +42,8 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
   const isEditMode = !!editingGear;
 
   const [name, setName] = useState(editingGear?.name || '');
-  const [category, setCategory] = useState<GearCategory | null>(
-    editingGear?.category || null,
+  const [category, setCategory] = useState<GearCategory>(
+    editingGear?.category || GearCategory.ETC,
   );
   const [weight, setWeight] = useState(
     editingGear?.weight ? editingGear.weight.toString() : '',
@@ -56,14 +58,11 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
   const [tags, setTags] = useState<string[]>(editingGear?.tags || []);
   const [showManufacturerDrawer, setShowManufacturerDrawer] = useState(false);
   const [showCategoryDrawer, setShowCategoryDrawer] = useState(false);
-  const [showPresetDrawer, setShowPresetDrawer] = useState(false);
   const [imageUri, setImageUri] = useState<string | null>(
     editingGear?.imageUrl || null,
   );
   const [container, setContainer] = useState<boolean>(
-    editingGear?.container ??
-    (editingGear?.category === GearCategory.BAG ||
-      editingGear?.category === GearCategory.POUCH),
+    editingGear?.container ?? holdsGear(category),
   );
   const [quantity, setQuantity] = useState<string>(
     editingGear?.quantity?.toString() || '1',
@@ -88,10 +87,8 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
 
   // 카테고리 변경 시 container 자동 설정 (배낭/파우치는 기본 true)
   useEffect(() => {
-    if (!isEditMode && category) {
-      const shouldBeContainer =
-        category === GearCategory.BAG || category === GearCategory.POUCH;
-      setContainer(shouldBeContainer);
+    if (!isEditMode) {
+      setContainer(holdsGear(category));
     }
   }, [category, isEditMode]);
 
@@ -108,38 +105,6 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
   const onTagInputLayout = (event: any) => {
     const { x, y, width, height } = event.nativeEvent.layout;
     setInputLayout({ x, y, width, height });
-  };
-
-  const getCategoryIcon = (cat: GearCategory): string => {
-    const iconMap: { [key: string]: string } = {
-      [GearCategory.TENT]: 'tent',
-      [GearCategory.TARP]: 'texture',
-      [GearCategory.SLEEPING_BAG]: 'sleep',
-      [GearCategory.PILLOW]: 'panorama-wide-angle-outline',
-      [GearCategory.MAT]: 'bed',
-      [GearCategory.COOKING]: 'silverware-fork-knife',
-      [GearCategory.LIGHTING]: 'lamp',
-      [GearCategory.BATTERY]: 'battery',
-      [GearCategory.CAMERA]: 'camera',
-      [GearCategory.POUCH]: 'package-variant-closed',
-      [GearCategory.CHAIR]: 'chair-rolling',
-      [GearCategory.TABLE]: 'table-furniture',
-      [GearCategory.SOUND]: 'speaker',
-      [GearCategory.FURNITURE]: 'sofa',
-      [GearCategory.CLOTHING]: 'tshirt-v',
-      [GearCategory.ACCESSORIES]: 'toolbox',
-      [GearCategory.TOOLS]: 'wrench',
-      [GearCategory.CARE]: 'shower',
-      [GearCategory.DOWN]: 'feather',
-      [GearCategory.BOOTY]: 'shoe-cleat',
-      [GearCategory.FOOD]: 'food-apple',
-      [GearCategory.BOTTLE]: 'bottle-tonic-outline',
-      [GearCategory.TABLEWARE]: 'silverware-fork-knife',
-      [GearCategory.HIKING_STICK]: 'hiking',
-      [GearCategory.BAG]: 'bag-personal',
-      [GearCategory.ETC]: 'package-variant',
-    };
-    return iconMap[cat] || 'package-variant';
   };
 
   const handleAddTag = () => {
@@ -161,13 +126,6 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
     }
     setTagInput('');
     setShowTagSuggestions(false);
-  };
-
-  const applyPreset = (preset: GearPreset) => {
-    setName(i18n.language === 'en' ? preset.en : preset.ko);
-    setManufacturer(preset.brand);
-    setCategory(preset.category);
-    setWeight(preset.weight.toString());
   };
 
   const handleSelectImage = () => {
@@ -218,24 +176,14 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
       return;
     }
 
-    if (!category) {
-      showAlert({
-        title: t('common.error'),
-        message: t('createGear.errorCategory'),
-        icon: 'error',
-        confirmText: t('common.confirm'),
-      });
-      return;
-    }
-
     const quantityNum = parseInt(quantity, 10) || 1;
 
     // 로컬 URI인지 Storage URL인지 구분
     const isLocalImage = imageUri && imageUri.startsWith('file://');
     const newGear: Gear = {
-      id: editingGear?.id || Date.now().toString(),
+      id: editingGear?.id || createGearId(gears),
       name: gearName,
-      category: category as GearCategory,
+      category,
       weight: weightNum,
       manufacturer: manufacturer || undefined,
       description: description.trim() || undefined,
@@ -250,33 +198,22 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      <Surface style={[styles.header, { backgroundColor: theme.colors.surface }]} elevation={1}>
-        <IconButton icon="arrow-left" size={24} onPress={close} iconColor={theme.colors.onSurface} />
-        <Text variant="titleLarge" style={[styles.headerTitle, { color: theme.colors.onSurface }]}>
-          {isEditMode ? t('createGear.editGear') : t('createGear.addNewGear')}
-        </Text>
-        {isEditMode && onDelete && editingGear ? (
-          <IconButton icon="delete-outline" size={24} onPress={() => onDelete(editingGear)} iconColor={theme.colors.error} />
-        ) : (
-          <View style={{ width: 48 }} />
+      <ScreenHeader title={t(isEditMode ? 'createGear.editGear' : 'gearPreset.write')} onBack={close}>
+        {onDelete && editingGear && (
+          <IconButton
+            icon="delete-outline"
+            iconColor={theme.colors.error}
+            accessibilityLabel={t('common.delete')}
+            onPress={() => onDelete(editingGear)}
+          />
         )}
-      </Surface>
+      </ScreenHeader>
 
       <ScrollView
         style={styles.scrollView}
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="none">
         <View style={styles.form}>
-          {!isEditMode && (
-            <Button
-              mode="contained-tonal"
-              icon="magnify"
-              onPress={() => setShowPresetDrawer(true)}
-              style={styles.presetButton}
-              contentStyle={{ height: 48 }}>
-              {t('gearPreset.open')}
-            </Button>
-          )}
           <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
             {t('createGear.gearName')}
           </Text>
@@ -287,6 +224,24 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
             value={name}
             onChangeText={setName}
             style={[styles.input, { backgroundColor: theme.colors.surface }]}
+            outlineColor={theme.colors.outline}
+            activeOutlineColor={theme.colors.primary}
+            textColor={theme.colors.onSurface}
+            outlineStyle={styles.outlineRounded}
+          />
+
+          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
+            {t('createGear.weight')}
+          </Text>
+          <TextInput
+            mode="outlined"
+            placeholder={t('createGear.weightPlaceholder')}
+            placeholderTextColor={theme.colors.outline}
+            value={weight}
+            onChangeText={setWeight}
+            style={[styles.input, { backgroundColor: theme.colors.surface }]}
+            keyboardType="decimal-pad"
+            right={<TextInput.Affix text="g" />}
             outlineColor={theme.colors.outline}
             activeOutlineColor={theme.colors.primary}
             textColor={theme.colors.onSurface}
@@ -329,40 +284,16 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
               style={styles.selectorTouchable}
               onPress={() => setShowCategoryDrawer(true)}>
               <View style={styles.selectorContent}>
-                {category ? (
-                  <View style={styles.selectedItem}>
-                    <Icon name={getCategoryIcon(category)} size={24} color={theme.colors.primary} />
-                    <Text variant="bodyLarge" style={{ color: theme.colors.onSurface, fontWeight: '500' }}>
-                      {t(`gearCategory.${category}`)}
-                    </Text>
-                  </View>
-                ) : (
-                  <Text variant="bodyLarge" style={{ color: theme.colors.outline }}>
-                    {t('createGear.selectCategory')}
+                <View style={styles.selectedItem}>
+                  <Icon name={getCategoryIcon(category)} size={24} color={theme.colors.primary} />
+                  <Text variant="bodyLarge" style={{ color: theme.colors.onSurface, fontWeight: '500' }}>
+                    {t(`gearCategory.${category}`)}
                   </Text>
-                )}
+                </View>
               </View>
               <Icon name="chevron-right" size={24} color={theme.colors.outline} />
             </TouchableOpacity>
           </Surface>
-
-          <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
-            {t('createGear.weight')}
-          </Text>
-          <TextInput
-            mode="outlined"
-            placeholder={t('createGear.weightPlaceholder')}
-            placeholderTextColor={theme.colors.outline}
-            value={weight}
-            onChangeText={setWeight}
-            style={[styles.input, { backgroundColor: theme.colors.surface }]}
-            keyboardType="decimal-pad"
-            right={<TextInput.Affix text="g" />}
-            outlineColor={theme.colors.outline}
-            activeOutlineColor={theme.colors.primary}
-            textColor={theme.colors.onSurface}
-            outlineStyle={styles.outlineRounded}
-          />
 
           {/* Manufacturer Selection */}
           <Text variant="titleMedium" style={[styles.sectionTitle, { color: theme.colors.onSurface }]}>
@@ -381,7 +312,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
             </TouchableOpacity>
           </Surface>
 
-          {manufacturer && (
+          {!!manufacturer && (
             <TouchableOpacity
               style={styles.clearManufacturer}
               onPress={() => setManufacturer('')}>
@@ -583,11 +514,6 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
       </ScrollView>
 
       {/* Drawers */}
-      <GearPresetDrawer
-        visible={showPresetDrawer}
-        onClose={() => setShowPresetDrawer(false)}
-        onSelect={applyPreset}
-      />
       <ManufacturerSelectDrawer
         visible={showManufacturerDrawer}
         onClose={() => setShowManufacturerDrawer(false)}
@@ -601,7 +527,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
         onClose={() => setShowCategoryDrawer(false)}
         onSelect={setCategory}
         categories={gearCategories}
-        selectedCategory={category || undefined}
+        selectedCategory={category}
         getCategoryIcon={getCategoryIcon}
       />
     </View>
@@ -609,25 +535,15 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
 };
 
 const styles = StyleSheet.create({
-  presetButton: { borderRadius: 12, marginBottom: 8 },
   container: {
     flex: 1,
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 8,
-    paddingVertical: 12,
-  },
-  headerTitle: {
-    fontWeight: '700',
   },
   scrollView: {
     flex: 1,
   },
   form: {
-    padding: 20,
+    paddingHorizontal: 20,
+    paddingBottom: 20,
   },
   sectionTitle: {
     marginTop: 24,

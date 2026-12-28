@@ -48,6 +48,17 @@ export const getCategoryIcon = (category: GearCategory): string => {
   return iconMap[category] || 'package-variant';
 };
 
+/** 다른 장비를 넣어 두는 분류 */
+export const holdsGear = (category: GearCategory): boolean =>
+  category === GearCategory.BAG || category === GearCategory.POUCH;
+
+/** 새 장비의 번호는 더한 시각이다. 이미 쓴 번호면 하나씩 올린다. */
+export const createGearId = (gears: Gear[]): string => {
+  let id = Date.now();
+  while (gears.some(g => g.id === String(id))) id++;
+  return String(id);
+};
+
 /**
  * PlanItem 계층의 총 아이템 수, 체크 수, 무게 집계
  */
