@@ -118,7 +118,6 @@ describe('짐 담기', () => {
 
   it('담은 구조가 없는 옛 템플릿을 열어도 같은 장비 여러 개가 그대로 있다', async () => {
     await openTemplate();
-    await app.press('장비 선택', -1);
     expect(app.has('담은 장비 3개 · 2.8kg')).toBe(true);
   });
 

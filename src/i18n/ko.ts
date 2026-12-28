@@ -1,7 +1,7 @@
 export default {
   common: {
     cancel: '취소',
-    delete: '삭제',
+    delete: '지우기',
     save: '저장',
     error: '오류',
     confirm: '확인',
@@ -49,6 +49,8 @@ export default {
     weather: '최저 {{min}}°, 최고 {{max}}°, {{description}}',
     later: '그다음',
     past: '다녀온 캠핑',
+    seeAll: '모두 보기',
+    bringList: '목록 가져오기',
     again: '이대로 다시',
     gearSummary: '{{count}}개 {{weight}}',
     noGear: '장비 아직 없음',
@@ -121,8 +123,19 @@ export default {
     fromTemplate: '템플릿, {{count}}개 {{weight}}',
     empty: '빈 목록',
     emptyNote: '장비를 하나씩 고르기',
+    browse: '지난 캠핑과 템플릿 더 보기',
     create: '{{count}}개로 짐 목록 만들기',
     createEmpty: '빈 목록으로 만들기',
+  },
+  pastTrips: {
+    title: '지난 캠핑과 템플릿',
+    past: '지난 캠핑',
+    noPast: '아직 다녀온 캠핑이 없습니다.',
+    templates: '템플릿',
+    noTemplates: '자주 챙기는 장비를 템플릿으로 묶어 두면 짐 목록을 바로 만들 수 있습니다.',
+    editGear: '장비 고치기',
+    rename: '이름 바꾸기',
+    newTemplate: '새 템플릿 만들기',
   },
   gear: {
     gearList: '장비 목록',

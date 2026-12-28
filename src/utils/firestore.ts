@@ -52,6 +52,8 @@ const templateToDb = (template: GearTemplate) => ({
 const templateFromDb = (key: string, data: any): GearTemplate => ({
   ...data,
   id: key,
+  // 빈 배열은 DB 에 남지 않는다
+  gearIds: data.gearIds || [],
   createdAt: new Date(data.createdAt),
   updatedAt: new Date(data.updatedAt),
 });
@@ -207,14 +209,6 @@ export const firestoreService = {
   // ----- Templates -----
   saveTemplate: async (userId: string, template: GearTemplate): Promise<void> => {
     await getUserRef(userId, `templates/${template.id}`).set(templateToDb(template));
-  },
-
-  saveTemplates: async (userId: string, templates: GearTemplate[]): Promise<void> => {
-    const updates: Record<string, any> = {};
-    templates.forEach(template => {
-      updates[template.id] = templateToDb(template);
-    });
-    await getUserRef(userId, 'templates').update(updates);
   },
 
   deleteTemplate: async (userId: string, templateId: string): Promise<void> => {

@@ -23,13 +23,23 @@ interface TripScreenProps {
   onChange: (change: (plan: Plan) => Plan) => void;
   onPack: () => void;
   onChooseGear: () => void;
+  onBringList?: () => void;
   onEdit: () => void;
   onDelete: () => void;
   onBack: () => void;
 }
 
 /** 캠핑 하나의 날짜, 장소, 짐, 날씨, 메모, 사진을 모아 보는 화면 */
-const TripScreen: React.FC<TripScreenProps> = ({ plan, onChange, onPack, onChooseGear, onEdit, onDelete, onBack }) => {
+const TripScreen: React.FC<TripScreenProps> = ({
+  plan,
+  onChange,
+  onPack,
+  onChooseGear,
+  onBringList,
+  onEdit,
+  onDelete,
+  onBack,
+}) => {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const { showConfirm } = useDialog();
@@ -89,7 +99,7 @@ const TripScreen: React.FC<TripScreenProps> = ({ plan, onChange, onPack, onChoos
         )}
 
         <View style={styles.card}>
-          <PackingCard items={plan.items} onChooseGear={onChooseGear} />
+          <PackingCard items={plan.items} onChooseGear={onChooseGear} onBringList={onBringList} />
         </View>
 
         {location && (

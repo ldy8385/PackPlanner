@@ -23,6 +23,8 @@ import PackingScreen from './src/screens/PackingScreen';
 import GearSelectScreen from './src/screens/GearSelectScreen';
 import GearScreen from './src/screens/GearScreen';
 import TripFormScreen from './src/screens/TripFormScreen';
+import PastTripsScreen from './src/screens/PastTripsScreen';
+import CreateTemplateScreen from './src/screens/CreateTemplateScreen';
 import CreateGearScreen from './src/screens/CreateGearScreen';
 import MyPageScreen from './src/screens/MyPageScreen';
 import AdBanner from './src/components/AdBanner';
@@ -35,7 +37,10 @@ import { AuthProvider, useAuth } from './src/contexts/AuthContext';
 import { useBackHandler } from './src/hooks/useBackHandler';
 import { DialogProvider, useDialog } from './src/contexts/DialogContext';
 import { firestoreService, getPhotoUrls } from './src/utils/firestore';
+import { PackingSource } from './src/utils/packingSources';
+import { splitTrips } from './src/utils/trips';
 import {
+  addMissingItems,
   getAllGearIdsFromPlanItems,
   hydratePlanItemGears,
   restorePlanItemHierarchy,
@@ -129,6 +134,9 @@ const darkTheme = {
 type Route =
   | { name: 'trip' | 'pack' | 'chooseGear' | 'editTrip'; planId: string }
   | { name: 'newTrip'; repeating?: Plan }
+  | { name: 'pastTrips'; onPick?: (source: PackingSource) => void }
+  | { name: 'editTemplate'; template?: GearTemplate }
+  | { name: 'templateGear'; template: GearTemplate }
   | { name: 'editGear'; gear?: Gear }
   | { name: 'mypage' };
 
@@ -363,12 +371,14 @@ const AppContent = () => {
     });
   };
 
-  // Templates 업데이트 및 저장
-  const handleUpdateTemplates = (newTemplates: GearTemplate[]) => {
-    setTemplates(newTemplates);
+  // 템플릿을 새로 만들거나 고친다
+  const handleSaveTemplate = (template: GearTemplate) => {
+    const isNew = !templates.some(saved => saved.id === template.id);
+    setTemplates(isNew ? [...templates, template] : templates.map(saved => (saved.id === template.id ? template : saved)));
     if (user) {
-      saveInBackground(firestoreService.saveTemplates(user.uid, newTemplates));
+      saveInBackground(firestoreService.saveTemplate(user.uid, template));
     }
+    goBack();
   };
 
   const handleDeleteTemplate = (templateId: string) => {
@@ -500,14 +510,31 @@ const AppContent = () => {
     );
   };
 
+  const canBringList = templates.length > 0 || splitTrips(plans).past.some(p => p.items.length > 0);
+  // 지난 캠핑이나 템플릿에서 고른 짐을 캠핑에 넣고 그 캠핑을 연다
+  const bringList = ({ id }: Plan) =>
+    open({
+      name: 'pastTrips',
+      onPick: source => {
+        changePlan(id, plan => ({ ...plan, items: addMissingItems(plan.items, source.items, gears) }));
+        setRoutes([{ name: 'trip', planId: id }]);
+      },
+    });
+
+  const browseSources = (onPick: (source: PackingSource) => void) =>
+    open({
+      name: 'pastTrips',
+      onPick: source => {
+        onPick(source);
+        goBack();
+      },
+    });
+
   const renderTab = () => {
     if (activeTab === 'gear') {
       return (
         <GearScreen
           gears={gears}
-          templates={templates}
-          onUpdateTemplates={handleUpdateTemplates}
-          onDeleteTemplate={handleDeleteTemplate}
           onEditGear={gear => open({ name: 'editGear', gear })}
         />
       );
@@ -520,6 +547,9 @@ const AppContent = () => {
         onChooseGear={plan => open({ name: 'chooseGear', planId: plan.id })}
         onCreate={() => open({ name: 'newTrip' })}
         onRepeat={plan => open({ name: 'newTrip', repeating: plan })}
+        onBringList={canBringList ? bringList : undefined}
+        hasTemplates={templates.length > 0}
+        onShowPast={() => open({ name: 'pastTrips' })}
         onShowGears={() => setActiveTab('gear')}
         onOpenMyPage={() => open({ name: 'mypage' })}
       />
@@ -544,7 +574,43 @@ const AppContent = () => {
             plans={plans}
             templates={templates}
             gears={gears}
+            onBrowse={browseSources}
             onSave={handleCreatePlan}
+            onCancel={goBack}
+          />
+        );
+      case 'pastTrips':
+        return (
+          <PastTripsScreen
+            plans={plans}
+            templates={templates}
+            gears={gears}
+            onPick={route.onPick}
+            onOpenTrip={plan => open({ name: 'trip', planId: plan.id })}
+            onEditTemplateGear={template => open({ name: 'templateGear', template })}
+            onEditTemplate={template => open({ name: 'editTemplate', template })}
+            onDeleteTemplate={handleDeleteTemplate}
+            onBack={goBack}
+          />
+        );
+      case 'editTemplate':
+        return (
+          <CreateTemplateScreen
+            gears={gears}
+            editingTemplate={route.template}
+            onSave={handleSaveTemplate}
+            onCancel={goBack}
+          />
+        );
+      case 'templateGear':
+        return (
+          <GearSelectScreen
+            gears={gears}
+            selectedItems={route.template.items}
+            selectedGearIds={route.template.gearIds}
+            onSave={(gearIds, items) =>
+              handleSaveTemplate({ ...route.template, gearIds, items, updatedAt: new Date() })
+            }
             onCancel={goBack}
           />
         );
@@ -570,6 +636,7 @@ const AppContent = () => {
             onChange={change => changePlan(plan.id, change)}
             onPack={() => open({ name: 'pack', planId: plan.id })}
             onChooseGear={() => open({ name: 'chooseGear', planId: plan.id })}
+            onBringList={canBringList ? () => bringList(plan) : undefined}
             onEdit={() => open({ name: 'editTrip', planId: plan.id })}
             onDelete={() => {
               goBack();
@@ -607,6 +674,7 @@ const AppContent = () => {
             plans={plans}
             templates={templates}
             gears={gears}
+            onBrowse={browseSources}
             onSave={handleUpdatePlan}
             onCancel={goBack}
           />

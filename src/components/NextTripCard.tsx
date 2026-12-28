@@ -16,10 +16,11 @@ interface NextTripCardProps {
   onOpen: () => void;
   onPack: () => void;
   onChooseGear: () => void;
+  onBringList?: () => void;
 }
 
 /** 첫 화면 맨 위의 카드. 다음 캠핑까지 남은 날과 남은 짐을 보여 준다. */
-const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onChooseGear }) => {
+const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onChooseGear, onBringList }) => {
   const { colors, dark } = useTheme();
   const { t, i18n } = useTranslation();
   const { days } = useWeather(plan);
@@ -28,6 +29,12 @@ const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onCho
   const { total, checked } = countAllItems(plan.items);
   const left = splitForPacking(plan.items).left.flat().map(({ item }) => item.gear.name);
   const names = left.slice(0, NAMES_SHOWN).join(', ');
+  const [icon, label, onPress]: [string, string, () => void] =
+    total > 0
+      ? ['bag-personal-outline', 'pack.start', onPack]
+      : onBringList
+      ? ['history', 'camp.bringList', onBringList]
+      : ['pencil-outline', 'pack.chooseGear', onChooseGear];
   const cardColor = dark ? colors.primaryContainer : colors.primary;
 
   return (
@@ -82,14 +89,14 @@ const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onCho
 
       <Button
         mode="contained"
-        icon={total > 0 ? 'bag-personal-outline' : 'pencil-outline'}
+        icon={icon}
         buttonColor="#FFFFFF"
         textColor={cardColor}
         style={styles.button}
         contentStyle={styles.buttonContent}
         labelStyle={styles.buttonLabel}
-        onPress={total > 0 ? onPack : onChooseGear}>
-        {t(total > 0 ? 'pack.start' : 'pack.chooseGear')}
+        onPress={onPress}>
+        {t(label)}
       </Button>
     </TouchableOpacity>
   );

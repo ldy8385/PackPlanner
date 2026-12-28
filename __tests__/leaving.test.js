@@ -3,7 +3,6 @@ import { useSeededApp } from '../jest/seededApp';
 const screens = useSeededApp();
 let app;
 const openGears = async () => { app = await screens.openGears(); };
-const openTemplate = async () => { app = await screens.openTemplate(); };
 const openPlan = async () => { app = await screens.openPlan(); };
 const LEAVE = '저장하지 않고 나갈까요?';
 
@@ -58,20 +57,21 @@ describe('저장하지 않은 내용', () => {
 });
 
 describe('휴대폰 뒤로 가기', () => {
-  it('템플릿 수정에서 템플릿 목록으로 돌아간다', async () => {
-    await openTemplate();
+  it('템플릿의 짐 담기에서 템플릿 목록으로 돌아간다', async () => {
+    app = await screens.openTemplate();
+    expect(app.has('짐 담기')).toBe(true);
     await app.back();
-    expect(app.has('템플릿 수정')).toBe(false);
+    expect(app.has('짐 담기')).toBe(false);
     expect(app.has('tpl-1')).toBe(true);
   });
 
-  it('템플릿의 장비 선택에서 템플릿 수정으로 돌아간다', async () => {
-    await openTemplate();
+  it('새 템플릿의 짐 담기에서 새 템플릿으로 돌아간다', async () => {
+    app = await screens.open('지난 캠핑과 템플릿', '새 템플릿 만들기');
     await app.press('장비 선택', -1);
     expect(app.has('짐 담기')).toBe(true);
     await app.back();
     expect(app.has('짐 담기')).toBe(false);
-    expect(app.has('템플릿 수정')).toBe(true);
+    expect(app.has('장비 선택')).toBe(true);
   });
 
   it('약관에서 마이페이지로 돌아가고, 한 번 더 누르면 첫 화면이다', async () => {

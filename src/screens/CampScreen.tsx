@@ -10,6 +10,8 @@ import { formatDateRange } from '../utils/date';
 import { countAllItems, formatWeight } from '../utils/gearHierarchy';
 import { splitTrips } from '../utils/trips';
 
+const PAST_SHOWN = 3;
+
 interface CampScreenProps {
   plans: Plan[];
   onOpenTrip: (plan: Plan) => void;
@@ -17,6 +19,10 @@ interface CampScreenProps {
   onChooseGear: (plan: Plan) => void;
   onCreate: () => void;
   onRepeat: (plan: Plan) => void;
+  /** 가져올 지난 캠핑이나 템플릿이 있을 때만 준다 */
+  onBringList?: (plan: Plan) => void;
+  hasTemplates: boolean;
+  onShowPast: () => void;
   onShowGears: () => void;
   onOpenMyPage: () => void;
 }
@@ -29,6 +35,9 @@ const CampScreen: React.FC<CampScreenProps> = ({
   onChooseGear,
   onCreate,
   onRepeat,
+  onBringList,
+  hasTemplates,
+  onShowPast,
   onShowGears,
   onOpenMyPage,
 }) => {
@@ -44,12 +53,19 @@ const CampScreen: React.FC<CampScreenProps> = ({
     ].join(', ');
   };
 
-  const renderTrips = (title: string, trips: Plan[], renderAction?: (plan: Plan) => ReactNode) =>
+  const renderTrips = (title: string, trips: Plan[], renderAction: (plan: Plan) => ReactNode, onSeeAll?: () => void) =>
     trips.length > 0 && (
       <View style={styles.section}>
-        <Text variant="titleMedium" style={[styles.bold, { color: colors.onSurface }]}>
-          {title}
-        </Text>
+        <View style={styles.sectionHeader}>
+          <Text variant="titleMedium" style={[styles.bold, { color: colors.onSurface }]}>
+            {title}
+          </Text>
+          {onSeeAll && (
+            <Button mode="text" compact onPress={onSeeAll}>
+              {t('camp.seeAll')}
+            </Button>
+          )}
+        </View>
         {trips.map(plan => (
           <TouchableOpacity
             key={plan.id}
@@ -65,7 +81,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
                 {describe(plan)}
               </Text>
             </View>
-            {renderAction?.(plan)}
+            {renderAction(plan)}
           </TouchableOpacity>
         ))}
       </View>
@@ -94,6 +110,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
             onOpen={() => onOpenTrip(next)}
             onPack={() => onPack(next)}
             onChooseGear={() => onChooseGear(next)}
+            onBringList={onBringList && (() => onBringList(next))}
           />
         ) : (
           <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
@@ -134,10 +151,27 @@ const CampScreen: React.FC<CampScreenProps> = ({
           </View>
         )}
 
-        {renderTrips(t('camp.later'), later)}
+        {renderTrips(
+          t('camp.later'),
+          later,
+          plan =>
+            plan.items.length === 0 &&
+            onBringList && (
+              <Button
+                mode="contained-tonal"
+                compact
+                buttonColor={colors.primaryContainer}
+                textColor={colors.onPrimaryContainer}
+                style={styles.pill}
+                contentStyle={styles.pillContent}
+                onPress={() => onBringList(plan)}>
+                {t('camp.bringList')}
+              </Button>
+            ),
+        )}
         {renderTrips(
           t('camp.past'),
-          past,
+          past.slice(0, PAST_SHOWN),
           plan =>
             plan.items.length > 0 && (
               <Button
@@ -151,6 +185,12 @@ const CampScreen: React.FC<CampScreenProps> = ({
                 {t('camp.again')}
               </Button>
             ),
+          onShowPast,
+        )}
+        {past.length === 0 && hasTemplates && (
+          <Button mode="text" style={styles.templates} onPress={onShowPast}>
+            {t('pastTrips.title')}
+          </Button>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -173,7 +213,9 @@ const styles = StyleSheet.create({
   gearNote: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, padding: 14, marginTop: 20 },
   pill: { borderRadius: 22 },
   pillContent: { height: 42, paddingHorizontal: 4 },
-  section: { marginTop: 28 },
+  section: { marginTop: 24 },
+  sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 40 },
+  templates: { alignSelf: 'flex-start', marginTop: 16, marginLeft: -12 },
   row: { flexDirection: 'row', alignItems: 'center', borderBottomWidth: 1, paddingVertical: 14 },
   rowText: { flex: 1 },
 });

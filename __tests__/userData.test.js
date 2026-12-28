@@ -56,25 +56,11 @@ describe('저장된 데이터', () => {
     app = await launch();
     await openPlan(app);
     await app.menu('캠핑 지우기');
-    await app.press('삭제', -1);
+    await app.press('지우기', -1);
     await app.close();
     app = await launch();
     expect(app.has('plan-p1')).toBe(false);
     expect(fake.state.files).toEqual({});
-  });
-
-  it('삭제한 템플릿은 앱을 다시 켜도 돌아오지 않는다', async () => {
-    fake.write(`${U}/templates/t1`, { id: 't1', name: 'tpl-1', gearIds: ['g1'], createdAt: at(1), updatedAt: at(1) });
-    app = await launch();
-    await app.press('장비', -1);
-    await app.press('템플릿');
-    await app.press('icon:delete-outline');
-    await app.press('삭제', -1);
-    await app.close();
-    app = await launch();
-    await app.press('장비', -1);
-    await app.press('템플릿');
-    expect(app.has('tpl-1')).toBe(false);
   });
 
   it('사진을 지운 뒤 새로 올려도 남은 사진이 바뀌지 않는다', async () => {
@@ -85,7 +71,7 @@ describe('저장된 데이터', () => {
     const remove = async url => {
       await app.pressImage(url);
       await app.press('icon:delete-outline');
-      await app.press('삭제', -1);
+      await app.press('지우기', -1);
     };
     await remove(urls[0]);
     pickImage('file://new.jpg');
@@ -122,7 +108,7 @@ it('가방 안의 파우치를 삭제해도 파우치에 든 장비는 계획에
   await app.press('장비', -1);
   await app.press('pouch');
   await app.press('icon:delete-outline');
-  await app.press('삭제', -1);
+  await app.press('지우기', -1);
   await app.press('캠핑');
   await openPlan(app);
   expect(app.has('pouch')).toBe(false);

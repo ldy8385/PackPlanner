@@ -25,6 +25,8 @@ interface TripFormScreenProps {
   plans: Plan[];
   templates: GearTemplate[];
   gears: Gear[];
+  /** 지난 캠핑과 템플릿을 모두 펼쳐 놓고 하나를 고르게 한다 */
+  onBrowse: (onPick: (source: PackingSource) => void) => void;
   onSave: (plan: Plan) => void;
   onCancel: () => void;
 }
@@ -36,6 +38,7 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
   plans,
   templates,
   gears,
+  onBrowse,
   onSave,
   onCancel,
 }) => {
@@ -236,6 +239,9 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
               selected={selected === 'empty'}
               onPress={() => setChosen('empty')}
             />
+            <Button mode="text" compact style={styles.browse} onPress={() => onBrowse(setChosen)}>
+              {t('tripForm.browse')}
+            </Button>
           </>
         )}
       </ScrollView>
@@ -294,6 +300,7 @@ const styles = StyleSheet.create({
   autoName: { flexDirection: 'row', alignItems: 'center', minHeight: 44 },
   autoNameText: { flex: 1 },
   question: { fontWeight: '700', marginTop: 16, marginBottom: 12 },
+  browse: { alignSelf: 'flex-start' },
   footer: { paddingHorizontal: 20, paddingVertical: 12 },
   button: { borderRadius: 14 },
   buttonContent: { height: 54 },

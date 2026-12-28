@@ -8,10 +8,12 @@ import { countAllItems, formatWeight } from '../utils/gearHierarchy';
 interface PackingCardProps {
   items: PlanItem[];
   onChooseGear: () => void;
+  /** 지난 캠핑이나 템플릿이 있을 때만 준다. 짐이 비어 있으면 이 단추를 먼저 보여 준다. */
+  onBringList?: () => void;
 }
 
 /** 캠핑 상세에서 짐이 얼마나 남았는지 보여 주는 카드 */
-const PackingCard: React.FC<PackingCardProps> = ({ items, onChooseGear }) => {
+const PackingCard: React.FC<PackingCardProps> = ({ items, onChooseGear, onBringList }) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
   const { total, checked, weight } = countAllItems(items);
@@ -39,6 +41,16 @@ const PackingCard: React.FC<PackingCardProps> = ({ items, onChooseGear }) => {
           color={colors.secondary}
           style={[styles.progress, { backgroundColor: colors.outlineVariant }]}
         />
+      )}
+      {total === 0 && onBringList && (
+        <Button
+          mode="contained"
+          icon="history"
+          style={styles.button}
+          contentStyle={styles.buttonContent}
+          onPress={onBringList}>
+          {t('camp.bringList')}
+        </Button>
       )}
       <Button
         mode="contained-tonal"

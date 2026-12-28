@@ -15,7 +15,7 @@ describe('장비 삭제', () => {
     await app.press('취소', -1);
     expect(app.has('장비 수정')).toBe(true);
     await app.press('icon:delete-outline');
-    await app.press('삭제', -1);
+    await app.press('지우기', -1);
     expect(fake.read(`${U}/gears/g2`)).toBeFalsy();
     expect(app.has('장비 수정')).toBe(false);
   });
@@ -39,10 +39,9 @@ describe('무게', () => {
   });
 
   it('템플릿은 담은 개수만큼 더한다', async () => {
-    await openGears();
-    await app.press('템플릿');
-    expect(app.has('2.8kg')).toBe(true);
+    app = await screens.open('지난 캠핑과 템플릿');
+    expect(app.has('3개 2.8kg')).toBe(true);
     await app.press('tpl-1');
-    expect(app.has('2.8kg')).toBe(true);
+    expect(app.has('담은 장비 3개 · 2.8kg')).toBe(true);
   });
 });

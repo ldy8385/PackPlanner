@@ -7,44 +7,30 @@ import {
   ScrollView,
 } from 'react-native';
 import FastImage from 'react-native-fast-image';
-import { Text, Chip, Surface, IconButton, Divider, useTheme } from 'react-native-paper';
+import { Text, Chip, Surface, Divider, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { useDialog } from '../contexts/DialogContext';
-import { Gear, GearCategory, GearTemplate } from '../types';
+import { Gear, GearCategory } from '../types';
 import { gearCategories, getManufacturerName } from '../data/mockData';
-import { getCategoryIcon, formatWeight, getTemplateWeight, getTotalGearWeight } from '../utils/gearHierarchy';
-import CreateTemplateScreen from './CreateTemplateScreen';
+import { getCategoryIcon, formatWeight, getTotalGearWeight } from '../utils/gearHierarchy';
 
 interface GearScreenProps {
   gears: Gear[];
-  templates: GearTemplate[];
-  onUpdateTemplates: (templates: GearTemplate[]) => void;
-  onDeleteTemplate: (templateId: string) => void;
   onEditGear: (gear: Gear) => void;
 }
 
 const GearScreen: React.FC<GearScreenProps> = ({
   gears,
-  templates,
-  onUpdateTemplates,
-  onDeleteTemplate,
   onEditGear,
 }) => {
   const theme = useTheme();
   const { t, i18n } = useTranslation();
-  const { showConfirm } = useDialog();
-  const [activeTab, setActiveTab] = useState<'gears' | 'templates'>('gears');
   const [selectedCategory, setSelectedCategory] = useState<GearCategory | null>(
     null,
   );
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [selectedManufacturers, setSelectedManufacturers] = useState<string[]>(
     [],
-  );
-  const [showCreateTemplate, setShowCreateTemplate] = useState(false);
-  const [editingTemplate, setEditingTemplate] = useState<GearTemplate | null>(
-    null,
   );
 
   const allTags = useMemo(() => {
@@ -176,58 +162,9 @@ const GearScreen: React.FC<GearScreenProps> = ({
   return (
 
     <SafeView style={[styles.container, { backgroundColor: theme.colors.background }]}>
-      {/* Top Tabs */}
-      <Surface style={[styles.tabHeader, { backgroundColor: theme.colors.surface }]} elevation={0}>
-        <View style={[styles.tabContainer, { backgroundColor: theme.colors.surfaceVariant }]}>
-          <TouchableOpacity
-            style={[
-              styles.tab,
-              activeTab === 'gears' && { backgroundColor: theme.colors.primary },
-            ]}
-            onPress={() => setActiveTab('gears')}
-            activeOpacity={0.8}>
-            <Icon
-              name="briefcase-outline"
-              size={18}
-              color={activeTab === 'gears' ? theme.colors.onPrimary : theme.colors.onSurfaceVariant}
-              style={{ marginRight: 6 }}
-            />
-            <Text
-              variant="bodyMedium"
-              style={{
-                color: activeTab === 'gears' ? theme.colors.onPrimary : theme.colors.onSurfaceVariant,
-                fontWeight: '600',
-              }}>
-              {t('gear.gearList')}
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[
-              styles.tab,
-              activeTab === 'templates' && { backgroundColor: theme.colors.primary },
-            ]}
-            onPress={() => setActiveTab('templates')}
-            activeOpacity={0.8}>
-            <Icon
-              name="clipboard-list-outline"
-              size={18}
-              color={activeTab === 'templates' ? theme.colors.onPrimary : theme.colors.onSurfaceVariant}
-              style={{ marginRight: 6 }}
-            />
-            <Text
-              variant="bodyMedium"
-              style={{
-                color: activeTab === 'templates' ? theme.colors.onPrimary : theme.colors.onSurfaceVariant,
-                fontWeight: '600',
-              }}>
-              {t('gear.templates')}
-            </Text>
-          </TouchableOpacity>
-        </View>
-      </Surface>
-
-      {activeTab === 'gears' ? (
-        <>
+      <Text variant="headlineMedium" style={[styles.title, { color: theme.colors.onSurface }]}>
+        {t('tabs.gear')}
+      </Text>
           {/* Filters */}
           <View style={[styles.fixedHeader, { backgroundColor: theme.colors.background }]}>
             <ScrollView
@@ -348,136 +285,6 @@ const GearScreen: React.FC<GearScreenProps> = ({
               </View>
             )}
           </ScrollView>
-        </>
-      ) : showCreateTemplate ? (
-        <CreateTemplateScreen
-          gears={gears}
-          editingTemplate={editingTemplate}
-          onSave={template => {
-            if (editingTemplate) {
-              const updatedTemplates = templates.map(t =>
-                t.id === template.id ? template : t,
-              );
-              onUpdateTemplates(updatedTemplates);
-            } else {
-              onUpdateTemplates([...templates, template]);
-            }
-            setShowCreateTemplate(false);
-            setEditingTemplate(null);
-          }}
-          onCancel={() => {
-            setShowCreateTemplate(false);
-            setEditingTemplate(null);
-          }}
-        />
-      ) : (
-        <View style={styles.container}>
-          <ScrollView
-            style={styles.listContainer}
-            contentContainerStyle={{ paddingBottom: 100 }}
-            showsVerticalScrollIndicator={false}>
-            {templates.length === 0 ? (
-              <View style={styles.emptyState}>
-                <Icon name="playlist-plus" size={48} color={theme.colors.outlineVariant} />
-                <Text variant="titleMedium" style={{ marginTop: 16, color: theme.colors.onSurface }}>{t('gear.noTemplates')}</Text>
-                <Text variant="bodyMedium" style={{ color: theme.colors.outline }}>{t('gear.createTemplatesHint')}</Text>
-              </View>
-            ) : (
-              templates.map(template => {
-                const tWeight = getTemplateWeight(template.gearIds, gears);
-
-                return (
-                  <Surface key={template.id} style={[styles.templateCard, { backgroundColor: theme.colors.surface }]} elevation={0}>
-                    <TouchableOpacity
-                      style={{ padding: 16 }}
-                      onPress={() => {
-                        setEditingTemplate(template);
-                        setShowCreateTemplate(true);
-                      }}
-                      activeOpacity={0.7}>
-                      <View style={styles.templateHeader}>
-                        <Surface style={[styles.templateIcon, { backgroundColor: theme.colors.secondaryContainer }]} elevation={0}>
-                          <Icon name="playlist-check" size={24} color={theme.colors.onSecondaryContainer} />
-                        </Surface>
-                        <View style={styles.templateInfo}>
-                          <Text variant="titleMedium" style={[styles.templateName, { color: theme.colors.onSurface }]}>
-                            {template.name}
-                          </Text>
-                          <View style={styles.templateMeta}>
-                            <View style={styles.templateStat}>
-                              <Icon
-                                name="format-list-bulleted"
-                                size={14}
-                                color={theme.colors.outline}
-                              />
-                              <Text
-                                variant="bodySmall"
-                                style={{ color: theme.colors.outline }}>
-                                {t('gear.itemsCount', { count: template.gearIds.length })}
-                              </Text>
-                            </View>
-                            <View style={styles.templateStat}>
-                              <Icon
-                                name="weight-kilogram"
-                                size={14}
-                                color={theme.colors.outline}
-                              />
-                              <Text
-                                variant="bodySmall"
-                                style={{ color: theme.colors.outline }}>
-                                {formatWeight(tWeight)}
-                              </Text>
-                            </View>
-                          </View>
-                        </View>
-                        <IconButton
-                          icon="delete-outline"
-                          size={20}
-                          iconColor={theme.colors.error}
-                          onPress={() => {
-                            showConfirm({
-                              title: t('gear.deleteTemplateTitle'),
-                              message: t('gear.deleteTemplateMessage', { name: template.name }),
-                              icon: 'delete',
-                              confirmText: t('common.delete'),
-                              cancelText: t('common.cancel'),
-                              onConfirm: () => {
-                                onDeleteTemplate(template.id);
-                              },
-                            });
-                          }}
-                        />
-                      </View>
-                      {template.description && (
-                        <>
-                          <Divider style={styles.templateDivider} />
-                          <Text
-                            variant="bodySmall"
-                            style={{ color: theme.colors.onSurfaceVariant }}>
-                            {template.description}
-                          </Text>
-                        </>
-                      )}
-                    </TouchableOpacity>
-                  </Surface>
-                );
-              })
-            )}
-          </ScrollView>
-
-          <Surface style={[styles.fab, { backgroundColor: theme.colors.primary, borderRadius: 16 }]} elevation={4}>
-            <TouchableOpacity
-              style={styles.fabTouchable}
-              onPress={() => {
-                setEditingTemplate(null);
-                setShowCreateTemplate(true);
-              }}
-              activeOpacity={0.8}>
-              <Icon name="plus" size={28} color={theme.colors.onPrimary} />
-            </TouchableOpacity>
-          </Surface>
-        </View>
-      )}
     </SafeView>
   );
 };
@@ -485,25 +292,9 @@ const GearScreen: React.FC<GearScreenProps> = ({
 const SafeView = SafeAreaView;
 
 const styles = StyleSheet.create({
+  title: { fontWeight: '700', paddingHorizontal: 20, paddingTop: 12, paddingBottom: 12 },
   container: {
     flex: 1,
-  },
-  tabHeader: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  tabContainer: {
-    flexDirection: 'row',
-    borderRadius: 14,
-    padding: 4,
-  },
-  tab: {
-    flex: 1,
-    flexDirection: 'row',
-    paddingVertical: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderRadius: 11,
   },
   fixedHeader: {
     zIndex: 1,
@@ -513,10 +304,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
   },
   tagFilterSection: {
-    maxHeight: 60,
-    borderBottomWidth: 1,
-  },
-  manufacturerFilterSection: {
     maxHeight: 60,
     borderBottomWidth: 1,
   },
@@ -551,9 +338,6 @@ const styles = StyleSheet.create({
   listContainer: {
     flex: 1,
     padding: 16,
-  },
-  listFooter: {
-    height: 80,
   },
   gearCard: {
     borderRadius: 20,
@@ -626,58 +410,7 @@ const styles = StyleSheet.create({
   descriptionDivider: {
     marginVertical: 12,
   },
-  deleteGearButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 12,
-    borderTopWidth: 1,
-    gap: 6,
-  },
   // Template Styles
-  templateCard: {
-    borderRadius: 20,
-    marginBottom: 12,
-    overflow: 'hidden',
-  },
-  templateHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  templateIcon: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 16,
-  },
-  templateInfo: {
-    flex: 1,
-  },
-  templateName: {
-    fontWeight: '600',
-    marginBottom: 6,
-  },
-  templateMeta: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    flexWrap: 'wrap',
-  },
-  templateCategoryBadge: {
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  templateStat: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  templateDivider: {
-    marginVertical: 12,
-  },
   // Empty State
   emptyState: {
     alignItems: 'center',
@@ -686,21 +419,6 @@ const styles = StyleSheet.create({
     marginTop: 20,
   },
   // FAB
-  fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 20,
-    width: 56,
-    height: 56,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  fabTouchable: {
-    width: 56,
-    height: 56,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
 });
 
 export default GearScreen;

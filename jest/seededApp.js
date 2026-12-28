@@ -54,13 +54,7 @@ export const useSeededApp = () => {
       await app.press('장비', -1);
       return app;
     },
-    openTemplate: async () => {
-      await open();
-      await app.press('장비', -1);
-      await app.press('템플릿');
-      await app.press('tpl-1');
-      return app;
-    },
+    openTemplate: () => open('지난 캠핑과 템플릿', 'tpl-1'),
     openPlan: () => open('plan-p1'),
     openPack: () => open('짐 싸기'),
   };
