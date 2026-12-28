@@ -1109,6 +1109,18 @@ const catalog: { [brand: string]: Row[] } = {
     ['L.W. 로거 프레임 팩', 'L.W. Logger Frame Pack', BAG, 1150],
     ['로거 플랜팅 팩', 'Logger Planting Pack', BAG, 1740],
     ['드라이 앵글러 팩 25L', 'Dry Angler Pack 25L', BAG],
+    ['다운 캠프 부티', 'Down Camp Shoes', BOOTY, 132],
+    ['다운 캠프 부티 하이컷', 'Down Camp Shoes L (High Cut)', BOOTY, 178],
+    ['엑셀로프트 캠프 부티', 'Exceloft Camp Shoes', BOOTY, 144],
+    ['엑셀로프트 캠프 부티 하이컷', 'Exceloft Camp Shoes L (High Cut)', BOOTY, 149],
+    ['클리마플러스 100 캠프 슈즈', 'Climaplus 100 Camp Shoes', BOOTY, 100],
+    ['다운 부티 2', 'Down Foot Warmers', BOOTY, 152],
+    ['엑셀로프트 부티 2', 'Exceloft Foot Warmers', BOOTY, 233],
+    ['드라이텍 다운 부티', 'Dry-Tec Down Foot Warmers', BOOTY, 230],
+    ['윈드스토퍼 다운 풋 워머 (구형)', 'Windstopper Down Foot Warmers (Old)', BOOTY, 235],
+    ['다운 풋 워머 (구형)', 'Down Foot Warmers (Old)', BOOTY, 142],
+    ['엑셀로프트 풋 워머 (구형)', 'Exceloft Foot Warmers (Old)', BOOTY, 245],
+    ['텐트 슈즈 커버', 'Tent Shoe Covers', BOOTY, 135],
   ],
 
   // backcountry.co.kr
@@ -1259,6 +1271,9 @@ const catalog: { [brand: string]: Row[] } = {
     ['템파토치 온도계', 'Tempa Torch Thermometer', ACCESSORIES, 42],
     ['템파브라이트 온도계', 'Tempa Bright Thermometer', ACCESSORIES, 39],
     ['루마게이지 온도계', 'Luma Gauge Thermometer', ACCESSORIES, 10],
+    ['네버마인드 더블부티 S', 'Nevermind Double Bootie S', BOOTY, 349],
+    ['네버마인드 더블부티 M', 'Nevermind Double Bootie M', BOOTY, 381],
+    ['네버마인드 더블부티 L', 'Nevermind Double Bootie L', BOOTY, 420],
   ],
 
   // durstongear.com (텐트 + 주머니 + DAC 팩 8개 92g. 프로 모델은 팩이 별매지만 더했다)
@@ -1349,6 +1364,9 @@ const catalog: { [brand: string]: Row[] } = {
     ['아크 프로 50L', 'Arc Pro 50L', BAG, 611],
     ['아크 프로 60L', 'Arc Pro 60L', BAG, 628],
     ['아크 프로 70L', 'Arc Pro 70L', BAG, 645],
+    ['다운 부티 S', 'Down Booties S', BOOTY, 40],
+    ['다운 부티 M', 'Down Booties M', BOOTY, 44],
+    ['다운 부티 L', 'Down Booties L', BOOTY, 48],
   ],
 
   // mysteryranch.co.kr
@@ -1613,6 +1631,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['울트라라이트 3 300 XL', 'Ultralight III 300 XL', SLEEPING_BAG],
     ['울트라라이트 3 500 L', 'Ultralight III 500 L', SLEEPING_BAG],
     ['울트라라이트 3 500 XL', 'Ultralight III 500 XL', SLEEPING_BAG],
+    ['가이드 프로 II 다운 부티', 'Guide Pro II Down Booties', BOOTY],
   ],
 
   // nitecorestore.com
@@ -1742,6 +1761,8 @@ const catalog: { [brand: string]: Row[] } = {
     ['마더구스 스트레치 630', 'Mother Goose Stretch 630', SLEEPING_BAG, 950],
     ['마더구스 스트레치 820', 'Mother Goose Stretch 820', SLEEPING_BAG, 1200],
     ['웜이스트 500', 'Warmest 500', SLEEPING_BAG],
+    ['웜이스트 다운 부티', 'Warmest Down Bootee', BOOTY, 280],
+    ['웜이스트 다운 부티 플러스', 'Warmest Down Bootee Plus', BOOTY, 300],
   ],
 
   // featherdown.co.kr
@@ -1847,6 +1868,9 @@ const catalog: { [brand: string]: Row[] } = {
     ['라이너 와이드', 'Liner Wide', SLEEPING_BAG, 72],
     ['실크 라이너 머미', 'Liner Silk Mummy', SLEEPING_BAG, 145],
     ['실크 라이너 와이드', 'Liner Silk Wide', SLEEPING_BAG, 125],
+    ['커버 부츠 M', 'Cover Boots M', BOOTY, 44],
+    ['프로텍션 부츠 M', 'Protection Boots M', BOOTY, 90],
+    ['실드 부츠 M', 'Shield Boots M', BOOTY, 580],
   ],
 
   // patizon.com
@@ -1903,6 +1927,7 @@ const catalog: { [brand: string]: Row[] } = {
     ['라이너 L', 'Liner L', SLEEPING_BAG, 270],
     ['마이크로 라이너 S/M', 'Micro Liner S/M', SLEEPING_BAG, 117],
     ['마이크로 라이너 L', 'Micro Liner L', SLEEPING_BAG, 130],
+    ['다운 부티 M', 'Down Booties M', BOOTY, 90],
   ],
 
   // westernmountaineering.com, annapurna.co.kr
@@ -2007,6 +2032,9 @@ const catalog: { [brand: string]: Row[] } = {
     ['타이오가 라이너 테이퍼형 200cm', 'Tioga Liner Taper 6\'6"', SLEEPING_BAG, 100],
     ['핫색 VBL', 'HotSac VBL', SLEEPING_BAG, 128],
     ['클라우드레스트 필로우', 'CloudRest Pillow', PILLOW, 142],
+    ['플래시 다운 부티', 'Flash Down Booties', BOOTY, 85],
+    ['스탠다드 다운 부티', 'Standard Down Booties', BOOTY, 170],
+    ['익스페디션 부티', 'Expedition Booties', BOOTY, 227],
   ],
 
   // pajaksport.pl
@@ -2037,6 +2065,8 @@ const catalog: { [brand: string]: Row[] } = {
     ['HD3 레코 45-55L', 'HD3 Recco 45-55L', BAG, 1079],
     ['익스트림 26L', 'Extreme 26L', BAG, 765],
     ['문 부츠', 'Moon Boots', BOOTY, 225],
+    ['부츠', 'Boots', BOOTY],
+    ['스카이 슬리퍼', 'Sky Slippers', BOOTY],
   ],
 
   // 공개한 무게를 찾지 못했다
@@ -3718,6 +3748,168 @@ const catalog: { [brand: string]: Row[] } = {
     ['U자형 넥 필로우', 'U-Shaped Neck Pillow', PILLOW, 130],
     ['U자형 다운 넥 필로우', 'U-Shaped Down Neck Pillow', PILLOW, 140],
     ['럼버 서포트 필로우', 'Lumbar Support Pillow', PILLOW, 110],
+  ],
+
+  // phdesigns.co.uk
+  phd: [
+    ['웨이퍼 다운 삭스', 'Wafer Down Socks', BOOTY, 45],
+    ['미니무스 다운 삭스', 'Minimus Down Socks', BOOTY, 90],
+    ['시그마 삭스', 'Sigma Socks', BOOTY, 110],
+    ['제로 다운 삭스', 'Xero Down Socks', BOOTY, 170],
+    ['제로 다운 삭스 롱', 'Xero Down Socks (Long)', BOOTY, 330],
+    ['메라 다운 삭스', 'Mera Down Socks', BOOTY, 180],
+    ['오메가 다운 삭스', 'Omega Down Socks', BOOTY, 240],
+    ['오메가 다운 삭스 롱', 'Omega Down Socks (Long)', BOOTY, 370],
+    ['폴라 삭스', 'Polar Socks', BOOTY, 330],
+  ],
+
+  // goosefeetgear.com
+  goosefeetgear: [
+    ['다운 삭스 S (8D)', 'Down Socks S (8D)', BOOTY, 54],
+    ['다운 삭스 S (20D)', 'Down Socks S (20D)', BOOTY, 65],
+    ['다운 삭스 M (8D)', 'Down Socks M (8D)', BOOTY, 57],
+    ['다운 삭스 M (20D)', 'Down Socks M (20D)', BOOTY, 71],
+    ['다운 삭스 L (8D)', 'Down Socks L (8D)', BOOTY, 60],
+    ['다운 삭스 L (20D)', 'Down Socks L (20D)', BOOTY, 77],
+    ['방수 오버 부티 S (로빅)', 'Waterproof Over-Booties S (Robic)', BOOTY, 45],
+    ['방수 오버 부티 S (터프텍)', 'Waterproof Over-Booties S (Toughtek)', BOOTY, 125],
+    ['방수 오버 부티 M (로빅)', 'Waterproof Over-Booties M (Robic)', BOOTY, 54],
+    ['방수 오버 부티 M (터프텍)', 'Waterproof Over-Booties M (Toughtek)', BOOTY, 139],
+    ['방수 오버 부티 L (로빅)', 'Waterproof Over-Booties L (Robic)', BOOTY, 65],
+    ['방수 오버 부티 L (터프텍)', 'Waterproof Over-Booties L (Toughtek)', BOOTY, 156],
+  ],
+
+  // carinthia.eu
+  carinthia: [
+    ['윈드스토퍼 부티 M', 'Windstopper Booties M', BOOTY, 300],
+  ],
+
+  // enlightenedequipment.com
+  enlightenedequipment: [
+    ['토리드 부티', 'Torrid Booties', BOOTY, 57],
+  ],
+
+  // featheredfriends.com
+  featheredfriends: [
+    ['다운 부티 M', 'Down Booties M', BOOTY, 264],
+  ],
+
+  // outdoorvitals.com
+  outdoorvitals: [
+    ['울트라라이트 다운 부티 M', 'Ultralight Down Booties M', BOOTY, 99],
+  ],
+
+  // montane.com
+  montane: [
+    ['이카루스 헛 부츠', 'Icarus Hut Boot Style Slippers', BOOTY, 200],
+    ['이카루스 헛 슬리퍼', 'Icarus Hut Slippers', BOOTY, 160],
+    ['폴라론 다운 슬리퍼', 'Polaron Down Slipper', BOOTY, 150],
+  ],
+
+  // mountain-equipment.com
+  mountainequipment: [
+    ['슈퍼플럭스 헛 슬리퍼 L', 'Superflux Hut Slipper L', BOOTY, 250],
+  ],
+
+  // sierradesigns.com
+  sierradesigns: [
+    ['다운 부티 M', 'Down Booties M', BOOTY, 269],
+  ],
+
+  // baffin.com
+  baffin: [
+    ['쿠시 부티', 'Cush Booty', BOOTY, 313],
+  ],
+
+  // alpkit.com
+  alpkit: [
+    ['리푸지오', 'Rifugio', BOOTY, 190],
+  ],
+
+  // snugpak.com
+  snugpak: [
+    ['인슐레이티드 텐트 부츠 M', 'Insulated Tent Boots M', BOOTY, 280],
+    ['인슐레이티드 엘리트 텐트 부츠 M', 'Insulated Elite Tent Boots M', BOOTY, 230],
+  ],
+
+  // nordisk.eu
+  nordisk: [
+    ['모스 다운 슬리퍼 S', 'Mos Down Slippers S', BOOTY, 200],
+    ['모스 다운 슬리퍼 M', 'Mos Down Slippers M', BOOTY, 220],
+    ['모스 다운 슬리퍼 L', 'Mos Down Slippers L', BOOTY, 230],
+    ['모스 다운 슈즈 S', 'Mos Down Shoes S', BOOTY, 135],
+    ['모스 다운 슈즈 M', 'Mos Down Shoes M', BOOTY, 160],
+    ['모스 다운 슈즈 L', 'Mos Down Shoes L', BOOTY, 185],
+    ['헤르모드 다운 슬리퍼', 'Hermod Down Slippers', BOOTY, 175],
+  ],
+
+  // valandre.com
+  valandre: [
+    ['올란 S', 'Olan S', BOOTY, 171],
+    ['올란 M', 'Olan M', BOOTY, 189],
+    ['올란 L', 'Olan L', BOOTY, 209],
+    ['올란 네오 S', 'Olan NEO S', BOOTY, 180],
+    ['올란 네오 M', 'Olan NEO M', BOOTY, 209],
+    ['올란 네오 L', 'Olan NEO L', BOOTY, 243],
+  ],
+
+  // warmpeace.com
+  warmpeace: [
+    ['다운 부티', 'Down Booties', BOOTY, 190],
+    ['다운 슬리퍼', 'Down Slippers', BOOTY, 288],
+  ],
+
+  // kuiu.com
+  kuiu: [
+    ['슈퍼 다운 버너 부티 M', 'Super Down Burner Bootie M', BOOTY, 196],
+  ],
+
+  // helsport.com
+  hellsport: [
+    ['프로 캠프 슬리퍼', 'Pro Camp Slippers', BOOTY, 280],
+  ],
+
+  // outdoorresearch.com
+  outdoorresearch: [
+    ['툰드라 트랙스 부티 남성', 'Tundra Trax Booties Men', BOOTY, 558],
+    ['툰드라 트랙스 부티 여성', 'Tundra Trax Booties Women', BOOTY, 456],
+    ['툰드라 트랙스 슬립온 부티 여성', 'Tundra Trax Slip-On Booties Women', BOOTY, 369],
+  ],
+
+  // goldwin.co.jp
+  northface: [
+    ['눕시 다운 뮬 남성', 'Nuptse Down Mule Men', BOOTY, 502],
+    ['눕시 다운 뮬 여성', 'Nuptse Down Mule Women', BOOTY, 442],
+    ['눕시 뮬 코듀로이 남성', 'Nuptse Mule Corduroy Men', BOOTY, 532],
+    ['눕시 뮬', 'Nuptse Mule', BOOTY],
+    ['눕시 뮬 EX', 'Nuptse Mule EX', BOOTY],
+    ['눕시 아프레 부티', 'Nuptse Apres Booties', BOOTY],
+    ['눕시 트랙션 부티', 'Nuptse Traction Booties', BOOTY],
+  ],
+
+  // 공개한 무게를 찾지 못했다
+  crescentdownworks: [
+    ['다운 캐빈 부티', 'Down Cabin Bootie', BOOTY],
+  ],
+
+  // 공개한 무게를 찾지 못했다
+  nanga: [
+    ['마운틴 피크 다운 슈즈', 'Mountain Peak Down Shoes', BOOTY],
+  ],
+
+  // 공개한 무게를 찾지 못했다
+  mountainhardwear: [
+    ['고스트 위스퍼러 다운 부티', 'Ghost Whisperer Down Bootie', BOOTY],
+  ],
+
+  // 공개한 무게를 찾지 못했다
+  subu: [
+    ['윈터 샌들', 'Winter Sandal', BOOTY],
+  ],
+
+  // 공개한 무게를 찾지 못했다
+  isuka: [
+    ['텐트 슈즈 롱', 'Tent Shoes Long', BOOTY],
   ],
 };
 
