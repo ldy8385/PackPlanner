@@ -1,8 +1,8 @@
 import { launch } from '../jest/appDriver';
 import fake from '../jest/fakeFirebase';
-import { U, at, item, plan, useSeededApp } from '../jest/seededApp';
+import { U, at, item, plan, seedApp } from '../jest/seededApp';
 
-const screens = useSeededApp();
+const screens = seedApp();
 let app;
 const saveTrips = (...plans) => fake.write(`${U}/plans`, Object.fromEntries(plans.map(p => [p.id, p])));
 const past = (id, month, year) => plan(id, at(month, 1, year), at(month, 2, year), [item(`${id}-tarp`, 'g2', { isChecked: true })]);

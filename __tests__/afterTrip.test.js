@@ -1,7 +1,7 @@
 import fake from '../jest/fakeFirebase';
-import { U, at, item, plan, useSeededApp } from '../jest/seededApp';
+import { U, at, item, plan, seedApp } from '../jest/seededApp';
 
-const screens = useSeededApp();
+const screens = seedApp();
 let app;
 const ASK = 'plan-a 잘 다녀오셨나요?';
 const QUESTION = '안 쓴 장비가 있었나요?';

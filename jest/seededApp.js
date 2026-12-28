@@ -16,7 +16,7 @@ export const item = (id, gearId, extra) => ({ id, gearId, isChecked: false, quan
  * 가방에 타프를 넣은 12월 31일 계획 하나, 템플릿 하나를 가진 사람의 앱.
  * 화면을 여는 함수를 돌려준다.
  */
-export const useSeededApp = () => {
+export const seedApp = () => {
   let app;
   beforeEach(() => {
     jest.useFakeTimers({

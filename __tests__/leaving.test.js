@@ -1,6 +1,6 @@
-import { useSeededApp } from '../jest/seededApp';
+import { seedApp } from '../jest/seededApp';
 
-const screens = useSeededApp();
+const screens = seedApp();
 let app;
 const openGears = async () => { app = await screens.openGears(); };
 const openPlan = async () => { app = await screens.openPlan(); };

@@ -1,9 +1,9 @@
 import { launchImageLibrary } from 'react-native-image-picker';
 import { settle } from '../jest/appDriver';
 import fake from '../jest/fakeFirebase';
-import { U, useSeededApp } from '../jest/seededApp';
+import { U, seedApp } from '../jest/seededApp';
 
-const screens = useSeededApp();
+const screens = seedApp();
 let app;
 
 it('사진을 올리는 동안 챙긴 표시가, 다 올린 뒤에도 남는다', async () => {

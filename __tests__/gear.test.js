@@ -1,7 +1,7 @@
 import fake from '../jest/fakeFirebase';
-import { U, at, item, plan, useSeededApp } from '../jest/seededApp';
+import { U, at, item, plan, seedApp } from '../jest/seededApp';
 
-const screens = useSeededApp();
+const screens = seedApp();
 let app;
 const openGears = async () => { app = await screens.openGears(); };
 

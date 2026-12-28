@@ -1,7 +1,7 @@
 import fake from '../jest/fakeFirebase';
-import { U, at, item, plan, useSeededApp } from '../jest/seededApp';
+import { U, at, item, plan, seedApp } from '../jest/seededApp';
 
-const screens = useSeededApp();
+const screens = seedApp();
 let app;
 // 가방 안에 파우치, 파우치 안에 타프가 들어 있고 텐트는 따로 챙긴다
 const openPack = async (checked = []) => {
