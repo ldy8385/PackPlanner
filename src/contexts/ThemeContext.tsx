@@ -8,7 +8,6 @@ interface ThemeContextType {
   themeMode: ThemeMode;
   isDarkMode: boolean;
   setThemeMode: (mode: ThemeMode) => void;
-  toggleTheme: () => void;
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
@@ -45,18 +44,12 @@ export const ThemeProvider: React.FC<ThemeProviderProps> = ({ children }) => {
     await storage.saveTheme(mode);
   };
 
-  // 토글 (light <-> dark)
-  const toggleTheme = () => {
-    const newMode = isDarkMode ? 'light' : 'dark';
-    setThemeMode(newMode);
-  };
-
   if (!isLoaded) {
     return null; // 로딩 중에는 렌더링 하지 않음
   }
 
   return (
-    <ThemeContext.Provider value={{ themeMode, isDarkMode, setThemeMode, toggleTheme }}>
+    <ThemeContext.Provider value={{ themeMode, isDarkMode, setThemeMode }}>
       {children}
     </ThemeContext.Provider>
   );

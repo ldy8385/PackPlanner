@@ -582,15 +582,6 @@ const styles = StyleSheet.create({
   scrollView: {
     flex: 1,
   },
-  header: {
-    paddingHorizontal: 24,
-    paddingTop: 24,
-    paddingBottom: 16,
-  },
-  headerTitle: {
-    fontWeight: '700',
-    letterSpacing: -0.5,
-  },
   profileCard: {
     marginHorizontal: 24,
     borderRadius: 24,

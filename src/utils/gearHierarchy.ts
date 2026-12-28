@@ -317,19 +317,6 @@ export const restorePlanItemHierarchy = (flatItems: PlanItem[]): PlanItem[] => {
 };
 
 /**
- * PlanItem 계층 구조를 깊은 복사 (deep clone)
- */
-export const deepClonePlanItems = (items: PlanItem[]): PlanItem[] => {
-  return items.map(item => {
-    const cloned: PlanItem = {...item};
-    if (item.children) {
-      cloned.children = deepClonePlanItems(item.children);
-    }
-    return cloned;
-  });
-};
-
-/**
  * PlanItem 계층 구조에서 모든 gearId 수집 (자식 포함)
  */
 export const getAllGearIdsFromPlanItems = (items: PlanItem[]): string[] => {
@@ -349,44 +336,10 @@ export const getAllGearIdsFromPlanItems = (items: PlanItem[]): string[] => {
 };
 
 /**
- * PlanItem 계층에서 특정 gearId를 가진 아이템과 그 자식들 제거
- */
-export const removePlanItemByGearId = (
-  items: PlanItem[],
-  gearId: string,
-): PlanItem[] => {
-  const removeFromTree = (itemList: PlanItem[]): PlanItem[] => {
-    return itemList
-      .map(item => {
-        if (item.gearId === gearId) {
-          // 해당 아이템 제거 (자식들도 함께 제거됨)
-          return null;
-        }
-        if (item.children) {
-          const updatedChildren = removeFromTree(item.children);
-          const filteredChildren = updatedChildren.filter(
-            (i): i is PlanItem => i !== null,
-          );
-          if (filteredChildren.length === 0) {
-            // eslint-disable-next-line @typescript-eslint/no-unused-vars
-            const {children: _, ...rest} = item;
-            return rest;
-          }
-          return {...item, children: filteredChildren};
-        }
-        return item;
-      })
-      .filter((i): i is PlanItem => i !== null);
-  };
-
-  return removeFromTree(items);
-};
-
-/**
  * 특정 PlanItem에 자식 PlanItem 추가
  * parentGear가 container여야 함
  */
-export const addChildPlanItem = (
+const addChildPlanItem = (
   items: PlanItem[],
   parentItemId: string,
   childPlanItem: PlanItem,
@@ -420,7 +373,7 @@ export const addChildPlanItem = (
 /**
  * PlanItem 트리에서 특정 아이템을 다른 부모로 이동
  */
-export const movePlanItem = (
+const movePlanItem = (
   items: PlanItem[],
   itemIdToMove: string,
   targetParentId: string | null,
@@ -542,7 +495,7 @@ export const findPlanItemById = (
 /**
  * PlanItem 계층에서 특정 아이템의 모든 자식 ID 수집
  */
-export const getAllChildPlanItemIds = (item: PlanItem): string[] => {
+const getAllChildPlanItemIds = (item: PlanItem): string[] => {
   const childIds: string[] = [];
 
   const collectIds = (planItem: PlanItem) => {
