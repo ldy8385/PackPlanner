@@ -73,6 +73,9 @@ export const DialogProvider: React.FC<{ children: ReactNode }> = ({ children }) 
     config?.onCancel?.();
   };
 
+  // 고르지 않고 닫으면 아무 일도 하지 않는다. 단추가 하나뿐인 창은 닫는 것이 곧 확인이다.
+  const dismiss = config?.type === 'confirm' ? () => setVisible(false) : handleConfirm;
+
   const iconMap = getIconMap(theme.colors);
   const iconInfo = config?.icon ? iconMap[config.icon] : null;
 
@@ -83,11 +86,11 @@ export const DialogProvider: React.FC<{ children: ReactNode }> = ({ children }) 
         visible={visible}
         transparent
         animationType="fade"
-        onRequestClose={config?.type === 'confirm' ? handleCancel : handleConfirm}>
+        onRequestClose={dismiss}>
         <TouchableOpacity
           style={styles.overlay}
           activeOpacity={1}
-          onPress={config?.type === 'confirm' ? handleCancel : handleConfirm}>
+          onPress={dismiss}>
           <TouchableOpacity activeOpacity={1} style={[styles.dialog, { backgroundColor: theme.colors.surface }]}>
             {iconInfo && (
               <View style={[styles.iconContainer, { backgroundColor: iconInfo.bg }]}>
@@ -106,6 +109,7 @@ export const DialogProvider: React.FC<{ children: ReactNode }> = ({ children }) 
                   mode="outlined"
                   onPress={handleCancel}
                   style={[styles.button, { borderColor: theme.colors.outline }]}
+                  labelStyle={styles.buttonLabel}
                   textColor={theme.colors.onSurface}>
                   {config?.cancelText || '취소'}
                 </Button>
@@ -114,6 +118,7 @@ export const DialogProvider: React.FC<{ children: ReactNode }> = ({ children }) 
                 mode="contained"
                 onPress={handleConfirm}
                 style={styles.button}
+                labelStyle={styles.buttonLabel}
                 buttonColor={config?.confirmColor || (config?.icon === 'delete' || config?.icon === 'error' ? theme.colors.error : theme.colors.primary)}>
                 {config?.confirmText || '확인'}
               </Button>
@@ -169,6 +174,9 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     lineHeight: 22,
     marginBottom: 24,
+  },
+  buttonLabel: {
+    marginHorizontal: 8,
   },
   buttons: {
     flexDirection: 'row',

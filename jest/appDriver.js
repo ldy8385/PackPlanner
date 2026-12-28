@@ -75,6 +75,12 @@ export const launch = async () => {
       const data = JSON.stringify({ type: 'centerChanged', lat, lng });
       await act(async () => { map.props.onMessage({ nativeEvent: { data } }); await wait(550); });
     },
+    /** 떠 있는 창에서 휴대폰 뒤로 가기를 누른다 */
+    dismiss: async () => {
+      const [dialog] = tree.root.findAll(n => n.props.onRequestClose && n.props.visible);
+      await act(async () => { dialog.props.onRequestClose(); });
+      await settle();
+    },
     wait: ms => act(async () => { await wait(ms); }),
     /** 앱이 처리했으면 true, 앱 밖으로 나가면 false */
     back: async () => {

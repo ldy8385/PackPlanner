@@ -120,7 +120,7 @@ export default {
   },
   after: {
     promptTitle: '{{name}} 잘 다녀오셨나요?',
-    promptNote: '안 쓴 장비를 표시해 두면 다음에 뺄 수 있습니다.',
+    promptNote: '안 쓴 장비를 표시해 두세요.',
     promptAction: '정리하기',
     unusedQuestion: '안 쓴 장비가 있었나요?',
     unusedNote: '안 쓴 장비를 눌러 주세요.\n이 목록을 다시 쓸 때 빼 드립니다.',

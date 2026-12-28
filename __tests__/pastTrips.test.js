@@ -67,6 +67,14 @@ describe('짐 목록 고르기', () => {
     expect(await bring('기록대로 바꾸기')).toEqual(['핫팩']);
     await app.close();
     expect(await bring('그대로 가져오기')).toEqual(['tarp-1']);
+    await app.close();
+    // 고르지 않고 창을 닫으면 아무것도 가져오지 않는다
+    saveTrips(noted, plan('p1', at(12, 31), at(12, 31)));
+    app = await screens.open('목록 가져오기', 'plan-a');
+    await app.dismiss();
+    expect(app.has('그대로 가져오기')).toBe(false);
+    expect(app.has('지난 캠핑과 템플릿')).toBe(true);
+    expect(fake.read(`${U}/plans/p1/items`) || []).toEqual([]);
   });
 
   it('짐이 없는 캠핑 상세에서도 가져올 수 있고, 가져올 것이 없으면 단추가 안 나온다', async () => {

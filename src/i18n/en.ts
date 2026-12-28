@@ -121,7 +121,7 @@ export default {
   },
   after: {
     promptTitle: 'How was {{name}}?',
-    promptNote: "Mark the gear you didn't use and leave it out next time.",
+    promptNote: "Mark the gear you didn't use.",
     promptAction: 'Review',
     unusedQuestion: "Any gear you didn't use?",
     unusedNote: "Tap what you didn't use.\nWe'll leave it out when you reuse this list.",
