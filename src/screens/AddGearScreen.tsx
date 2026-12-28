@@ -9,7 +9,7 @@ import ScreenHeader from '../components/ScreenHeader';
 import SearchBox from '../components/SearchBox';
 import { GearPreset, presetBrands, searchPresets } from '../data/gearPresets';
 import { getManufacturerName } from '../data/mockData';
-import { createGearId, formatWeight, holdsGear } from '../utils/gearHierarchy';
+import { createGearId, formatGearWeight, holdsGear } from '../utils/gearHierarchy';
 
 interface AddGearScreenProps {
   gears: Gear[];
@@ -110,8 +110,8 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
             {[
               getManufacturerName(item.brand, i18n.language),
               t(`gearCategory.${item.category}`),
-              formatWeight(item.weight),
-            ].join(', ')}
+              formatGearWeight(item),
+            ].filter(Boolean).join(', ')}
           </Text>
         </View>
         <View

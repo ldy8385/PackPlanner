@@ -65,7 +65,7 @@ export const manufacturers: Manufacturer[] = [
   { key: 'danasleepingbag', ko: '다나침낭', en: 'Dana Sleeping Bag' },
   { key: 'hillman', ko: '힐맨', en: 'Hillman' },
   { key: 'valandre', ko: '발란드레', en: 'Valandré' },
-  { key: 'malakofski', ko: '말라코프스키', en: 'Malakofski' },
+  { key: 'malakofski', ko: '말라코프스키', en: 'Malachowski' },
   { key: 'westernmountaineering', ko: '웨스턴마운티니어링', en: 'Western Mountaineering' },
   { key: 'mountainhardwear', ko: '마운틴하드웨어', en: 'Mountain Hardwear' },
   { key: 'cumulus', ko: '큐물러스', en: 'Cumulus' },

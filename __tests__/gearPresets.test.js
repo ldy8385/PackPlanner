@@ -12,7 +12,7 @@ describe('제품 목록', () => {
     const bad = gearPresets.filter(p =>
       !manufacturerMap.has(p.brand) ||
       !Object.values(GearCategory).includes(p.category) ||
-      !Number.isInteger(p.weight) || p.weight < 10 || p.weight > 40000 ||
+      !Number.isInteger(p.weight) || p.weight < 0 || p.weight > 40000 ||
       !p.ko.trim() || !p.en.trim());
     expect(bad).toEqual([]);
   });
@@ -87,6 +87,13 @@ describe('장비 더하기', () => {
     expect(added()).toEqual([]);
     expect(app.has('더했음')).toBe(false);
     expect(app.texts().some(s => s.endsWith('더하고 닫기'))).toBe(false);
+  });
+
+  it('무게를 모르는 제품은 무게 자리를 비워 두고 더한다', async () => {
+    await app.type(SEARCH, '말라코프스키 울트라라이트 3 500 L');
+    expect(app.has('말라코프스키, 침낭')).toBe(true);
+    await app.press('울트라라이트 3 500 L');
+    expect(added()).toEqual([expect.objectContaining({ name: '울트라라이트 3 500 L', weight: 0 })]);
   });
 
   it('배낭은 다른 장비를 넣을 수 있게 저장된다', async () => {

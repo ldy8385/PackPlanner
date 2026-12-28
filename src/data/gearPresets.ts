@@ -11,6 +11,7 @@ import { manufacturerMap } from './mockData';
  * - 팩이나 부속 무게를 공개하지 않은 텐트는 이름에 '(팩 제외)'를 적는다.
  * - 사이즈가 여럿이면 이름에 사이즈를 적는다.
  * - 온스로만 공개한 값은 g으로 환산했다.
+ * - 공개한 무게를 찾지 못한 제품은 무게를 적지 않는다. 화면에도 비워 둔다.
  */
 export interface GearPreset {
   id: string;
@@ -18,10 +19,10 @@ export interface GearPreset {
   ko: string;
   en: string;
   category: GearCategory;
-  weight: number;
+  weight: number; // 모르면 0
 }
 
-type Row = [ko: string, en: string, category: GearCategory, weight: number];
+type Row = [ko: string, en: string, category: GearCategory, weight?: number];
 
 const {
   TENT, TARP, SLEEPING_BAG, PILLOW, MAT, COOKING, LIGHTING, BATTERY, CHAIR,
@@ -552,6 +553,18 @@ const catalog: { [brand: string]: Row[] } = {
     ['롱와 18L 배낭', 'Longwa 18L Backpack', BAG, 620],
   ],
 
+  // 공식 사이트(malachowski.pl)가 열리지 않아 무게를 비워 둔다
+  malakofski: [
+    ['슈퍼 울트라라이트 600 L', 'Super Ultralight 600 L', SLEEPING_BAG],
+    ['슈퍼 울트라라이트 600 XL', 'Super Ultralight 600 XL', SLEEPING_BAG],
+    ['울트라라이트 2 900 L', 'Ultralight II 900 L', SLEEPING_BAG],
+    ['울트라라이트 2 900 XL', 'Ultralight II 900 XL', SLEEPING_BAG],
+    ['울트라라이트 3 300 L', 'Ultralight III 300 L', SLEEPING_BAG],
+    ['울트라라이트 3 300 XL', 'Ultralight III 300 XL', SLEEPING_BAG],
+    ['울트라라이트 3 500 L', 'Ultralight III 500 L', SLEEPING_BAG],
+    ['울트라라이트 3 500 XL', 'Ultralight III 500 XL', SLEEPING_BAG],
+  ],
+
   // nitecorestore.com
   nitecore: [
     ['NU25 MCT', 'NU25 MCT', LIGHTING, 50],
@@ -569,7 +582,7 @@ const catalog: { [brand: string]: Row[] } = {
 
 export const gearPresets: GearPreset[] = Object.entries(catalog).flatMap(
   ([brand, rows]) =>
-    rows.map(([ko, en, category, weight]) => ({
+    rows.map(([ko, en, category, weight = 0]) => ({
       id: `${brand}:${en}`,
       brand,
       ko,
