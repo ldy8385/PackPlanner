@@ -21,6 +21,12 @@ export default {
     saveError: 'Failed to save.\nPlease check your network connection.',
     retry: 'Retry',
   },
+  unsaved: {
+    title: 'Leave without saving?',
+    message: 'Your changes will be lost.',
+    leave: 'Leave',
+    stay: 'Keep editing',
+  },
   tabs: {
     home: 'Home',
     plan: 'Plans',

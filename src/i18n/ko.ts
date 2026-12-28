@@ -21,6 +21,12 @@ export default {
     saveError: '저장에 실패했습니다.\n네트워크 연결을 확인해주세요.',
     retry: '다시 시도',
   },
+  unsaved: {
+    title: '저장하지 않고 나갈까요?',
+    message: '지금 나가면 바꾼 내용이 사라집니다.',
+    leave: '나가기',
+    stay: '계속하기',
+  },
   tabs: {
     home: '홈',
     plan: '계획',

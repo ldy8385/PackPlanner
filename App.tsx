@@ -424,33 +424,19 @@ const AppContent = () => {
 
   // 뒤로가기 버튼 처리 (안쪽 화면이 먼저 처리하고, 남은 것만 여기로 온다)
   useBackHandler(() => {
-    // 1. 새 장비 추가/수정 화면이 열린 경우 → 닫기
-    if (showCreateGear || editingGear) {
-      setShowCreateGear(false);
-      setEditingGear(null);
-      return true;
-    }
-
-    // 2. 새 계획 만들기 화면이 열린 경우 → 닫기
-    if (showCreatePlan || editingPlan) {
-      setShowCreatePlan(false);
-      setEditingPlan(null);
-      return true;
-    }
-
-    // 3. 계획 상세 화면인 경우 → 계획 목록으로
+    // 1. 계획 상세 화면인 경우 → 계획 목록으로
     if (initialPlanId) {
       setInitialPlanId(null);
       return true;
     }
 
-    // 4. 다른 탭인 경우 → 홈으로 이동
+    // 2. 다른 탭인 경우 → 홈으로 이동
     if (activeTab !== 'home') {
       setActiveTab('home');
       return true;
     }
 
-    // 5. 홈 화면인 경우 → 앱 종료 확인
+    // 3. 홈 화면인 경우 → 앱 종료 확인
     showConfirm({
       title: t('app.exitTitle'),
       message: t('app.exitMessage'),
@@ -639,7 +625,11 @@ const AppContent = () => {
             onDeletePlan={handleDeletePlan}
             onClosePlanDetail={() => setInitialPlanId(null)}
             initialPlanId={initialPlanId}
-            onEditPlan={plan => setEditingPlan(plan)}
+            onEditPlan={plan => {
+              // 수정 화면을 닫으면 보던 계획으로 돌아온다
+              setInitialPlanId(plan.id);
+              setEditingPlan(plan);
+            }}
             onCreateNewPlan={() => setShowCreatePlan(true)}
           />
         );

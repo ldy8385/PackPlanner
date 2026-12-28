@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Plan, PlanType, Location } from '../types';
 import { planTypes } from '../data/mockData';
 import { useDialog } from '../contexts/DialogContext';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import LocationSelectDrawer from '../components/LocationSelectDrawer';
 import KakaoMap from '../components/KakaoMap';
 
@@ -54,6 +55,11 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
   );
   const [showLocationDrawer, setShowLocationDrawer] = useState(false);
   const scrollViewRef = useRef<ScrollView>(null);
+
+  const close = useUnsavedGuard(
+    { name, destination, selectedLocation, startDate, endDate, type, description },
+    onCancel,
+  );
 
   const handleSelectLocation = (location: Location) => {
     setSelectedLocation(location);
@@ -121,7 +127,7 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <Surface style={[styles.header, { backgroundColor: theme.colors.surface }]} elevation={1}>
-        <IconButton icon="arrow-left" size={24} onPress={onCancel} iconColor={theme.colors.onSurface} />
+        <IconButton icon="arrow-left" size={24} onPress={close} iconColor={theme.colors.onSurface} />
         <Text variant="titleLarge" style={[styles.headerTitle, { color: theme.colors.onSurface }]}>
           {isEditMode ? t('createPlan.editPlan') : t('createPlan.newPlan')}
         </Text>
@@ -350,7 +356,7 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
         <View style={styles.buttonContainer}>
           <Button
             mode="outlined"
-            onPress={onCancel}
+            onPress={close}
             style={[styles.cancelButton, { borderColor: theme.colors.outline }]}
             contentStyle={{ height: 56 }}
             textColor={theme.colors.onSurfaceVariant}>

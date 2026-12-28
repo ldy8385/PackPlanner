@@ -11,6 +11,7 @@ import { Text, Button, TextInput, Chip, IconButton, useTheme, Surface } from 're
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { useDialog } from '../contexts/DialogContext';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { Gear, GearCategory } from '../types';
 import { gearCategories, manufacturers, getManufacturerName } from '../data/mockData';
 import ManufacturerSelectDrawer from '../components/ManufacturerSelectDrawer';
@@ -66,6 +67,14 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
   );
   const [quantity, setQuantity] = useState<string>(
     editingGear?.quantity?.toString() || '1',
+  );
+
+  const close = useUnsavedGuard(
+    {
+      name, category, weight, manufacturer, description, tags,
+      tagInput: tagInput.trim(), imageUri, container, quantity,
+    },
+    onCancel,
   );
 
   // Autocomplete 상태
@@ -242,7 +251,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <Surface style={[styles.header, { backgroundColor: theme.colors.surface }]} elevation={1}>
-        <IconButton icon="arrow-left" size={24} onPress={onCancel} iconColor={theme.colors.onSurface} />
+        <IconButton icon="arrow-left" size={24} onPress={close} iconColor={theme.colors.onSurface} />
         <Text variant="titleLarge" style={[styles.headerTitle, { color: theme.colors.onSurface }]}>
           {isEditMode ? t('createGear.editGear') : t('createGear.addNewGear')}
         </Text>
@@ -555,7 +564,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({
         <View style={styles.buttonContainer}>
           <Button
             mode="outlined"
-            onPress={onCancel}
+            onPress={close}
             style={[styles.cancelButton, { borderColor: theme.colors.outline }]}
             contentStyle={{ height: 56 }}
             textColor={theme.colors.onSurfaceVariant}>

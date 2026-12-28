@@ -455,10 +455,6 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
   };
 
   useBackHandler(() => {
-    if (showGearSelect) {
-      setShowGearSelect(false);
-      return true;
-    }
     if (selectedPlan) {
       closeDetail();
       return true;

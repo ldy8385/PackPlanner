@@ -12,7 +12,7 @@ import {
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Gear, GearTemplate, PlanItem } from '../types';
-import { useBackHandler } from '../hooks/useBackHandler';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { useDialog } from '../contexts/DialogContext';
 import { getCategoryIcon, formatNumber } from '../utils/gearHierarchy';
 import GearSelectScreen from './GearSelectScreen';
@@ -47,14 +47,10 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
   );
   const [showGearSelect, setShowGearSelect] = useState(false);
 
-  useBackHandler(() => {
-    if (showGearSelect) {
-      setShowGearSelect(false);
-    } else {
-      onCancel();
-    }
-    return true;
-  });
+  const close = useUnsavedGuard(
+    { name, description, selectedGearIds, templateItems },
+    onCancel,
+  );
 
   const selectedGears = useMemo(() => {
     return gears.filter(g => selectedGearIds.includes(g.id));
@@ -149,7 +145,7 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
     <SafeAreaView style={[styles.container, { backgroundColor: theme.colors.background }]}>
       {/* Header */}
       <Surface style={[styles.header, { backgroundColor: theme.colors.surface }]} elevation={1}>
-        <IconButton icon="arrow-left" size={24} onPress={onCancel} iconColor={theme.colors.onSurface} />
+        <IconButton icon="arrow-left" size={24} onPress={close} iconColor={theme.colors.onSurface} />
         <Text variant="titleLarge" style={[styles.headerTitle, { color: theme.colors.onSurface }]}>
           {isEditMode ? t('createTemplate.editTemplate') : t('createTemplate.newTemplate')}
         </Text>

@@ -14,7 +14,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useTranslation } from 'react-i18next';
 import { Gear, GearCategory, GearTemplate, PlanItem } from '../types';
 import { gearCategories } from '../data/mockData';
-import { deepClonePlanItems, getCategoryIcon, formatNumber } from '../utils/gearHierarchy';
+import { hydratePlanItemGears, getCategoryIcon, formatNumber } from '../utils/gearHierarchy';
+import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { t } from 'i18next';
 
 interface GearSelectScreenProps {
@@ -45,6 +46,32 @@ const calculateGearQuantity = (items: PlanItem[], gearId: string): number => {
   return count;
 };
 
+// 처음 담겨 있는 장비. 계층이 있으면 그대로 복사하고, 없으면 ID 목록에서 만든다.
+const getInitialItems = (
+  gears: Gear[],
+  selectedItems: PlanItem[] = [],
+  selectedGearIds: string[] = [],
+): PlanItem[] => {
+  if (selectedItems.length > 0) {
+    // DB에서 불러온 템플릿 아이템에는 gear 가 없을 수 있어 채워 넣는다
+    const gearMap = new Map(gears.map(g => [g.id, g]));
+    return hydratePlanItemGears(selectedItems, gearMap);
+  }
+  return gears
+    .filter(g => selectedGearIds.includes(g.id))
+    .map((gear, index) => ({
+      id: `initial_${index}_${gear.id}`,
+      gearId: gear.id,
+      gear,
+      isChecked: false,
+      quantity: 1,
+    }));
+};
+
+// 뺐다가 다시 담으면 id 가 바뀌므로, 무엇을 어디에 담았는지만 비교한다
+const toComparable = (items: PlanItem[]): unknown[] =>
+  items.map(i => [i.gearId, i.quantity, toComparable(i.children || [])]);
+
 const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
   gears,
   selectedGearIds: initialSelectedIds,
@@ -55,7 +82,10 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
 }) => {
   const theme = useTheme();
   const { t } = useTranslation();
-  const [planItems, setPlanItems] = useState<PlanItem[]>([]);
+  const [planItems, setPlanItems] = useState<PlanItem[]>(() =>
+    getInitialItems(gears, selectedItems, initialSelectedIds),
+  );
+  const close = useUnsavedGuard(toComparable(planItems), onCancel);
   const [expandedIds, setExpandedIds] = useState<Set<string>>(new Set());
   const [selectedCategory, setSelectedCategory] = useState<GearCategory | null>(
     null,
@@ -64,38 +94,6 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
   const [movingId, setMovingId] = useState<string | null>(null);
   const [isBottomExpanded, setIsBottomExpanded] = useState(true);
   const [showTemplateModal, setShowTemplateModal] = useState(false);
-
-  // 초기 선택된 장비들을 PlanItem으로 변환
-  React.useEffect(() => {
-    // selectedItems가 있으면 계층 구조 유지 (깊은 복사), 없으면 flat IDs에서 변환
-    if (selectedItems && selectedItems.length > 0) {
-      // 깊은 복사 + gear hydrate (DB에서 로드된 items에는 gear가 없을 수 있음)
-      const hydrateGear = (items: PlanItem[]): PlanItem[] =>
-        items.map(item => {
-          const gear = item.gear || gears.find(g => g.id === item.gearId);
-          if (!gear) return null;
-          return {
-            ...item,
-            gear,
-            children: item.children ? hydrateGear(item.children) : undefined,
-          };
-        }).filter((i): i is PlanItem => i !== null);
-      setPlanItems(hydrateGear(deepClonePlanItems(selectedItems)));
-    } else if (initialSelectedIds && initialSelectedIds.length > 0) {
-      const initialItems: PlanItem[] = gears
-        .filter(g => initialSelectedIds.includes(g.id))
-        .map((gear, index) => ({
-          id: `initial_${index}_${gear.id}`,
-          gearId: gear.id,
-          gear: gear,
-          isChecked: false,
-          quantity: 1,
-        }));
-      setPlanItems(initialItems);
-    } else {
-      setPlanItems([]);
-    }
-  }, [initialSelectedIds, selectedItems, gears]);
 
   // 자식이 있는 아이템들을 초기에 펼친 상태로 설정
   React.useEffect(() => {
@@ -385,7 +383,7 @@ const GearSelectScreen: React.FC<GearSelectScreenProps> = ({
         {/* Top Drop Zone */}
         <Surface style={[styles.dropZoneContainer, { backgroundColor: theme.colors.surface, borderBottomColor: theme.colors.primary }]} elevation={2}>
           <View style={[styles.dropZoneHeader, { backgroundColor: theme.colors.primaryContainer, borderBottomColor: theme.colors.primary }]}>
-            <IconButton icon="arrow-left" size={24} onPress={onCancel} iconColor={theme.colors.onPrimaryContainer} />
+            <IconButton icon="arrow-left" size={24} onPress={close} iconColor={theme.colors.onPrimaryContainer} />
             <View style={styles.headerCenter}>
               <Text variant="titleMedium" style={[styles.dropZoneTitle, { color: theme.colors.onPrimaryContainer }]}>
                 {t('gearSelect.packingList')}
