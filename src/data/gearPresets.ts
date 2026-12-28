@@ -1136,6 +1136,16 @@ const catalog: { [brand: string]: Row[] } = {
     ['유니버설 풋프린트 4P 라지', 'Universal Footprint 4P Large', ACCESSORIES, 454],
     ['유니버설 풋프린트 6P 라지', 'Universal Footprint 6P Large', ACCESSORIES, 567],
     ['어드밴스 프로 2P 풋프린트', 'Advance Pro 2P Footprint', ACCESSORIES, 255],
+    ['허바허바 바이크팩 1P', 'Hubba Hubba Bikepack 1P', TENT, 1270],
+    ['허바허바 바이크팩 2P', 'Hubba Hubba Bikepack 2P', TENT, 1710],
+    ['프리라이트 2P', 'FreeLite 2P', TENT, 1060],
+    ['프리라이트 3P', 'FreeLite 3P', TENT, 1230],
+    ['리모트 2', 'Remote 2', TENT, 3560],
+    ['리모트 3', 'Remote 3', TENT, 4310],
+    ['어드밴스 프로 2', 'Advance Pro 2', TENT, 1460],
+    ['프론트 레인지 4P', 'Front Range 4P', TENT, 910],
+    ['프론트 레인지 버그 플로어 인서트', 'Front Range Bug Floor Insert', TENT, 1040],
+    ['랑데부 선 쉴드', 'Rendezvous Sun Shield', TARP, 1620],
   ],
 
   // kovea.co.kr
