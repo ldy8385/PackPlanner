@@ -25,6 +25,7 @@ interface CampScreenProps {
   /** 가져올 지난 캠핑이나 템플릿이 있을 때만 준다 */
   onBringList?: (plan: Plan) => void;
   hasTemplates: boolean;
+  hasGears: boolean;
   onShowPast: () => void;
   onShowGears: () => void;
   onOpenMyPage: () => void;
@@ -42,6 +43,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
   onReview,
   onBringList,
   hasTemplates,
+  hasGears,
   onShowPast,
   onShowGears,
   onOpenMyPage,
@@ -158,6 +160,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
         )}
 
         {plans.length === 0 &&
+          hasGears &&
           renderNotice(
             'bag-personal-outline',
             t('camp.defaultGear'),

@@ -9,6 +9,7 @@ const reset = () => {
   state.files = {};
   state.offline = false;
   state.failWrites = false;
+  state.deniedPath = null;
   state.failUploads = false;
   state.uploadGate = null;
   state.failReauth = false;
@@ -60,7 +61,12 @@ const database = () => ({
     update: values =>
       ack(() => Object.keys(values).forEach(k => write(`${path}/${k}`, values[k]))),
     remove: () => ack(() => write(path, null)),
-    once: async () => snapshot(parts(path).pop(), read(path)),
+    once: async () => {
+      if (state.deniedPath && path.startsWith(state.deniedPath)) {
+        throw new Error('database/permission-denied');
+      }
+      return snapshot(parts(path).pop(), read(path));
+    },
   }),
 });
 

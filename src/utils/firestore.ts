@@ -153,8 +153,11 @@ export const firestoreService = {
     const defaults: Gear[] = [];
     snapshot.forEach((child: any) => {
       const gear = child.val();
-      const newId = Date.now().toString() + Math.random().toString(36).slice(2, 6);
-      defaults.push({ ...gear, id: newId });
+      // 번호가 1부터 시작하면 0번 자리가 빈 채로 온다
+      if (gear) {
+        const newId = Date.now().toString() + Math.random().toString(36).slice(2, 6);
+        defaults.push({ ...gear, id: newId });
+      }
       return undefined;
     });
     const updates: Record<string, any> = {};

@@ -251,3 +251,40 @@ it('캠핑 상세에서 뒤로 가면 첫 화면이고, 한 번 더 누르면 �
   expect(await app.back()).toBe(true);
   expect(app.has('앱 종료')).toBe(true);
 });
+
+describe('장비가 하나도 없는 사람', () => {
+  const ERROR = '데이터를 불러오지 못했습니다.\n네트워크 연결을 확인해주세요.';
+  const NOTICE = '기본 장비를 넣어 두었습니다';
+  beforeEach(() => {
+    fake.write(`${U}/gears`, null);
+    fake.write('defaults/gears', [null, { id: '1', name: 'gas-1', category: 'COOKING', weight: 211, tags: [] }]);
+  });
+
+  it('처음 켜면 기본 장비를 받는다', async () => {
+    fake.write(`${U}/plans`, null);
+    app = await launch();
+    expect([NOTICE, ERROR].map(app.has)).toEqual([true, false]);
+    await app.press('장비 보기');
+    expect(app.has('gas-1')).toBe(true);
+    expect(Object.values(fake.read(`${U}/gears`)).map(g => g.name)).toEqual(['gas-1']);
+  });
+
+  it('기본 장비를 못 받아도 오류 없이 만들어 둔 캠핑이 나온다', async () => {
+    fake.state.deniedPath = 'defaults';
+    app = await launch();
+    expect(['plan-p1', ERROR].map(app.has)).toEqual([true, false]);
+  });
+
+  it('기본 장비를 못 받았으면 넣어 두었다고 하지 않는다', async () => {
+    fake.state.deniedPath = 'defaults';
+    fake.write(`${U}/plans`, null);
+    app = await launch();
+    expect(['첫 캠핑 만들기', NOTICE, ERROR].map(app.has)).toEqual([true, false, false]);
+  });
+
+  it('내 자료를 못 읽으면 그대로 오류를 알린다', async () => {
+    fake.state.deniedPath = U;
+    app = await launch();
+    expect(app.has(ERROR)).toBe(true);
+  });
+});

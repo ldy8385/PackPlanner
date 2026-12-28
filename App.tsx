@@ -218,7 +218,11 @@ const AppContent = () => {
       // 신규 유저: 장비가 없으면 기본 장비 복사
       let finalGears = savedGears;
       if (savedGears.length === 0) {
-        const defaults = await firestoreService.copyDefaultGears(userId);
+        // 기본 장비를 못 받아도 내 자료는 보여 준다
+        const defaults = await firestoreService.copyDefaultGears(userId).catch(error => {
+          crashlytics().recordError(error instanceof Error ? error : new Error(String(error)));
+          return [];
+        });
         if (defaults.length > 0) {
           finalGears = defaults;
         }
@@ -584,6 +588,7 @@ const AppContent = () => {
         onReview={plan => open({ name: 'review', planId: plan.id })}
         onBringList={canBringList ? bringList : undefined}
         hasTemplates={templates.length > 0}
+        hasGears={gears.length > 0}
         onShowPast={() => open({ name: 'pastTrips' })}
         onShowGears={() => setActiveTab('gear')}
         onOpenMyPage={() => open({ name: 'mypage' })}
