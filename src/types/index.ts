@@ -76,6 +76,8 @@ export interface Plan {
   createdAt: Date;
   items: PlanItem[];
   isCompleted: boolean;
+  /** 철수 확인을 끝냈다. 끝나는 날이 남았어도 다녀온 캠핑으로 본다. */
+  isPackedUp?: boolean;
   /** 다녀와서 적은 기록. 1.2.0 까지 만든 캠핑에는 없다. */
   unusedGearIds?: string[];
   /** 없어서 아쉬웠던 것의 이름 */
@@ -89,6 +91,8 @@ export interface PlanItem {
   gearId: string;
   gear: Gear;
   isChecked: boolean;
+  /** 철수할 때 챙겼다. 1.2.0 까지 만든 캠핑에는 없다. */
+  isReturned?: boolean;
   quantity: number;
   children?: PlanItem[]; // 자식 장비 (계층 구조)
   parentId?: string; // 부모 장비 ID

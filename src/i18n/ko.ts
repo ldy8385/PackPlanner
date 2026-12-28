@@ -106,6 +106,18 @@ export default {
     addGear: '장비 더하기',
     start: '짐 싸기',
   },
+  packUp: {
+    title: '{{name}} 철수',
+    start: '철수 확인',
+    left: '{{count}}개 안 챙김',
+    brought: '가져온 장비 {{count}}개',
+    wasIn: '{{name}}에 있던 장비',
+    skipped: '짐 쌀 때 챙겼다고 표시하지 않은 장비는 뺐습니다: {{names}}',
+    finish: '철수 끝내기',
+    leftTitle: '아직 {{count}}개를 안 챙겼습니다',
+    keepLooking: '더 찾아보기',
+    finishAnyway: '그래도 끝내기',
+  },
   after: {
     promptTitle: '{{name}} 잘 다녀오셨나요?',
     promptNote: '안 쓴 장비를 표시해 두면 다음에 뺄 수 있습니다.',

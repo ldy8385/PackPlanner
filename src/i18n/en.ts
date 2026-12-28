@@ -107,6 +107,18 @@ export default {
     addGear: 'Add gear',
     start: 'Pack',
   },
+  packUp: {
+    title: 'Packing up {{name}}',
+    start: 'Pack up',
+    left: '{{count}} not packed yet',
+    brought: '{{count}} items brought',
+    wasIn: 'Was in {{name}}',
+    skipped: "Not listed because you didn't check it off when packing: {{names}}",
+    finish: 'Finish',
+    leftTitle: '{{count}} not packed yet',
+    keepLooking: 'Keep looking',
+    finishAnyway: 'Finish anyway',
+  },
   after: {
     promptTitle: 'How was {{name}}?',
     promptNote: "Mark the gear you didn't use and leave it out next time.",

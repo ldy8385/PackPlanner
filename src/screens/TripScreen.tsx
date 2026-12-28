@@ -19,12 +19,14 @@ import { useSharePlanImage } from '../hooks/useSharePlanImage';
 import { getCalendarUrl } from '../utils/calendar';
 import { formatDateRange } from '../utils/date';
 import { getSubAddress } from '../utils/place';
-import { isPastTrip } from '../utils/trips';
+import { isPackUpTime, isPastTrip, isUnderway } from '../utils/trips';
 
 interface TripScreenProps {
   plan: Plan;
   onChange: (change: (plan: Plan) => Plan) => void;
   onPack: () => void;
+  /** 가져온 장비를 두고 오지 않게 확인한다 */
+  onPackUp: () => void;
   onChooseGear: () => void;
   onBringList?: () => void;
   /** 안 쓴 장비와 아쉬웠던 것을 적는다 */
@@ -40,6 +42,7 @@ const TripScreen: React.FC<TripScreenProps> = ({
   plan,
   onChange,
   onPack,
+  onPackUp,
   onChooseGear,
   onBringList,
   onReview,
@@ -57,9 +60,10 @@ const TripScreen: React.FC<TripScreenProps> = ({
   const address = getSubAddress(location);
   const isPast = isPastTrip(plan);
   const hasGear = plan.items.length > 0;
-  const [icon, label, onPress]: [string, string, () => void] = isPast
-    ? ['restore', 'camp.again', onRepeat]
-    : ['bag-personal-outline', 'pack.start', onPack];
+  const pack = { icon: 'bag-personal-outline', label: t('pack.start'), onPress: onPack };
+  const packUp = { icon: 'clipboard-check-outline', label: t('packUp.start'), onPress: onPackUp };
+  const again = { icon: 'restore', label: t('camp.again'), onPress: onRepeat };
+  const main = isPast ? again : isPackUpTime(plan) ? packUp : pack;
 
   const confirmDelete = () =>
     showConfirm({
@@ -76,6 +80,8 @@ const TripScreen: React.FC<TripScreenProps> = ({
       <ScreenHeader title={plan.name} onBack={onBack}>
         <ActionMenu
           actions={[
+            // 캠핑 중에는 아래 단추에 없는 쪽을 여기에 둔다
+            ...(hasGear && isUnderway(plan) ? [main === packUp ? pack : packUp] : []),
             ...(isPast && hasGear
               ? [{ icon: 'bag-personal-outline', label: t('pack.chooseGear'), onPress: onChooseGear }]
               : []),
@@ -142,12 +148,12 @@ const TripScreen: React.FC<TripScreenProps> = ({
         <View style={styles.footer}>
           <Button
             mode="contained"
-            icon={icon}
+            icon={main.icon}
             style={styles.button}
             contentStyle={styles.buttonContent}
             labelStyle={styles.buttonLabel}
-            onPress={onPress}>
-            {t(label)}
+            onPress={main.onPress}>
+            {main.label}
           </Button>
         </View>
       )}

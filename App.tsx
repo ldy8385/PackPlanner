@@ -21,6 +21,7 @@ import LoginScreen from './src/screens/LoginScreen';
 import CampScreen from './src/screens/CampScreen';
 import TripScreen from './src/screens/TripScreen';
 import PackingScreen from './src/screens/PackingScreen';
+import PackUpScreen from './src/screens/PackUpScreen';
 import GearSelectScreen from './src/screens/GearSelectScreen';
 import GearScreen from './src/screens/GearScreen';
 import TripFormScreen from './src/screens/TripFormScreen';
@@ -135,7 +136,7 @@ const darkTheme = {
 
 /** 탭 위에 차례로 열리는 화면. 뒤로 가면 맨 위 것부터 닫힌다. */
 type Route =
-  | { name: 'trip' | 'pack' | 'review' | 'chooseGear' | 'editTrip'; planId: string }
+  | { name: 'trip' | 'pack' | 'packUp' | 'review' | 'chooseGear' | 'editTrip'; planId: string }
   | { name: 'newTrip'; repeating?: Plan }
   | { name: 'pastTrips'; onPick?: (source: PackingSource) => void }
   | { name: 'editTemplate'; template?: GearTemplate }
@@ -576,6 +577,7 @@ const AppContent = () => {
         plans={plans}
         onOpenTrip={plan => open({ name: 'trip', planId: plan.id })}
         onPack={plan => open({ name: 'pack', planId: plan.id })}
+        onPackUp={plan => open({ name: 'packUp', planId: plan.id })}
         onChooseGear={plan => open({ name: 'chooseGear', planId: plan.id })}
         onCreate={() => open({ name: 'newTrip' })}
         onRepeat={plan => open({ name: 'newTrip', repeating: plan })}
@@ -679,6 +681,7 @@ const AppContent = () => {
             plan={plan}
             onChange={change => changePlan(plan.id, change)}
             onPack={() => open({ name: 'pack', planId: plan.id })}
+            onPackUp={() => open({ name: 'packUp', planId: plan.id })}
             onChooseGear={() => open({ name: 'chooseGear', planId: plan.id })}
             onBringList={canBringList ? () => bringList(plan) : undefined}
             onReview={() => open({ name: 'review', planId: plan.id })}
@@ -697,6 +700,21 @@ const AppContent = () => {
             plan={plan}
             onToggle={itemId => changePlan(plan.id, p => ({ ...p, items: toggleChecked(p.items, itemId) }))}
             onAddGear={() => open({ name: 'chooseGear', planId: plan.id })}
+            onBack={goBack}
+          />
+        );
+      case 'packUp':
+        return (
+          <PackUpScreen
+            plan={plan}
+            onToggle={itemId =>
+              changePlan(plan.id, p => ({ ...p, items: toggleChecked(p.items, itemId, 'isReturned') }))
+            }
+            onFinish={() => {
+              changePlan(plan.id, p => ({ ...p, isPackedUp: true }));
+              // 바로 이어서 안 쓴 장비를 묻는다
+              setRoutes(prev => [...prev.slice(0, -1), { name: 'review', planId: plan.id }]);
+            }}
             onBack={goBack}
           />
         );

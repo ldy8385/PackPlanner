@@ -93,6 +93,7 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
       return;
     }
     const missed = !editing && source && addMissed ? getMissedItems(source, gears) : { items: [], newGears: [] };
+    const isMoved = !!editing && (+editing.startDate !== +start || +editing.endDate !== +(end || start));
     onSave({
       // 이 화면에서 다루지 않는 값(사진 등)을 잃지 않도록 원본 위에 덮어쓴다
       ...editing,
@@ -107,6 +108,8 @@ const TripFormScreen: React.FC<TripFormScreenProps> = ({
       createdAt: editing?.createdAt || new Date(),
       items: editing?.items || [...items, ...missed.items],
       isCompleted: editing?.isCompleted || false,
+      // 날짜를 바꾸면 끝냈던 철수도 없던 일로 한다
+      isPackedUp: isMoved ? undefined : editing?.isPackedUp,
     }, missed.newGears);
   };
 

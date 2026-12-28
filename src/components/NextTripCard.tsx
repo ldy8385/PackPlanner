@@ -6,7 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { Plan } from '../types';
 import { useWeather } from '../hooks/useWeather';
 import { formatDateRange, getDday, toDateKey } from '../utils/date';
-import { countAllItems, splitForPacking } from '../utils/gearHierarchy';
+import { countAllItems, splitForPacking, splitForPackUp } from '../utils/gearHierarchy';
+import { joinNames } from '../utils/names';
+import { isPackUpTime } from '../utils/trips';
 
 const NAMES_SHOWN = 3;
 const SOFT = 'rgba(255, 255, 255, 0.8)';
@@ -15,23 +17,31 @@ interface NextTripCardProps {
   plan: Plan;
   onOpen: () => void;
   onPack: () => void;
+  onPackUp: () => void;
   onChooseGear: () => void;
   onBringList?: () => void;
 }
 
 /** 첫 화면 맨 위의 카드. 다음 캠핑까지 남은 날과 남은 짐을 보여 준다. */
-const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onChooseGear, onBringList }) => {
+const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onPackUp, onChooseGear, onBringList }) => {
   const { colors, dark } = useTheme();
   const { t, i18n } = useTranslation();
   const { status, days } = useWeather(plan);
   // 캠핑 중이면 오늘, 아니면 떠나는 날의 날씨
   const forecast = (days.find(d => d.date === toDateKey(new Date())) || days[0])?.forecast;
-  const { total, checked } = countAllItems(plan.items);
-  const left = splitForPacking(plan.items).left.flat().map(({ item }) => item.gear.name);
-  const names = left.slice(0, NAMES_SHOWN).join(', ');
+  const hasGear = countAllItems(plan.items).total > 0;
+  const isPackUp = isPackUpTime(plan);
+  const packing = splitForPacking(plan.items);
+  const { left, packed } = isPackUp ? splitForPackUp(plan.items) : { ...packing, left: packing.left.flat() };
+  const checked = packed.length;
+  const total = left.length + checked;
+  // 철수를 시작하기 전에는 안 챙겼다고 하지 않고 가져온 개수만 알려 준다
+  const isPackUpAhead = isPackUp && checked === 0;
   const [icon, label, onPress]: [string, string, () => void] =
-    total > 0
-      ? ['bag-personal-outline', 'pack.start', onPack]
+    hasGear
+      ? isPackUp
+        ? ['clipboard-check-outline', 'packUp.start', onPackUp]
+        : ['bag-personal-outline', 'pack.start', onPack]
       : onBringList
       ? ['history', 'camp.bringList', onBringList]
       : ['pencil-outline', 'pack.chooseGear', onChooseGear];
@@ -67,22 +77,26 @@ const NextTripCard: React.FC<NextTripCardProps> = ({ plan, onOpen, onPack, onCho
         </View>
       )}
 
-      {total > 0 && (
+      {hasGear && (
         <>
           <View style={styles.packing}>
             <Text variant="titleMedium" style={styles.name}>
-              {left.length > 0 ? t('pack.left', { count: left.length }) : t('pack.allPacked')}
+              {isPackUpAhead
+                ? t('packUp.brought', { count: total })
+                : left.length > 0
+                ? t(isPackUp ? 'packUp.left' : 'pack.left', { count: left.length })
+                : t('pack.allPacked')}
             </Text>
-            <Text variant="bodyMedium" style={styles.soft}>
-              {t('camp.packedOf', { total, checked })}
-            </Text>
+            {!isPackUpAhead && (
+              <Text variant="bodyMedium" style={styles.soft}>
+                {t('camp.packedOf', { total, checked })}
+              </Text>
+            )}
           </View>
           <ProgressBar progress={checked / total} color="#FFFFFF" style={styles.progress} />
           {left.length > 0 && (
             <Text variant="bodyMedium" numberOfLines={1} style={styles.soft}>
-              {left.length > NAMES_SHOWN
-                ? t('camp.andMore', { names, count: left.length - NAMES_SHOWN })
-                : names}
+              {joinNames(left.map(({ item }) => item.gear.name), NAMES_SHOWN, t)}
             </Text>
           )}
         </>

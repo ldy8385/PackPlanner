@@ -16,6 +16,7 @@ interface CampScreenProps {
   plans: Plan[];
   onOpenTrip: (plan: Plan) => void;
   onPack: (plan: Plan) => void;
+  onPackUp: (plan: Plan) => void;
   onChooseGear: (plan: Plan) => void;
   onCreate: () => void;
   onRepeat: (plan: Plan) => void;
@@ -34,6 +35,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
   plans,
   onOpenTrip,
   onPack,
+  onPackUp,
   onChooseGear,
   onCreate,
   onRepeat,
@@ -129,6 +131,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
             plan={next}
             onOpen={() => onOpenTrip(next)}
             onPack={() => onPack(next)}
+            onPackUp={() => onPackUp(next)}
             onChooseGear={() => onChooseGear(next)}
             onBringList={onBringList && (() => onBringList(next))}
           />

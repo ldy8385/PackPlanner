@@ -124,13 +124,17 @@ export const removePlanItem = (items: PlanItem[], itemId: string): PlanItem[] =>
     return [{...item, children: children?.length ? children : undefined}];
   });
 
-/** 챙긴 표시를 바꾼다. 가방을 챙겨도 안의 장비는 따로 확인한다. */
-export const toggleChecked = (items: PlanItem[], itemId: string): PlanItem[] =>
+/** 짐 쌀 때나 철수할 때 챙긴 표시를 바꾼다. 가방을 챙겨도 안의 장비는 따로 확인한다. */
+export const toggleChecked = (
+  items: PlanItem[],
+  itemId: string,
+  mark: 'isChecked' | 'isReturned' = 'isChecked',
+): PlanItem[] =>
   items.map(item =>
     item.id === itemId
-      ? {...item, isChecked: !item.isChecked}
+      ? {...item, [mark]: !item[mark]}
       : item.children
-      ? {...item, children: toggleChecked(item.children, itemId)}
+      ? {...item, children: toggleChecked(item.children, itemId, mark)}
       : item,
   );
 
@@ -157,6 +161,25 @@ export const splitForPacking = (
   const loose = items.filter(i => !i.children?.length);
   const left = [...bags.map(bag => collect([bag], 0)), collect(loose, 0)];
   return {left: left.filter(rows => rows.length > 0), packed};
+};
+
+/**
+ * 철수할 때 확인할 장비를 아직 안 챙긴 것과 챙긴 것으로 나눈다. 짐 쌀 때 챙겼다고 표시하지
+ * 않은 장비는 집에 두고 온 것으로 보고 뺀다. 하나도 표시하지 않았으면 모두 가져온 것으로 본다.
+ */
+export const splitForPackUp = (
+  items: PlanItem[],
+): {left: PackingRow[]; packed: PackingRow[]; skipped: PackingRow[]} => {
+  const toRows = (list: PlanItem[], container?: PlanItem): PackingRow[] =>
+    list.flatMap(item => [{item, depth: 0, container}, ...toRows(item.children || [], item)]);
+  const all = toRows(items);
+  const checked = all.filter(({item}) => item.isChecked);
+  const brought = checked.length > 0 ? checked : all;
+  return {
+    left: brought.filter(({item}) => !item.isReturned),
+    packed: brought.filter(({item}) => item.isReturned),
+    skipped: all.filter(row => !brought.includes(row)),
+  };
 };
 
 interface WantedItem {
