@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
   name: { fontWeight: '500' },
   done: { textDecorationLine: 'line-through' },
   fold: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' },
-  empty: { alignItems: 'center', padding: 32 },
+  empty: { alignItems: 'center', paddingVertical: 32, paddingHorizontal: 32 },
   emptyText: { marginTop: 12, fontWeight: '600' },
   addButton: { marginTop: 16, borderRadius: 12 },
   addButtonContent: { height: 56 },
