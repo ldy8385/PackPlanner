@@ -14,6 +14,7 @@ import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { KAKAO_API_KEY } from '../config/apiKeys';
 import { Location } from '../types';
+import { isSameSpot } from '../utils/place';
 import KakaoMap, { KakaoMapHandle } from './KakaoMap';
 
 interface LocationSelectDrawerProps {
@@ -44,6 +45,10 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
   const [isLoadingAddress, setIsLoadingAddress] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
   const addressDebounceRef = useRef<NodeJS.Timeout>();
+  const addressRequestRef = useRef(0);
+  // 검색해서 고른 장소와, 지도 가운데가 아직 그 장소인지
+  const placeRef = useRef<Location | null>(null);
+  const [isOnPlace, setIsOnPlace] = useState(false);
 
   // Reset state when drawer opens
   useEffect(() => {
@@ -53,6 +58,8 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
       setShowResults(false);
       setAddress('');
       setHasInteracted(false);
+      placeRef.current = null;
+      setIsOnPlace(false);
       if (initialQuery.length >= 2) {
         searchLocation(initialQuery);
         setShowResults(true);
@@ -106,6 +113,7 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
 
   // 역지오코딩
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
+    const request = ++addressRequestRef.current;
     setIsLoadingAddress(true);
     try {
       const response = await fetch(
@@ -113,6 +121,8 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
         { headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` } },
       );
       const data = await response.json();
+      // 그사이 다른 곳을 골랐으면 늦게 온 주소로 덮지 않는다
+      if (request !== addressRequestRef.current) return;
       if (data.documents && data.documents.length > 0) {
         const doc = data.documents[0];
         setAddress(doc.road_address?.address_name || doc.address?.address_name || '');
@@ -120,36 +130,52 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
         setAddress('');
       }
     } catch {
-      setAddress('');
+      if (request === addressRequestRef.current) setAddress('');
     } finally {
-      setIsLoadingAddress(false);
+      if (request === addressRequestRef.current) setIsLoadingAddress(false);
     }
+  }, []);
+
+  const showPlace = useCallback((place: Location) => {
+    if (addressDebounceRef.current) clearTimeout(addressDebounceRef.current);
+    addressRequestRef.current++;
+    mapLatRef.current = place.latitude;
+    mapLngRef.current = place.longitude;
+    setAddress(place.address || '');
+    setIsLoadingAddress(false);
+    setHasInteracted(true);
+    setIsOnPlace(true);
   }, []);
 
   // 지도 이동 시
   const handleMapLocationChange = useCallback((lat: number, lng: number) => {
+    if (placeRef.current && isSameSpot(placeRef.current, lat, lng)) {
+      showPlace(placeRef.current);
+      return;
+    }
+    setIsOnPlace(false);
     mapLatRef.current = lat;
     mapLngRef.current = lng;
     if (!hasInteracted) setHasInteracted(true);
     if (addressDebounceRef.current) clearTimeout(addressDebounceRef.current);
     addressDebounceRef.current = setTimeout(() => reverseGeocode(lat, lng), 500);
-  }, [reverseGeocode, hasInteracted]);
+  }, [reverseGeocode, showPlace, hasInteracted]);
 
   // 검색 결과 선택 → 지도 이동
   const handleSelectResult = (location: Location) => {
-    mapLatRef.current = location.latitude;
-    mapLngRef.current = location.longitude;
-    setAddress(location.address || location.name);
-    setHasInteracted(true);
+    placeRef.current = location;
+    showPlace(location);
     setShowResults(false);
     setSearchQuery(location.name);
     mapRef.current?.moveTo(location.latitude, location.longitude);
     Keyboard.dismiss();
   };
 
+  const placeName = isOnPlace ? placeRef.current?.name : undefined;
+
   const handleConfirm = () => {
     const location: Location = {
-      name: address || searchQuery || t('location.unknownLocation'),
+      name: placeName || address || searchQuery || t('location.unknownLocation'),
       address: address || undefined,
       latitude: mapLatRef.current,
       longitude: mapLngRef.current,
@@ -263,9 +289,16 @@ const LocationSelectDrawer: React.FC<LocationSelectDrawerProps> = ({
               ) : hasInteracted ? (
                 <>
                   <Icon name="map-marker" size={20} color={theme.colors.primary} />
-                  <Text variant="bodyMedium" style={{ color: theme.colors.onSurface, marginLeft: 8, flex: 1 }} numberOfLines={2}>
-                    {address || `${mapLatRef.current.toFixed(5)}, ${mapLngRef.current.toFixed(5)}`}
-                  </Text>
+                  <View style={styles.placeText}>
+                    <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={2}>
+                      {placeName || address || `${mapLatRef.current.toFixed(5)}, ${mapLngRef.current.toFixed(5)}`}
+                    </Text>
+                    {!!placeName && !!address && (
+                      <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
+                        {address}
+                      </Text>
+                    )}
+                  </View>
                 </>
               ) : (
                 <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -382,6 +415,10 @@ const styles = StyleSheet.create({
     padding: 16,
     borderTopWidth: 1,
     borderTopColor: undefined,
+  },
+  placeText: {
+    flex: 1,
+    marginLeft: 8,
   },
   addressRow: {
     flexDirection: 'row',

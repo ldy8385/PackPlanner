@@ -108,6 +108,8 @@ export default {
     endDate: '종료일',
     selectStartDate: '시작일 선택',
     selectEndDate: '종료일 선택',
+    selectMonth: '월 선택 · ',
+    selectYear: '연도 선택',
     description: '메모 (선택)',
     descriptionPlaceholder: '계획에 대한 메모를 남겨보세요...',
     savePlan: '계획 저장',

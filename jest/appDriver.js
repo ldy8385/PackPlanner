@@ -49,6 +49,13 @@ export const launch = async () => {
       const input = tree.root.findAll(n => n.props.placeholder === placeholder && n.props.onChangeText)[0];
       await act(async () => { input.props.onChangeText(value); });
     },
+    /** 지도가 멈춘 뒤 가운데 좌표를 알려 오는 것을 흉내 낸다 */
+    moveMap: async (lat, lng) => {
+      const map = tree.root.findAll(n => n.props.onMessage && n.props.source?.html.includes('center-pin'))[0];
+      const data = JSON.stringify({ type: 'centerChanged', lat, lng });
+      await act(async () => { map.props.onMessage({ nativeEvent: { data } }); await wait(550); });
+    },
+    wait: ms => act(async () => { await wait(ms); }),
     /** 앱이 처리했으면 true, 앱 밖으로 나가면 false */
     back: async () => {
       let handled = false;

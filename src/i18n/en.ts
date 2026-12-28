@@ -109,6 +109,8 @@ export default {
     endDate: 'End Date',
     selectStartDate: 'Select Start Date',
     selectEndDate: 'Select End Date',
+    selectMonth: 'Select Month in ',
+    selectYear: 'Select Year',
     description: 'Memo (Optional)',
     descriptionPlaceholder: 'Leave a memo about your trip...',
     savePlan: 'Save Plan',

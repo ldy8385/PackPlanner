@@ -39,6 +39,7 @@ import {
   sortPlansByDate,
   toDateKey,
 } from '../utils/date';
+import {getSubAddress} from '../utils/place';
 import PlanShareImage from '../components/PlanShareImage';
 import {useBackHandler} from '../hooks/useBackHandler';
 import {useSharePlanImage} from '../hooks/useSharePlanImage';
@@ -522,12 +523,15 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
     const start = new Date(selectedPlan.startDate);
     const end = new Date(selectedPlan.endDate);
     end.setDate(end.getDate() + 1); // 캘린더 종일 이벤트는 다음날 00:00까지
+    const place = [selectedPlan.destination, getSubAddress(selectedPlan.location)]
+      .filter(Boolean)
+      .join(', ');
     const toCalendarDate = (d: Date) => toDateKey(d).replace(/-/g, '');
     const params = [
       'action=TEMPLATE',
       `text=${encodeURIComponent(selectedPlan.name)}`,
       `dates=${toCalendarDate(start)}/${toCalendarDate(end)}`,
-      selectedPlan.destination ? `location=${encodeURIComponent(selectedPlan.destination)}` : '',
+      place ? `location=${encodeURIComponent(place)}` : '',
       selectedPlan.description ? `details=${encodeURIComponent(selectedPlan.description)}` : '',
     ].filter(Boolean).join('&');
     Linking.openURL(`https://calendar.google.com/calendar/render?${params}`);
@@ -665,11 +669,20 @@ const PlanScreen: React.FC<PlanScreenProps> = ({
                 size={20}
                 color={theme.colors.primary}
               />
-              <Text
-                variant="bodyLarge"
-                style={[styles.detailInfoText, {color: theme.colors.onSurface}]}>
-                {selectedPlan.destination}
-              </Text>
+              <View style={styles.detailPlace}>
+                <Text
+                  variant="bodyLarge"
+                  style={[styles.detailPlaceName, {color: theme.colors.onSurface}]}>
+                  {selectedPlan.destination}
+                </Text>
+                {!!getSubAddress(selectedPlan.location) && (
+                  <Text
+                    variant="bodySmall"
+                    style={{color: theme.colors.onSurfaceVariant}}>
+                    {getSubAddress(selectedPlan.location)}
+                  </Text>
+                )}
+              </View>
             </View>
           </Surface>
 
@@ -1298,6 +1311,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 8,
     minHeight: 32,
+  },
+  detailPlace: {
+    flex: 1,
+  },
+  detailPlaceName: {
+    fontWeight: '500',
   },
   detailInfoText: {
     flex: 1,

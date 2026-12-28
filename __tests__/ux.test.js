@@ -380,3 +380,80 @@ describe('영어로 바꾸면 날짜도 영어로 나온다', () => {
     expect(app.texts().filter(s => KOREAN_DATE.test(s))).toEqual([]);
   });
 });
+
+describe('장소', () => {
+  const NAME = '선자령 정상';
+  const ADDRESS = '강원 평창군 대관령면 횡계리 산 1';
+  const MOVED = '강원 강릉시 성산면 보광리 2';
+  const saved = () => fake.read(`${U}/plans/p1`);
+  const editPlan = async () => {
+    await openPlan();
+    await app.press('icon:pencil');
+  };
+  const pickPlace = async () => {
+    await app.press('목적지 선택');
+    await app.type('장소 검색...', '선자령');
+    await app.wait(350);
+    await app.press(NAME);
+  };
+
+  beforeEach(() => {
+    global.fetch = jest.fn(async url => {
+      if (!url.includes('dapi.kakao.com')) { throw new Error('offline'); }
+      const documents = url.includes('coord2address')
+        ? [{ address: { address_name: MOVED } }]
+        : [{ id: '1', place_name: NAME, address_name: ADDRESS, x: '128.75', y: '37.72' }];
+      return { json: async () => ({ documents }) };
+    });
+  });
+
+  it('검색해서 고르면 이름과 주소를 함께 저장하고, 상세에도 둘 다 나온다', async () => {
+    await editPlan();
+    await pickPlace();
+    // 고른 곳으로 지도가 움직이고 멈추면서 좌표가 조금 어긋나 돌아온다
+    await app.moveMap(37.72004, 128.75003);
+    await app.press('선택');
+    await app.press('계획 저장');
+    expect(saved().destination).toBe(NAME);
+    expect(saved().location).toEqual({ name: NAME, address: ADDRESS, latitude: 37.72, longitude: 128.75 });
+    if (!app.has('장비 목록')) { await app.press('plan-p1'); }
+    expect([NAME, ADDRESS].map(app.has)).toEqual([true, true]);
+  });
+
+  it('고른 뒤 지도를 다른 곳으로 옮기면 옮긴 곳의 주소가 저장된다', async () => {
+    await editPlan();
+    await pickPlace();
+    await app.moveMap(37.75, 128.8);
+    await app.press('선택');
+    await app.press('계획 저장');
+    expect(saved().location).toEqual({ name: MOVED, address: MOVED, latitude: 37.75, longitude: 128.8 });
+  });
+
+  it('이름 자리에 주소가 들어 있는 예전 계획은 주소가 한 번만 나오고, 저장해도 그대로다', async () => {
+    const location = { name: ADDRESS, address: ADDRESS, latitude: 37.72, longitude: 128.75 };
+    fake.write(`${U}/plans/p1/destination`, ADDRESS);
+    fake.write(`${U}/plans/p1/location`, location);
+    await openPlan();
+    const count = () => app.texts().filter(s => s === ADDRESS).length;
+    // 상세에 하나, 같은 화면에 숨겨 둔 공유 이미지 지도에 하나
+    expect(count()).toBe(2);
+    await app.press('icon:pencil');
+    expect(count()).toBe(1);
+    await app.press('계획 저장');
+    expect(saved().destination).toBe(ADDRESS);
+    expect(saved().location).toEqual(location);
+  });
+});
+
+it('한국어에서는 달력의 달과 요일도 한국어로 나온다', async () => {
+  await openPlan();
+  await app.press('icon:pencil');
+  await app.press('2026년 12월 31일');
+  expect(['12월', '일', '월', '토'].map(app.has)).toEqual([true, true, true, true]);
+  expect(['December', 'Sun', 'Sat'].map(app.has)).toEqual([false, false, false]);
+  await app.press('12월');
+  expect(app.has('월 선택 · 2026')).toBe(true);
+  await app.press('2월');
+  await app.press('2026');
+  expect(app.has('연도 선택')).toBe(true);
+});

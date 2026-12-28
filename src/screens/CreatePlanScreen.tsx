@@ -10,7 +10,8 @@ import { Text, Button, TextInput, Chip, IconButton, useTheme, Surface } from 're
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import CalendarPicker from 'react-native-calendar-picker';
 import { useTranslation } from 'react-i18next';
-import { formatDate } from '../utils/date';
+import { formatDate, getCalendarNames } from '../utils/date';
+import { getSubAddress } from '../utils/place';
 import { Plan, PlanType, Location } from '../types';
 import { planTypes } from '../data/mockData';
 import { useDialog } from '../contexts/DialogContext';
@@ -125,6 +126,10 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
     });
   };
 
+  // 한국어는 '2026 12월' 순서로 놓는다. 라이브러리 타입에 빠져 있는 값이라 펼쳐서 넘긴다
+  const calendarHeader =
+    i18n.language === 'ko' ? { monthYearHeaderWrapperStyle: styles.yearFirst } : {};
+
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
       <Surface style={[styles.header, { backgroundColor: theme.colors.surface }]} elevation={1}>
@@ -207,11 +212,13 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
                     style={[styles.selectedLocationName, { color: theme.colors.onSurface }]}>
                     {selectedLocation.name}
                   </Text>
-                  <Text
-                    variant="bodySmall"
-                    style={{ color: theme.colors.onSurfaceVariant }}>
-                    {selectedLocation.address}
-                  </Text>
+                  {!!getSubAddress(selectedLocation) && (
+                    <Text
+                      variant="bodySmall"
+                      style={{ color: theme.colors.onSurfaceVariant }}>
+                      {getSubAddress(selectedLocation)}
+                    </Text>
+                  )}
                 </View>
                 <Icon name="pencil" size={20} color={theme.colors.primary} />
               </TouchableOpacity>
@@ -281,6 +288,10 @@ const CreatePlanScreen: React.FC<CreatePlanScreenProps> = ({
                   />
                 </View>
                 <CalendarPicker
+                  {...getCalendarNames(i18n.language)}
+                  selectMonthTitle={t('createPlan.selectMonth')}
+                  selectYearTitle={t('createPlan.selectYear')}
+                  {...calendarHeader}
                   startFromMonday={false}
                   allowRangeSelection={true}
                   selectedStartDate={startDate || undefined}
@@ -435,6 +446,9 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     borderWidth: 1,
     justifyContent: 'center',
+  },
+  yearFirst: {
+    flexDirection: 'row-reverse',
   },
   locationSelector: {
     flexDirection: 'row',

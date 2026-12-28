@@ -29,6 +29,17 @@ export const formatDateRange = (
     .map(d => formatDate(d, language))
     .join(language === 'ko' ? ' ~ ' : ' – ');
 
+/** 달력 머리에 쓰는 달 이름과, 일요일부터 시작하는 요일 이름 */
+export const getCalendarNames = (language: string) => ({
+  months: Array.from({length: 12}, (_, month) =>
+    formatDate(new Date(2026, month, 1), language, {month: 'long'}),
+  ),
+  // 2026년 2월 1일은 일요일
+  weekdays: Array.from({length: 7}, (_, day) =>
+    formatDate(new Date(2026, 1, 1 + day), language, {weekday: 'short'}),
+  ),
+});
+
 /** 시각은 무시하고 달력 날짜로만 센다. */
 export const getDday = (startDate: Date, now: Date = new Date()): string => {
   const calendarDay = (d: Date) =>
