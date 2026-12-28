@@ -493,8 +493,7 @@ const AppContent = () => {
       <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
         <StackLayer hidden={routes.length > 0}>
           <View style={styles.content}>{renderTab()}</View>
-          {/* 다른 화면에 덮인 동안에는 광고를 두지 않는다 */}
-          {activeTab === 'camp' && routes.length === 0 && <AdBanner />}
+          {activeTab === 'camp' && <AdBanner covered={routes.length > 0} />}
           <TabBar
             active={activeTab}
             onChange={setActiveTab}
