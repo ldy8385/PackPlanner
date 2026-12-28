@@ -175,3 +175,21 @@ it('계획은 가까운 날짜부터, 지난 계획은 그 아래 최근 순으�
   await app.press('지난 계획 보기');
   expect(names()).toEqual(['plan-today', 'plan-near', 'plan-far', 'plan-recent', 'plan-old']);
 });
+
+describe('무게', () => {
+  it('1kg 이상은 kg, 미만은 g 으로 나오고 총합은 개수를 곱한다', async () => {
+    await openGears();
+    // 1000g 3개 + 830g + 1500g
+    ['5.3kg', '1.0kg', '830g', '1.5kg'].forEach(w => expect(app.has(w)).toBe(true));
+    await app.press('홈');
+    expect(app.has('5.3kg')).toBe(true);
+  });
+
+  it('템플릿은 담은 개수만큼 더한다', async () => {
+    await openGears();
+    await app.press('템플릿');
+    expect(app.has('2.8kg')).toBe(true);
+    await app.press('tpl-1');
+    expect(app.has('2.8kg')).toBe(true);
+  });
+});

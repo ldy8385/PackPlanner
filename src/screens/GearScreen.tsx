@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useDialog } from '../contexts/DialogContext';
 import { Gear, GearCategory, GearTemplate } from '../types';
 import { gearCategories, getManufacturerName } from '../data/mockData';
-import { getCategoryIcon, formatWeight } from '../utils/gearHierarchy';
+import { getCategoryIcon, formatWeight, getTemplateWeight, getTotalGearWeight } from '../utils/gearHierarchy';
 import CreateTemplateScreen from './CreateTemplateScreen';
 
 interface GearScreenProps {
@@ -97,7 +97,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
     return result;
   }, [gears, selectedCategory, selectedTags, selectedManufacturers]);
 
-  const totalWeight = filteredGears.reduce((sum, gear) => sum + gear.weight, 0);
+  const totalWeight = getTotalGearWeight(filteredGears);
 
   const renderGearItem = ({ item }: { item: Gear }) => (
     <View style={[styles.gearCard, { backgroundColor: theme.colors.surface }]}>
@@ -406,13 +406,7 @@ const GearScreen: React.FC<GearScreenProps> = ({
               </View>
             ) : (
               templates.map(template => {
-                const templateGears = gears.filter(g =>
-                  template.gearIds.includes(g.id),
-                );
-                const tWeight = templateGears.reduce(
-                  (sum, g) => sum + g.weight,
-                  0,
-                );
+                const tWeight = getTemplateWeight(template.gearIds, gears);
 
                 return (
                   <Surface key={template.id} style={[styles.templateCard, { backgroundColor: theme.colors.surface }]} elevation={0}>

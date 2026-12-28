@@ -19,7 +19,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import Logo from '../components/Logo';
 import AdBanner from '../components/AdBanner';
 import { getDday } from '../utils/date';
-import { formatWeight } from '../utils/gearHierarchy';
+import { formatWeight, getTotalGearWeight } from '../utils/gearHierarchy';
 import { Plan, Gear, PlanItem, PlanType } from '../types';
 
 interface HomeScreenProps {
@@ -79,7 +79,7 @@ const HomeScreen: React.FC<HomeScreenProps> = ({
   };
 
   const stats = useMemo(() => {
-    const totalWeight = gears.reduce((sum, g) => sum + g.weight, 0);
+    const totalWeight = getTotalGearWeight(gears);
     let checkedItems = 0, totalItems = 0;
     plans.forEach(p => {
       const counts = countAllPlanItems(p.items);

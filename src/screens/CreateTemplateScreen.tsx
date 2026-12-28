@@ -14,7 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { Gear, GearTemplate, PlanItem } from '../types';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { useDialog } from '../contexts/DialogContext';
-import { getCategoryIcon, formatWeight } from '../utils/gearHierarchy';
+import { getCategoryIcon, formatWeight, getTemplateWeight } from '../utils/gearHierarchy';
 import GearSelectScreen from './GearSelectScreen';
 
 interface CreateTemplateScreenProps {
@@ -56,10 +56,7 @@ const CreateTemplateScreen: React.FC<CreateTemplateScreenProps> = ({
     return gears.filter(g => selectedGearIds.includes(g.id));
   }, [gears, selectedGearIds]);
 
-  const selectedGearsWeight = selectedGears.reduce(
-    (sum, gear) => sum + gear.weight,
-    0,
-  );
+  const selectedGearsWeight = getTemplateWeight(selectedGearIds, gears);
 
   const handleSave = () => {
     if (!name.trim()) {

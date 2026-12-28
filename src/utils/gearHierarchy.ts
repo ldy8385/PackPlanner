@@ -6,6 +6,16 @@ export const formatWeight = (grams: number): string => {
   return rounded >= 1000 ? `${(rounded / 1000).toFixed(1)}kg` : `${rounded}g`;
 };
 
+/** 가진 개수까지 곱한 총 무게 */
+export const getTotalGearWeight = (gears: Gear[]): number =>
+  gears.reduce((sum, g) => sum + g.weight * (g.quantity || 1), 0);
+
+/** 템플릿 무게. 같은 장비를 여러 개 담으면 gearIds 에 그만큼 들어 있다. */
+export const getTemplateWeight = (gearIds: string[], gears: Gear[]): number => {
+  const weights = new Map(gears.map(g => [g.id, g.weight]));
+  return gearIds.reduce((sum, id) => sum + (weights.get(id) || 0), 0);
+};
+
 export const getCategoryIcon = (category: GearCategory): string => {
   const iconMap: { [key: string]: string } = {
     [GearCategory.TENT]: 'tent',
