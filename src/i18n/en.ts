@@ -20,6 +20,8 @@ export default {
     loadError: 'Failed to load data.\nPlease check your network connection.',
     saveError: 'Failed to save.\nPlease check your network connection.',
     retry: 'Retry',
+    expand: 'Expand',
+    collapse: 'Collapse',
   },
   unsaved: {
     title: 'Leave without saving?',
@@ -82,6 +84,7 @@ export default {
     weatherUnavailableShort: 'Unavailable',
     shareAsImage: 'Share as Image',
     shareTitle: 'My Packing List',
+    map: 'Map',
     memo: 'Memo',
     photos: 'Photos',
     addPhoto: 'Add Photo',

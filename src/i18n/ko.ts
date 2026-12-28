@@ -20,6 +20,8 @@ export default {
     loadError: '데이터를 불러오지 못했습니다.\n네트워크 연결을 확인해주세요.',
     saveError: '저장에 실패했습니다.\n네트워크 연결을 확인해주세요.',
     retry: '다시 시도',
+    expand: '펼치기',
+    collapse: '접기',
   },
   unsaved: {
     title: '저장하지 않고 나갈까요?',
@@ -81,6 +83,7 @@ export default {
     weatherUnavailableShort: '예보 불가',
     shareAsImage: '이미지로 공유',
     shareTitle: '나의 패킹 리스트',
+    map: '지도',
     memo: '메모',
     photos: '사진',
     addPhoto: '사진 추가',

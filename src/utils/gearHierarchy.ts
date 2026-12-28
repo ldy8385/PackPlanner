@@ -69,6 +69,26 @@ export const countAllItems = (
   return {total, checked, weight};
 };
 
+/** 가방 안의 장비까지 화면에 나올 순서대로 늘어놓는다. 접은 가방 안은 뺀다. */
+export const listPlanItems = (
+  items: PlanItem[],
+  folded?: Set<string>,
+  depth = 0,
+): {item: PlanItem; depth: number}[] =>
+  items.flatMap(item => [
+    {item, depth},
+    ...(folded?.has(item.id)
+      ? []
+      : listPlanItems(item.children || [], folded, depth + 1)),
+  ]);
+
+/** 들어 있으면 빼고 없으면 넣은 새 Set */
+export const toggleId = (ids: Set<string>, id: string): Set<string> => {
+  const next = new Set(ids);
+  if (!next.delete(id)) next.add(id);
+  return next;
+};
+
 /**
  * PlanItem 배열에 gear 데이터를 주입 (gearId → Gear 매핑)
  * gear가 삭제된 아이템은 제외됨
