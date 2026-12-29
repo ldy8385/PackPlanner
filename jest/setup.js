@@ -50,3 +50,5 @@ jest.mock('react-native-safe-area-context', () => {
     useSafeAreaInsets: () => insets,
   };
 });
+// 진짜 서버에서 제품 목록을 받으면 아직 올리지 않은 목록을 덮는다. 받는 것을 보는 시험은 따로 넣는다
+global.fetch = async () => { throw new Error('offline'); };
