@@ -137,7 +137,7 @@ describe('장비 더하기', () => {
     expect(shown).toHaveLength(brands.length);
     // 한글은 글자 번호 순서가 곧 가나다순이다
     expect(shown.slice(0, latin)).toEqual(shown.slice(0, latin).sort());
-    expect(shown.slice(latin)).toEqual(['cayl', 'GSI', 'HMG', 'JR기어', 'MSR', 'NEMO', 'PHD', 'Rab', 'SOTO', 'ULA']);
+    expect(shown.slice(latin)).toEqual(['cayl', 'GSI', 'HMG', 'JR기어', 'MSR', 'NEMO', 'PHD', 'Rab', 'SOTO', 'TFS', 'ULA']);
   });
 
   it('브랜드를 누르면 그 브랜드 제품만 나온다', async () => {
