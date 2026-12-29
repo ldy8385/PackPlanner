@@ -3,8 +3,8 @@ import { ActivityIndicator, FlatList, Keyboard, StyleSheet, TouchableOpacity, Vi
 import { Button, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
-import { KAKAO_API_KEY } from '../config/apiKeys';
 import { Location } from '../types';
+import { findAddress, searchPlaces } from '../utils/kakao';
 import { getSubAddress, isSameSpot } from '../utils/place';
 import BottomSheet from './BottomSheet';
 import KakaoMap, { KakaoMapHandle } from './KakaoMap';
@@ -20,43 +20,6 @@ interface LocationSheetProps {
 }
 
 const SEOUL = { latitude: 37.5665, longitude: 126.978 };
-
-/** 카카오가 찾아 준 장소나 주소. 장소에만 id 와 place_name 이, 주소에만 address_type 이 있다 */
-interface Found {
-  id?: string;
-  place_name?: string;
-  address_name: string;
-  address_type?: 'REGION' | 'ROAD' | 'REGION_ADDR' | 'ROAD_ADDR';
-  x: string;
-  y: string;
-}
-
-/** 찾지 못하면 빈 배열, 요청이 실패하면 null */
-const searchKakao = async (kind: 'keyword' | 'address', query: string): Promise<Found[] | null> => {
-  try {
-    const response = await fetch(
-      `https://dapi.kakao.com/v2/local/search/${kind}.json?query=${encodeURIComponent(query)}&size=10`,
-      { headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` } },
-    );
-    // 요청이 거절되면 documents 없이 오류 내용만 온다
-    return (await response.json()).documents || null;
-  } catch {
-    return null;
-  }
-};
-
-// '중앙동'처럼 번지 없이 넣으면 전국의 같은 이름이 나와 장소를 밀어내므로 앞의 몇 개만 쓴다
-const MAX_AREAS = 3;
-const isWorthShowing = ({ address_type }: Found, index: number) =>
-  index < MAX_AREAS || !!address_type?.endsWith('_ADDR');
-
-const toLocation = (found: Found): Location => ({
-  name: found.place_name || found.address_name,
-  address: found.address_name,
-  latitude: parseFloat(found.y),
-  longitude: parseFloat(found.x),
-  placeId: found.id,
-});
 
 const LocationSheet: React.FC<LocationSheetProps> = ({
   visible,
@@ -120,14 +83,9 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
     }
     setIsSearching(true);
     setSearchFailed(false);
-    // 장소 찾기는 그 주소에 등록된 가게나 건물이 없으면 비어 있어, 주소도 함께 찾는다
-    const [addresses, places] = await Promise.all([
-      searchKakao('address', query),
-      searchKakao('keyword', query),
-    ]);
-    const found = [...(addresses || []).filter(isWorthShowing), ...(places || [])].map(toLocation);
-    setSearchResults(found);
-    setSearchFailed(!found.length && !(addresses && places));
+    const found = await searchPlaces(query);
+    setSearchResults(found || []);
+    setSearchFailed(!found);
     setIsSearching(false);
   }, []);
 
@@ -148,25 +106,11 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
     const request = ++addressRequestRef.current;
     setIsLoadingAddress(true);
-    try {
-      const response = await fetch(
-        `https://dapi.kakao.com/v2/local/geo/coord2address.json?x=${lng}&y=${lat}`,
-        { headers: { Authorization: `KakaoAK ${KAKAO_API_KEY}` } },
-      );
-      const data = await response.json();
-      // 그사이 다른 곳을 골랐으면 늦게 온 주소로 덮지 않는다
-      if (request !== addressRequestRef.current) return;
-      if (data.documents && data.documents.length > 0) {
-        const doc = data.documents[0];
-        setAddress(doc.road_address?.address_name || doc.address?.address_name || '');
-      } else {
-        setAddress('');
-      }
-    } catch {
-      if (request === addressRequestRef.current) setAddress('');
-    } finally {
-      if (request === addressRequestRef.current) setIsLoadingAddress(false);
-    }
+    const found = await findAddress(lat, lng);
+    // 그사이 다른 곳을 골랐으면 늦게 온 주소로 덮지 않는다
+    if (request !== addressRequestRef.current) return;
+    setAddress(found);
+    setIsLoadingAddress(false);
   }, []);
 
   const showPlace = useCallback((place: Location) => {
