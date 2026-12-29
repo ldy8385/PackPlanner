@@ -130,6 +130,20 @@ describe('장비 더하기', () => {
     expect(rows.filter(s => !s.startsWith('헬리녹스, '))).toEqual([]);
   });
 
+  it('브랜드 목록 창에는 제품이 있는 브랜드만 나오고, 고르면 창이 닫히고 그 브랜드 제품만 나온다', async () => {
+    await app.press('icon:menu');
+    expect(app.has('브랜드 선택')).toBe(true);
+    expect(app.has('초기화')).toBe(false);
+    await app.type('브랜드 검색...', '아이캠퍼');
+    expect(app.has('아이캠퍼')).toBe(false);
+    await app.type('브랜드 검색...', 'tarptent');
+    await app.press('타프텐트', -1);
+    expect(app.has('브랜드 선택')).toBe(false);
+    const rows = app.texts().filter(s => /, [\d.]+k?g$/.test(s));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.filter(s => !s.startsWith('타프텐트, '))).toEqual([]);
+  });
+
   it('고른 브랜드와 글자가 겹치는 다른 브랜드 제품은 나오지 않고, 이어서 적으면 다시 전체에서 찾는다', async () => {
     const makers = () => app.texts().filter(s => /, [\d.]+k?g$/.test(s)).map(s => s.split(', ')[0]);
     await app.press('ULA');

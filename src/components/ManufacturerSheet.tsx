@@ -11,8 +11,8 @@ import SearchBox from './SearchBox';
 
 interface ManufacturerSheetProps {
   visible: boolean;
-  /** 고른 제조사의 key. 없으면 빈 글 */
-  value: string;
+  /** 고른 제조사의 key. 없으면 빈 글. 고른 것을 남겨 두지 않는 화면은 넘기지 않고, 그러면 초기화 단추가 없다 */
+  value?: string;
   manufacturers: Manufacturer[];
   onChange: (key: string) => void;
   onClose: () => void;
@@ -114,13 +114,15 @@ const ManufacturerSheet: React.FC<ManufacturerSheetProps> = ({ visible, value, m
       onClose={close}
       footer={
         <View style={styles.buttons}>
-          <Button
-            mode="outlined"
-            style={[styles.clear, { borderColor: colors.outline }]}
-            textColor={colors.onSurface}
-            onPress={() => select('')}>
-            {t('common.clear')}
-          </Button>
+          {value !== undefined && (
+            <Button
+              mode="outlined"
+              style={[styles.clear, { borderColor: colors.outline }]}
+              textColor={colors.onSurface}
+              onPress={() => select('')}>
+              {t('common.clear')}
+            </Button>
+          )}
           <Button mode="contained" style={styles.close} onPress={close}>
             {t('common.close')}
           </Button>
