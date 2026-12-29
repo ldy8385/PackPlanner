@@ -130,6 +130,14 @@ describe('장비 더하기', () => {
     expect(rows.filter(s => !s.startsWith('헬리녹스, '))).toEqual([]);
   });
 
+  it('고른 브랜드와 글자가 겹치는 다른 브랜드 제품은 나오지 않고, 이어서 적으면 다시 전체에서 찾는다', async () => {
+    const makers = () => app.texts().filter(s => /, [\d.]+k?g$/.test(s)).map(s => s.split(', ')[0]);
+    await app.press('ULA');
+    expect(new Set(makers())).toEqual(new Set(['ULA']));
+    await app.type(SEARCH, '체어제로');
+    expect(makers()).toContain('헬리녹스');
+  });
+
   it('찾는 제품이 없으면 이름과 무게만 적어 더하고, 분류는 기타가 된다', async () => {
     await app.type(SEARCH, '없는제품');
     expect(app.has('찾는 제품이 없나요?')).toBe(true);

@@ -27,12 +27,17 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const [query, setQuery] = useState('');
+  // 이름으로만 찾으면 ULA 를 골랐을 때 Regular 처럼 글자가 겹치는 다른 브랜드 제품까지 나온다
+  const [chosenBrand, setChosenBrand] = useState('');
   // 이 화면에서 더한 제품과 그 장비의 번호
   const [added, setAdded] = useState<{ [productId: string]: string }>({});
   const [before] = useState(() => new Set(gears.map(g => g.id)));
   const addedCount = gears.filter(g => !before.has(g.id)).length;
   const catalog = useCatalog();
-  const results = useMemo(() => searchProducts(catalog, query), [catalog, query]);
+  const results = useMemo(
+    () => (chosenBrand ? catalog.products.filter(p => p.brand === chosenBrand) : searchProducts(catalog, query)),
+    [catalog, query, chosenBrand],
+  );
   const brands = useMemo(() => sortedBrands(catalog, i18n.language), [catalog, i18n.language]);
 
   useEffect(() => {
@@ -59,6 +64,15 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
     setAdded({ ...added, [product.id]: id });
   };
 
+  const search = (text: string) => {
+    setQuery(text);
+    setChosenBrand('');
+  };
+  const showBrand = (brand: string) => {
+    setQuery(getManufacturerName(brand, i18n.language));
+    setChosenBrand(brand);
+  };
+
   const renderBrands = () => (
     <ScrollView
       horizontal
@@ -73,7 +87,7 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
             key={brand}
             style={[styles.brand, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}
             accessibilityRole="button"
-            onPress={() => setQuery(name)}>
+            onPress={() => showBrand(brand)}>
             <Text style={{ color: colors.onSurface }}>{name}</Text>
           </TouchableOpacity>
         );
@@ -146,7 +160,7 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
       <ScreenHeader title={t('tabs.addGear')} icon="close" onBack={onClose} />
       <View style={styles.search}>
-        <SearchBox placeholder={t('gearPreset.searchPlaceholder')} value={query} onChange={setQuery} />
+        <SearchBox placeholder={t('gearPreset.searchPlaceholder')} value={query} onChange={search} />
       </View>
       <FlatList
         style={styles.list}
