@@ -204,7 +204,7 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
         keyboardShouldPersistTaps="handled"
         ListHeaderComponent={
           <>
-            {!searching && renderBrands()}
+            {renderBrands()}
             {!searching && renderWrite()}
           </>
         }

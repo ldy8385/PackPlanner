@@ -140,6 +140,16 @@ describe('장비 더하기', () => {
     expect(shown.slice(latin)).toEqual(['cayl', 'GSI', 'HMG', 'JR기어', 'MSR', 'NEMO', 'PHD', 'Rab', 'SOTO', 'TFS', 'ULA']);
   });
 
+  it('제품 이름을 적어도 브랜드 단추와 목록 단추가 그대로 있고, 누르면 그 브랜드로 바뀐다', async () => {
+    await app.type(SEARCH, '체어제로');
+    expect(['타프텐트', 'NEMO', 'icon:menu'].filter(s => !app.has(s))).toEqual([]);
+    await app.press('타프텐트');
+    const rows = app.texts().filter(s => /, [\d.]+k?g$/.test(s));
+    expect(rows.length).toBeGreaterThan(0);
+    expect(rows.filter(s => !s.startsWith('타프텐트, '))).toEqual([]);
+    expect(app.has('NEMO')).toBe(true);
+  });
+
   it('브랜드를 누르면 그 브랜드 제품만 나온다', async () => {
     await app.press('헬리녹스');
     const rows = app.texts().filter(s => /, [\d.]+k?g$/.test(s));
