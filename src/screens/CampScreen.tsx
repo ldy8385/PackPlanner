@@ -14,6 +14,8 @@ const PAST_SHOWN = 3;
 
 interface CampScreenProps {
   plans: Plan[];
+  /** 처음 쓰는 사람에게 보여 줄 시작하기 목록 */
+  guide?: ReactNode;
   onOpenTrip: (plan: Plan) => void;
   onPack: (plan: Plan) => void;
   onPackUp: (plan: Plan) => void;
@@ -34,6 +36,7 @@ interface CampScreenProps {
 /** 앱을 열면 처음 보는 화면. 다음 캠핑에서 지금 할 일이 맨 위에 온다. */
 const CampScreen: React.FC<CampScreenProps> = ({
   plans,
+  guide,
   onOpenTrip,
   onPack,
   onPackUp,
@@ -137,7 +140,7 @@ const CampScreen: React.FC<CampScreenProps> = ({
             onChooseGear={() => onChooseGear(next)}
             onBringList={onBringList && (() => onBringList(next))}
           />
-        ) : (
+        ) : guide && plans.length === 0 ? null : (
           <View style={[styles.empty, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
             <View style={[styles.emptyIcon, { backgroundColor: colors.primaryContainer }]}>
               <Icon name="tent" size={44} color={colors.onPrimaryContainer} />
@@ -159,7 +162,10 @@ const CampScreen: React.FC<CampScreenProps> = ({
           </View>
         )}
 
+        {guide && <View style={plans.length > 0 && styles.guide}>{guide}</View>}
+
         {plans.length === 0 &&
+          !guide &&
           hasGears &&
           renderNotice(
             'bag-personal-outline',
@@ -237,6 +243,7 @@ const styles = StyleSheet.create({
   emptyButton: { alignSelf: 'stretch', borderRadius: 14, marginTop: 20 },
   emptyButtonContent: { height: 54 },
   emptyButtonLabel: { fontSize: 16, fontWeight: '700' },
+  guide: { marginTop: 20 },
   notice: { flexDirection: 'row', alignItems: 'center', gap: 14, borderRadius: 16, padding: 14, marginTop: 20 },
   pill: { borderRadius: 22 },
   pillContent: { height: 42, paddingHorizontal: 4 },

@@ -15,6 +15,7 @@ export interface Gear {
   tags: string[];
   container?: boolean; // 수납 가능 여부 (다른 장비를 넣을 수 있는지)
   quantity?: number; // 수량 (기본값: 1)
+  isDefault?: boolean; // 가입할 때 넣어 준 장비
 }
 
 export enum GearCategory {

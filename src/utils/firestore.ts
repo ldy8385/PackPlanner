@@ -169,7 +169,7 @@ export const firestoreService = {
       // 번호가 1부터 시작하면 0번 자리가 빈 채로 온다
       if (gear) {
         const newId = Date.now().toString() + Math.random().toString(36).slice(2, 6);
-        defaults.push({ ...gear, id: newId });
+        defaults.push({ ...gear, id: newId, isDefault: true });
       }
       return undefined;
     });

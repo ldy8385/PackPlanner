@@ -5,12 +5,14 @@ import { useTranslation } from 'react-i18next';
 
 import AdBanner from './components/AdBanner';
 import StackLayer from './components/StackLayer';
+import StartGuide from './components/StartGuide';
 import TabBar, { Tab } from './components/TabBar';
 import { useAuth } from './contexts/AuthContext';
 import { useDialog } from './contexts/DialogContext';
 import { useThemeMode } from './contexts/ThemeContext';
 import { useBackHandler } from './hooks/useBackHandler';
 import { useReminders } from './hooks/useReminders';
+import { useStartGuide } from './hooks/useStartGuide';
 import { useUserData } from './hooks/useUserData';
 import AddGearScreen from './screens/AddGearScreen';
 import AfterTripScreen from './screens/AfterTripScreen';
@@ -75,6 +77,7 @@ const AppNavigator = () => {
     resetData,
   } = useUserData();
   const [reminder, setReminder] = useReminders(plans, user ? isLoaded : !isAuthLoading);
+  const guide = useStartGuide(user?.uid, isLoaded, gears, plans);
   const [activeTab, setActiveTab] = useState<Tab>('camp');
   const [routes, setRoutes] = useState<Route[]>([]);
   const open = (route: Route) => setRoutes(prev => [...prev, route]);
@@ -234,9 +237,24 @@ const AppNavigator = () => {
         />
       );
     }
+    const { next } = splitTrips(plans);
     return (
       <CampScreen
         plans={plans}
+        guide={
+          guide.steps && (
+            <StartGuide
+              steps={guide.steps}
+              actions={{
+                addGear: () => open({ name: 'addGear' }),
+                createTrip: () => open({ name: 'newTrip' }),
+                chooseGear: next && (() => open({ name: 'chooseGear', planId: next.id })),
+                checkGear: next && next.items.length > 0 ? () => open({ name: 'pack', planId: next.id }) : undefined,
+              }}
+              onDismiss={guide.dismiss}
+            />
+          )
+        }
         onOpenTrip={plan => open({ name: 'trip', planId: plan.id })}
         onPack={plan => open({ name: 'pack', planId: plan.id })}
         onPackUp={plan => open({ name: 'packUp', planId: plan.id })}

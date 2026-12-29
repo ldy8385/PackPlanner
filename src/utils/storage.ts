@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   THEME: 'packplanner_theme',
   LANGUAGE: 'packplanner_language',
   REMINDER: 'packplanner_reminder',
+  START_GUIDE: 'packplanner_start_guide',
 };
 
 /** 이 기기에만 두는 설정. 장비와 캠핑은 firestore.ts 가 서버에 둔다. */
@@ -66,6 +67,26 @@ export const storage = {
       return JSON.parse((await AsyncStorage.getItem(STORAGE_KEYS.REMINDER)) ?? 'null');
     } catch (error) {
       console.error('Error loading reminder:', error);
+      return null;
+    }
+  },
+
+  // 시작하기 목록을 보는 중인지, 끝냈는지 저장. 기기를 함께 쓰는 사람마다 따로 둔다
+  saveStartGuide: async (userId: string, status: 'on' | 'done'): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(`${STORAGE_KEYS.START_GUIDE}_${userId}`, status);
+    } catch (error) {
+      console.error('Error saving start guide:', error);
+    }
+  },
+
+  // 시작하기 목록 상태 불러오기
+  loadStartGuide: async (userId: string): Promise<'on' | 'done' | null> => {
+    try {
+      const status = await AsyncStorage.getItem(`${STORAGE_KEYS.START_GUIDE}_${userId}`);
+      return status === 'on' || status === 'done' ? status : null;
+    } catch (error) {
+      console.error('Error loading start guide:', error);
       return null;
     }
   },
