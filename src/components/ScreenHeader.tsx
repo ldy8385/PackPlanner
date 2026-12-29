@@ -8,11 +8,13 @@ interface ScreenHeaderProps {
   onBack: () => void;
   /** 새로 만드는 화면은 뒤로 화살표 대신 닫기 표시를 쓴다 */
   icon?: 'arrow-left' | 'close';
+  /** 제목 바로 옆에 두는 단추 */
+  beside?: ReactNode;
   /** 오른쪽에 두는 단추 */
   children?: ReactNode;
 }
 
-const ScreenHeader: React.FC<ScreenHeaderProps> = ({ title, onBack, icon = 'arrow-left', children }) => {
+const ScreenHeader: React.FC<ScreenHeaderProps> = ({ title, onBack, icon = 'arrow-left', beside, children }) => {
   const { colors } = useTheme();
   const { t } = useTranslation();
   return (
@@ -23,9 +25,12 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({ title, onBack, icon = 'arro
         accessibilityLabel={t(icon === 'close' ? 'common.close' : 'common.back')}
         onPress={onBack}
       />
-      <Text variant="titleLarge" numberOfLines={1} style={[styles.title, { color: colors.onSurface }]}>
-        {title}
-      </Text>
+      <View style={styles.titleArea}>
+        <Text variant="titleLarge" numberOfLines={1} style={[styles.title, { color: colors.onSurface }]}>
+          {title}
+        </Text>
+        {beside}
+      </View>
       {children}
     </View>
   );
@@ -33,7 +38,8 @@ const ScreenHeader: React.FC<ScreenHeaderProps> = ({ title, onBack, icon = 'arro
 
 const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', height: 60, paddingHorizontal: 6 },
-  title: { flex: 1, fontWeight: '700' },
+  titleArea: { flex: 1, flexDirection: 'row', alignItems: 'center' },
+  title: { flexShrink: 1, fontWeight: '700' },
 });
 
 export default ScreenHeader;

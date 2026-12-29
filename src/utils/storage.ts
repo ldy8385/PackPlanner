@@ -7,6 +7,7 @@ const STORAGE_KEYS = {
   REMINDER: 'packplanner_reminder',
   INTRO_SEEN: 'packplanner_intro_seen',
   START_GUIDE: 'packplanner_start_guide',
+  WEIGHT_NOTE_SEEN: 'packplanner_weight_note_seen',
 };
 
 /** 이 기기에만 두는 설정. 장비와 캠핑은 firestore.ts 가 서버에 둔다. */
@@ -87,6 +88,25 @@ export const storage = {
       return (await AsyncStorage.getItem(STORAGE_KEYS.INTRO_SEEN)) !== null;
     } catch (error) {
       console.error('Error loading intro:', error);
+      return false;
+    }
+  },
+
+  // 무게 안내를 보았다고 저장
+  saveWeightNoteSeen: async (): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.WEIGHT_NOTE_SEEN, 'true');
+    } catch (error) {
+      console.error('Error saving weight note:', error);
+    }
+  },
+
+  // 무게 안내를 본 기기인지
+  loadWeightNoteSeen: async (): Promise<boolean> => {
+    try {
+      return (await AsyncStorage.getItem(STORAGE_KEYS.WEIGHT_NOTE_SEEN)) !== null;
+    } catch (error) {
+      console.error('Error loading weight note:', error);
       return false;
     }
   },

@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Button, Text, useTheme } from 'react-native-paper';
+import { Button, IconButton, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { Gear } from '../types';
+import BottomSheet from '../components/BottomSheet';
 import ManufacturerSheet from '../components/ManufacturerSheet';
 import ScreenHeader from '../components/ScreenHeader';
 import SearchBox from '../components/SearchBox';
 import { getManufacturerName, Product, searchProducts, sortedBrands, useCatalog } from '../data/catalog';
 import { refreshCatalog } from '../utils/catalogSync';
 import { createGearId, formatGearWeight, holdsGear } from '../utils/gearHierarchy';
+import { storage } from '../utils/storage';
 
 interface AddGearScreenProps {
   gears: Gear[];
@@ -31,6 +33,7 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
   // 이름으로만 찾으면 ULA 를 골랐을 때 Regular 처럼 글자가 겹치는 다른 브랜드 제품까지 나온다
   const [chosenBrand, setChosenBrand] = useState('');
   const [isChoosingBrand, setIsChoosingBrand] = useState(false);
+  const [isReadingNote, setIsReadingNote] = useState(false);
   // 이 화면에서 더한 제품과 그 장비의 번호
   const [added, setAdded] = useState<{ [productId: string]: string }>({});
   const [before] = useState(() => new Set(gears.map(g => g.id)));
@@ -45,6 +48,12 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
 
   useEffect(() => {
     refreshCatalog();
+    // 이 기기에서 처음 열면 무게 안내를 먼저 보여 준다
+    storage.loadWeightNoteSeen().then(seen => {
+      if (seen) { return; }
+      setIsReadingNote(true);
+      storage.saveWeightNoteSeen();
+    });
   }, []);
 
   const toggle = (product: Product) => {
@@ -167,7 +176,21 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
   const searching = query.trim().length > 0;
   return (
     <SafeAreaView style={[styles.container, { backgroundColor: colors.background }]}>
-      <ScreenHeader title={t('tabs.addGear')} icon="close" onBack={onClose} />
+      <ScreenHeader
+        title={t('tabs.addGear')}
+        icon="close"
+        onBack={onClose}
+        beside={
+          <IconButton
+            icon="information-outline"
+            iconColor={colors.onSurfaceVariant}
+            size={22}
+            style={styles.noteButton}
+            accessibilityLabel={t('gearPreset.weightNoteTitle')}
+            onPress={() => setIsReadingNote(true)}
+          />
+        }
+      />
       <View style={styles.search}>
         <SearchBox placeholder={t('gearPreset.searchPlaceholder')} value={query} onChange={search} />
       </View>
@@ -183,11 +206,6 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
           <>
             {!searching && renderBrands()}
             {!searching && renderWrite()}
-            {results.length > 0 && (
-              <Text variant="bodySmall" style={[styles.note, { color: colors.onSurfaceVariant }]}>
-                {t('gearPreset.weightNote')}
-              </Text>
-            )}
           </>
         }
         ListFooterComponent={searching ? renderWrite() : null}
@@ -198,6 +216,19 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
         onChange={showBrand}
         onClose={() => setIsChoosingBrand(false)}
       />
+      <BottomSheet
+        visible={isReadingNote}
+        title={t('gearPreset.weightNoteTitle')}
+        onClose={() => setIsReadingNote(false)}
+        footer={
+          <Button mode="contained" onPress={() => setIsReadingNote(false)}>
+            {t('common.confirm')}
+          </Button>
+        }>
+        <Text variant="bodyLarge" style={[styles.note, { color: colors.onSurface }]}>
+          {t('gearPreset.weightNote')}
+        </Text>
+      </BottomSheet>
       {addedCount > 0 && (
         <View style={styles.footer}>
           <Button
@@ -227,7 +258,8 @@ const styles = StyleSheet.create({
   write: { gap: 6, marginTop: 12, padding: 16, borderRadius: 14 },
   writeButtons: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   writeButton: { borderRadius: 20 },
-  note: { marginTop: 14, marginBottom: 4, lineHeight: 18 },
+  noteButton: { margin: 0 },
+  note: { paddingHorizontal: 20, paddingBottom: 8 },
   row: { flexDirection: 'row', alignItems: 'center', minHeight: 68, paddingVertical: 10, borderBottomWidth: 1 },
   info: { flex: 1, marginRight: 12 },
   pill: { flexDirection: 'row', alignItems: 'center', gap: 4, height: 38, paddingHorizontal: 14, borderRadius: 19 },

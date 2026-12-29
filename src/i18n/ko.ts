@@ -385,7 +385,9 @@ export default {
   },
   gearPreset: {
     searchPlaceholder: '브랜드나 제품 이름',
-    weightNote: '제조사 공개 수치로 넣은 풀패킹 무게입니다. (팩 제외) 제품은 팩 무게를 더해 주세요.',
+    weightNoteTitle: '무게 안내',
+    weightNote:
+      '제조사 자료에서 가져온 무게라 팩이나 그라운드시트 포함 여부 등에 따라 실제와 다를 수 있습니다.\n\n참고로만 보시고 정확한 값은 장비를 더한 뒤 수정해서 사용해 주세요.',
     add: '더하기',
     added: '더했음',
     done: '{{count}}개 더하고 닫기',

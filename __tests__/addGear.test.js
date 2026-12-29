@@ -1,3 +1,4 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { launch } from '../jest/appDriver';
 import fake from '../jest/fakeFirebase';
 import source from '../docs/products-v1.json';
@@ -74,6 +75,22 @@ describe('장비 더하기', () => {
     await app.press('장비 더하기');
   });
   afterEach(() => app.close());
+
+  it('무게 안내는 처음 열 때만 저절로 나오고, 그 뒤에는 제목 옆 단추로 연다', async () => {
+    const reopen = async () => {
+      await app.press('icon:close');
+      await app.press('장비 더하기');
+    };
+    await AsyncStorage.clear();
+    await reopen();
+    expect(app.has('무게 안내')).toBe(true);
+    await app.press('확인');
+    expect(app.has('무게 안내')).toBe(false);
+    await reopen();
+    expect(app.has('무게 안내')).toBe(false);
+    await app.press('icon:information-outline');
+    expect(app.has('무게 안내')).toBe(true);
+  });
 
   it('누르는 대로 이름, 제조사, 분류, 무게가 저장되고 여러 개를 이어 더한다', async () => {
     await app.type(SEARCH, '헬리녹스 체어제로');

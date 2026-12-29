@@ -387,7 +387,9 @@ export default {
   },
   gearPreset: {
     searchPlaceholder: 'Brand or product name',
-    weightNote: 'Full packed weights based on published figures. Add your stakes to items marked (no stakes).',
+    weightNoteTitle: 'About weights',
+    weightNote:
+      'Weights come from manufacturer specs. Yours may differ depending on what they include, such as stakes or a groundsheet.\n\nUse them as a reference, and edit the gear after adding it to set the exact weight.',
     add: 'Add',
     added: 'Added',
     done: 'Done, {{count}} added',
