@@ -5,6 +5,7 @@ const STORAGE_KEYS = {
   THEME: 'packplanner_theme',
   LANGUAGE: 'packplanner_language',
   REMINDER: 'packplanner_reminder',
+  INTRO_SEEN: 'packplanner_intro_seen',
   START_GUIDE: 'packplanner_start_guide',
 };
 
@@ -68,6 +69,25 @@ export const storage = {
     } catch (error) {
       console.error('Error loading reminder:', error);
       return null;
+    }
+  },
+
+  // 소개 카드를 보았다고 저장
+  saveIntroSeen: async (): Promise<void> => {
+    try {
+      await AsyncStorage.setItem(STORAGE_KEYS.INTRO_SEEN, 'true');
+    } catch (error) {
+      console.error('Error saving intro:', error);
+    }
+  },
+
+  // 소개 카드를 본 기기인지
+  loadIntroSeen: async (): Promise<boolean> => {
+    try {
+      return (await AsyncStorage.getItem(STORAGE_KEYS.INTRO_SEEN)) !== null;
+    } catch (error) {
+      console.error('Error loading intro:', error);
+      return false;
     }
   },
 

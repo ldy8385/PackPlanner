@@ -271,6 +271,7 @@ export default {
     dataSync: '데이터 동기화',
     dataSyncComplete: '동기화가 완료되었습니다.',
     dataResetComplete: '데이터가 초기화되었습니다.',
+    howTo: '사용 방법',
     info: '정보',
     appInfo: '앱 정보',
     terms: '이용약관',
@@ -303,6 +304,13 @@ export default {
     noGear: '짐 목록이 비어 있습니다.',
     blocked: '휴대폰 설정에서 알림이 꺼져 있습니다.',
     openSettings: '설정 열기',
+  },
+  intro: {
+    trips: '캠핑 전\n남은 짐 확인',
+    bags: '가방별 파우치별\n짐 정리',
+    reuse: '지난 캠핑\n짐 목록 불러오기',
+    skip: '건너뛰기',
+    next: '다음',
   },
   guide: {
     title: '시작하기',

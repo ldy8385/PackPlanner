@@ -11,6 +11,7 @@ import { useAuth } from './contexts/AuthContext';
 import { useDialog } from './contexts/DialogContext';
 import { useThemeMode } from './contexts/ThemeContext';
 import { useBackHandler } from './hooks/useBackHandler';
+import { useIntroSeen } from './hooks/useIntroSeen';
 import { useReminders } from './hooks/useReminders';
 import { useStartGuide } from './hooks/useStartGuide';
 import { useUserData } from './hooks/useUserData';
@@ -23,6 +24,7 @@ import GearDetailScreen from './screens/GearDetailScreen';
 import GearScreen from './screens/GearScreen';
 import GearSelectScreen from './screens/GearSelectScreen';
 import InquiryScreen from './screens/InquiryScreen';
+import IntroScreen from './screens/IntroScreen';
 import LegalScreen, { LegalDocument } from './screens/LegalScreen';
 import LoginScreen from './screens/LoginScreen';
 import MyPageScreen from './screens/MyPageScreen';
@@ -36,6 +38,7 @@ import { firestoreService } from './utils/firestore';
 import { addMissingItems, toggleChecked } from './utils/gearHierarchy';
 import { getPlansWithGear } from './utils/gearList';
 import { getMissedItems, PackingSource, withoutUnused } from './utils/packingSources';
+import { storage } from './utils/storage';
 import { isPastTrip, splitTrips } from './utils/trips';
 
 /** 탭 위에 차례로 열리는 화면. 뒤로 가면 맨 위 것부터 닫힌다. */
@@ -48,7 +51,7 @@ type Route =
   | { name: 'addGear' }
   | { name: 'gear'; gearId: string }
   | { name: 'editGear'; gear?: Gear }
-  | { name: 'mypage' }
+  | { name: 'mypage' | 'intro' }
   | { name: 'legal'; document: LegalDocument }
   | { name: 'inquiry'; product?: string };
 
@@ -77,6 +80,7 @@ const AppNavigator = () => {
     resetData,
   } = useUserData();
   const [reminder, setReminder] = useReminders(plans, user ? isLoaded : !isAuthLoading);
+  const introSeen = useIntroSeen(!!user);
   const guide = useStartGuide(user?.uid, isLoaded, gears, plans);
   const [activeTab, setActiveTab] = useState<Tab>('camp');
   const [routes, setRoutes] = useState<Route[]>([]);
@@ -150,7 +154,7 @@ const AppNavigator = () => {
   // 현재 화면 렌더링
   const renderScreen = () => {
     // 로딩 중
-    if (isLoading || isAuthLoading) {
+    if (isLoading || isAuthLoading || introSeen === undefined) {
       return (
         <View style={[styles.loadingContainer, { backgroundColor: theme.colors.background }]}>
           <ActivityIndicator size="large" color={theme.colors.primary} />
@@ -159,9 +163,9 @@ const AppNavigator = () => {
       );
     }
 
-    // 로그인 화면
+    // 로그인 화면. 처음 설치한 기기에서는 소개 카드의 마지막 장에서 로그인한다
     if (!user) {
-      return <LoginScreen />;
+      return introSeen ? <LoginScreen /> : <IntroScreen onSeen={storage.saveIntroSeen} />;
     }
 
     return (
@@ -282,11 +286,14 @@ const AppNavigator = () => {
             reminder={reminder}
             onChangeReminder={setReminder}
             onResetData={resetData}
+            onShowIntro={() => open({ name: 'intro' })}
             onInquire={() => open({ name: 'inquiry' })}
             onOpenLegal={document => open({ name: 'legal', document })}
             onBack={goBack}
           />
         );
+      case 'intro':
+        return <IntroScreen onClose={goBack} />;
       case 'legal':
         return <LegalScreen document={route.document} onBack={goBack} />;
       case 'inquiry':

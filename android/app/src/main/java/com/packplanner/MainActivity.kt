@@ -5,6 +5,7 @@ import android.content.res.Configuration
 import android.graphics.Color
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
@@ -22,7 +23,10 @@ class MainActivity : ReactActivity() {
     super.onCreate(savedInstanceState)
     applySystemBarColors()
 
-    val rootView = findViewById<View>(android.R.id.content)
+    val rootView = findViewById<ViewGroup>(android.R.id.content)
+    // 소개 카드가 시계 줄 뒤까지 색을 칠할 수 있게 한다
+    rootView.clipChildren = false
+    rootView.clipToPadding = false
     ViewCompat.setOnApplyWindowInsetsListener(rootView) { view, insets ->
       val systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars())
       val ime = insets.getInsets(WindowInsetsCompat.Type.ime())

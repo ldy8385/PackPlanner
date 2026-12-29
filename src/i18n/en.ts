@@ -272,6 +272,7 @@ export default {
     dataSync: 'Sync Data',
     dataSyncComplete: 'Sync completed.',
     dataResetComplete: 'Data has been reset.',
+    howTo: 'How to use',
     info: 'Information',
     appInfo: 'App Info',
     terms: 'Terms of Service',
@@ -305,6 +306,13 @@ export default {
     noGear: 'Your packing list is empty.',
     blocked: 'Notifications are off in your phone settings.',
     openSettings: 'Open settings',
+  },
+  intro: {
+    trips: 'See what is\nleft to pack',
+    bags: 'Pack by bag\nand pouch',
+    reuse: 'Reuse a list\nfrom a past trip',
+    skip: 'Skip',
+    next: 'Next',
   },
   guide: {
     title: 'Getting started',

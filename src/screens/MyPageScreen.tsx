@@ -31,6 +31,7 @@ interface MyPageScreenProps {
   reminder: ReminderSetting;
   onChangeReminder: (setting: ReminderSetting) => void;
   onResetData: () => void;
+  onShowIntro: () => void;
   onInquire: () => void;
   onOpenLegal: (document: LegalDocument) => void;
   onBack: () => void;
@@ -42,6 +43,7 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
   reminder,
   onChangeReminder,
   onResetData,
+  onShowIntro,
   onInquire,
   onOpenLegal,
   onBack,
@@ -321,9 +323,31 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
           </Surface>
         </View>
 
-        {/* 문의하기 */}
+        {/* 사용 방법과 문의하기 */}
         <View style={styles.section}>
           <Surface style={[styles.settingsCard, { backgroundColor: theme.colors.surface }]} elevation={0}>
+            <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={onShowIntro}>
+              <View style={styles.settingRowLeft}>
+                <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.primaryContainer }]}>
+                  <MaterialCommunityIcons
+                    name="help-circle-outline"
+                    size={20}
+                    color={theme.colors.primary}
+                  />
+                </View>
+                <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
+                  {t('mypage.howTo')}
+                </Text>
+              </View>
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={24}
+                color={theme.colors.outline}
+              />
+            </TouchableOpacity>
+
+            <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
+
             <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={onInquire}>
               <View style={styles.settingRowLeft}>
                 <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.primaryContainer }]}>
