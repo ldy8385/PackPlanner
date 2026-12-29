@@ -320,6 +320,7 @@ export default {
     select: 'Select',
     moveMapToSelect: 'Move the map to select a location',
     loadingAddress: 'Loading address...',
+    placeName: 'Place name',
     unknownLocation: 'Unknown location',
   },
   category: {

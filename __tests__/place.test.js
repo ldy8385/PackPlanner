@@ -1,3 +1,4 @@
+import { Keyboard } from 'react-native';
 import fake from '../jest/fakeFirebase';
 import { U, plan, seedApp } from '../jest/seededApp';
 
@@ -73,11 +74,22 @@ describe('장소', () => {
     await editPlan();
     await pickPlace();
     await app.wait(400);
-    // 아래쪽 안내에 하나만 있고 목록에는 없다
-    expect(app.texts().filter(s => s === NAME)).toHaveLength(1);
+    expect([app.has(NAME), await app.input('장소 이름')]).toEqual([false, NAME]);
     await app.type('장소 검색...', '선자');
     await app.wait(400);
-    expect(app.texts().filter(s => s === NAME)).toHaveLength(2);
+    expect(app.has(NAME)).toBe(true);
+  });
+
+  it('검색 결과를 펼친 채 지도를 옮기면 목록을 닫고 검색칸에서 손을 뗀다', async () => {
+    const dismiss = jest.spyOn(Keyboard, 'dismiss');
+    await editPlan();
+    await app.press('Seoul');
+    await app.type('장소 검색...', '선자령');
+    await app.wait(350);
+    expect([app.has(NAME), dismiss.mock.calls.length]).toEqual([true, 0]);
+    await app.moveMap(37.75, 128.8);
+    expect([app.has(NAME), dismiss.mock.calls.length]).toEqual([false, 1]);
+    dismiss.mockRestore();
   });
 
   describe('주소로 찾기', () => {
@@ -154,8 +166,9 @@ describe('장소', () => {
     await app.press(NAME);
     await app.wait(400);
     expect(app.mapCenter()).toEqual([37.72, 128.75]);
-    // 뒤의 수정 화면과 아래쪽 안내에만 있고, 목록이 지도를 가리지 않는다
-    expect(app.texts().filter(s => s === NAME)).toHaveLength(2);
+    // 뒤의 수정 화면과 이름 칸에만 있고, 목록이 지도를 가리지 않는다
+    expect(app.texts().filter(s => s === NAME)).toHaveLength(1);
+    expect(await app.input('장소 이름')).toBe(NAME);
     await app.press('선택');
     await app.press('저장');
     expect(saved().location).toEqual(location);
@@ -163,6 +176,7 @@ describe('장소', () => {
 
   describe('주소가 없는 곳', () => {
     const VILLAGE = '인천광역시 옹진군 덕적면 굴업리';
+    const UNKNOWN = '알 수 없는 위치';
     // 바닷가나 매립지는 마을 이름만, 해외는 그것도 오지 않는다
     const reply = areas => {
       global.fetch = jest.fn(async url => ({
@@ -178,6 +192,94 @@ describe('장소', () => {
       await app.press('선택');
       await app.press('저장');
       expect(saved().location).toEqual({ name: VILLAGE, address: VILLAGE, latitude: 37.187, longitude: 125.985 });
+    });
+
+    it('마을 이름도 없으면 좌표를 보여 주고, 검색한 말이나 직접 쓴 이름으로 저장한다', async () => {
+      reply(undefined);
+      await editPlan();
+      await app.press('Seoul');
+      await app.type('장소 검색...', '후지산');
+      await app.wait(350);
+      await app.moveMap(35.36, 138.73);
+      expect([app.has('35.36000, 138.73000'), await app.input('장소 이름')]).toEqual([true, '후지산']);
+      await app.type('장소 이름', '후모톳파라');
+      await app.press('선택');
+      await app.press('저장');
+      expect(saved().destination).toBe('후모톳파라');
+      expect(saved().location).toEqual({ name: '후모톳파라', latitude: 35.36, longitude: 138.73 });
+    });
+
+    it.each([UNKNOWN, 'Unknown location'])('%s로 저장된 장소를 열면 주소를 찾아 넣는다', async name => {
+      reply([{ region_type: 'B', address_name: VILLAGE }]);
+      fake.write(`${U}/plans/p1/destination`, name);
+      fake.write(`${U}/plans/p1/location`, { name, latitude: 37.187, longitude: 125.985 });
+      await editPlan();
+      await app.press(name);
+      await app.wait(50);
+      expect([app.has(VILLAGE), await app.input('장소 이름'), await app.input('장소 검색...')]).toEqual([true, '', '']);
+      await app.press('선택');
+      await app.press('저장');
+      expect(saved().destination).toBe(VILLAGE);
+      expect(saved().location).toEqual({ name: VILLAGE, address: VILLAGE, latitude: 37.187, longitude: 125.985 });
+    });
+
+    it('끝내 이름도 주소도 없으면 알 수 없는 위치로 저장한다', async () => {
+      reply(undefined);
+      await editPlan();
+      await app.press('Seoul');
+      await app.type('장소 검색...', '');
+      await app.moveMap(35.36, 138.73);
+      await app.press('선택');
+      await app.press('저장');
+      expect(saved().location).toEqual({ name: UNKNOWN, latitude: 35.36, longitude: 138.73 });
+    });
+  });
+
+  describe('장소 이름 고치기', () => {
+    const MINE = '우리 자리';
+    const openSaved = async location => {
+      fake.write(`${U}/plans/p1/destination`, location.name);
+      fake.write(`${U}/plans/p1/location`, location);
+      await editPlan();
+      await app.press(location.name);
+      await app.wait(50);
+    };
+
+    it('저장한 장소의 이름만 바꿀 수 있고, 주소와 좌표는 그대로다', async () => {
+      const location = { name: NAME, address: ADDRESS, latitude: 37.72, longitude: 128.75 };
+      await openSaved(location);
+      await app.type('장소 이름', ` ${MINE} `);
+      await app.press('선택');
+      expect([MINE, ADDRESS].map(app.has)).toEqual([true, true]);
+      await app.press('저장');
+      expect(saved().destination).toBe(MINE);
+      expect(saved().location).toEqual({ ...location, name: MINE });
+    });
+
+    it('이름 자리에 주소가 있던 곳은 빈칸에서 새로 쓰고, 지우면 다시 주소가 이름이 된다', async () => {
+      await openSaved({ name: ADDRESS, address: ADDRESS, latitude: 37.72, longitude: 128.75 });
+      expect(await app.input('장소 이름')).toBe('');
+      await app.type('장소 이름', MINE);
+      await app.press('선택');
+      await app.press(MINE);
+      expect(await app.input('장소 이름')).toBe(MINE);
+      await app.type('장소 이름', ' ');
+      await app.press('선택');
+      await app.press('저장');
+      expect(saved().location.name).toBe(ADDRESS);
+    });
+
+    it('이름을 쓴 뒤 지도를 옮기면 이름은 남고, 다른 곳을 검색해서 고르면 그곳 이름이 된다', async () => {
+      await editPlan();
+      await app.press('Seoul');
+      await app.moveMap(37.75, 128.8);
+      await app.type('장소 이름', MINE);
+      await app.moveMap(37.76, 128.81);
+      expect(await app.input('장소 이름')).toBe(MINE);
+      await app.type('장소 검색...', '선자령');
+      await app.wait(350);
+      await app.press(NAME);
+      expect(await app.input('장소 이름')).toBe(NAME);
     });
   });
 

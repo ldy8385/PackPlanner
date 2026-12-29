@@ -318,6 +318,7 @@ export default {
     select: '선택',
     moveMapToSelect: '지도를 움직여 위치를 선택하세요',
     loadingAddress: '주소 확인 중...',
+    placeName: '장소 이름',
     unknownLocation: '알 수 없는 위치',
   },
   category: {

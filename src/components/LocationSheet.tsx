@@ -1,6 +1,6 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { ActivityIndicator, FlatList, Keyboard, StyleSheet, TouchableOpacity, View } from 'react-native';
-import { Button, Text, useTheme } from 'react-native-paper';
+import { Button, Text, TextInput, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { useTranslation } from 'react-i18next';
 import { Location } from '../types';
@@ -49,26 +49,34 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
   // 검색해서 고른 장소와, 지도 가운데가 아직 그 장소인지
   const placeRef = useRef<Location | null>(null);
   const [isOnPlace, setIsOnPlace] = useState(false);
+  // 이름 칸에 직접 쓴 이름. 안 썼으면 null
+  const [typedName, setTypedName] = useState<string | null>(null);
+
+  // 이름도 주소도 없이 저장한 곳인지. 저장할 때 쓰던 언어로 적혀 있다
+  const isUnknown = (name: string) => ['ko', 'en'].some(lng => name === t('location.unknownLocation', { lng }));
 
   // Reset state when drawer opens
   useEffect(() => {
     if (visible) {
-      setSearchQuery(initialQuery);
+      const query = isUnknown(initialQuery) ? '' : initialQuery;
+      setSearchQuery(query);
       setSearchResults([]);
       setShowResults(false);
       setAddress('');
       setIsLoadingAddress(false);
       setHasInteracted(false);
-      placeRef.current = initialLocation || null;
-      if (initialLocation) {
-        showPlace(initialLocation);
+      setTypedName(null);
+      const place = initialLocation && isUnknown(initialLocation.name) ? { ...initialLocation, name: '' } : initialLocation;
+      placeRef.current = place || null;
+      if (place) {
+        showPlace(place);
       } else {
         mapLatRef.current = SEOUL.latitude;
         mapLngRef.current = SEOUL.longitude;
         setIsOnPlace(false);
       }
-      if (initialQuery.length >= 2) {
-        searchLocation(initialQuery);
+      if (query.length >= 2) {
+        searchLocation(query);
         // 고른 장소가 있으면 목록이 지도를 가리지 않게 두고, 검색칸을 누를 때 보여 준다
         setShowResults(!initialLocation);
       }
@@ -126,10 +134,11 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
     mapLatRef.current = place.latitude;
     mapLngRef.current = place.longitude;
     setAddress(place.address || '');
-    setIsLoadingAddress(false);
+    setIsLoadingAddress(!place.address);
+    if (!place.address) reverseGeocode(place.latitude, place.longitude);
     setHasInteracted(true);
     setIsOnPlace(true);
-  }, []);
+  }, [reverseGeocode]);
 
   // 지도 이동 시
   const handleMapLocationChange = useCallback((lat: number, lng: number) => {
@@ -141,6 +150,9 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
     mapLatRef.current = lat;
     mapLngRef.current = lng;
     setHasInteracted(true);
+    // 검색칸에서 손을 떼게 해야 다시 누를 때 결과가 펼쳐진다
+    Keyboard.dismiss();
+    setShowResults(false);
     // 새 주소가 올 때까지 고를 수 없게 한다. 그대로 두면 옮기기 전 주소가 저장된다
     cancelAddress();
     setAddress('');
@@ -152,6 +164,7 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
   const handleSelectResult = (location: Location) => {
     clearTimeout(searchDebounceRef.current);
     placeRef.current = location;
+    setTypedName(null);
     showPlace(location);
     setShowResults(false);
     setSearchQuery(location.name);
@@ -159,11 +172,19 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
     Keyboard.dismiss();
   };
 
-  const placeName = isOnPlace ? placeRef.current?.name : undefined;
+  const getFoundName = () => {
+    if (isOnPlace && placeRef.current) {
+      // 주소를 이름으로 쓰는 곳은 이름 칸을 비워 둔다
+      return placeRef.current.name === address ? '' : placeRef.current.name;
+    }
+    // 주소도 없는 해외 같은 곳은 검색한 말을 이름으로 본다
+    return hasInteracted && !isLoadingAddress && !address ? searchQuery : '';
+  };
+  const name = typedName ?? getFoundName();
 
   const handleConfirm = () => {
     const location: Location = {
-      name: placeName || address || searchQuery || t('location.unknownLocation'),
+      name: name.trim() || address || t('location.unknownLocation'),
       address: address || undefined,
       latitude: mapLatRef.current,
       longitude: mapLngRef.current,
@@ -190,16 +211,9 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
             ) : hasInteracted ? (
               <>
                 <Icon name="map-marker" size={20} color={theme.colors.primary} />
-                <View style={styles.placeText}>
-                  <Text variant="bodyMedium" style={{ color: theme.colors.onSurface }} numberOfLines={2}>
-                    {placeName || address || `${mapLatRef.current.toFixed(5)}, ${mapLngRef.current.toFixed(5)}`}
-                  </Text>
-                  {!!placeName && !!getSubAddress({ name: placeName, address }) && (
-                    <Text variant="bodySmall" style={{ color: theme.colors.onSurfaceVariant }} numberOfLines={1}>
-                      {address}
-                    </Text>
-                  )}
-                </View>
+                <Text variant="bodyMedium" style={[styles.address, { color: theme.colors.onSurface }]} numberOfLines={2}>
+                  {address || `${mapLatRef.current.toFixed(5)}, ${mapLngRef.current.toFixed(5)}`}
+                </Text>
               </>
             ) : (
               <Text variant="bodyMedium" style={{ color: theme.colors.onSurfaceVariant }}>
@@ -207,6 +221,21 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
               </Text>
             )}
           </View>
+          {/* 검색 결과를 볼 때는 자리를 내준다 */}
+          {!showResults && (
+            <TextInput
+              mode="outlined"
+              dense
+              placeholder={t('location.placeName')}
+              placeholderTextColor={theme.colors.outline}
+              accessibilityLabel={t('location.placeName')}
+              value={name}
+              onChangeText={setTypedName}
+              style={[styles.name, { backgroundColor: theme.colors.surface }]}
+              outlineColor={theme.colors.outlineVariant}
+              outlineStyle={styles.nameOutline}
+            />
+          )}
           <View style={styles.buttonRow}>
             <Button
               mode="outlined"
@@ -340,7 +369,7 @@ const styles = StyleSheet.create({
   dropdownTextContainer: {
     flex: 1,
   },
-  placeText: {
+  address: {
     flex: 1,
     marginLeft: 8,
   },
@@ -348,7 +377,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     minHeight: 24,
+    marginBottom: 12,
+  },
+  name: {
     marginBottom: 14,
+  },
+  nameOutline: {
+    borderRadius: 12,
   },
   buttonRow: {
     flexDirection: 'row',
