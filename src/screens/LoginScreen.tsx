@@ -1,41 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { View, StyleSheet } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import {
-  Text,
-  Button,
-  Surface,
-  useTheme,
-} from 'react-native-paper';
+import { Surface, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
-import { useAuth } from '../contexts/AuthContext';
-import { useDialog } from '../contexts/DialogContext';
+import GoogleLogin from '../components/GoogleLogin';
 
 const LoginScreen: React.FC = () => {
-  const [isSigningIn, setIsSigningIn] = useState(false);
   const theme = useTheme();
   const { t } = useTranslation();
-  const { signInWithGoogle } = useAuth();
-  const { showAlert } = useDialog();
-
-  const handleGoogleLogin = async () => {
-    try {
-      setIsSigningIn(true);
-      await signInWithGoogle();
-    } catch (error: any) {
-      console.error('GoogleSignIn error:', error?.code, error?.message);
-      if (error?.code !== 'SIGN_IN_CANCELLED') {
-        showAlert({
-          title: t('common.error'),
-          message: `${t('login.errorGoogle')}\n(${error?.code || 'UNKNOWN'})`,
-          icon: 'error',
-          confirmText: t('common.confirm'),
-        });
-      }
-    } finally {
-      setIsSigningIn(false);
-    }
-  };
 
   return (
     <View style={[styles.container, { backgroundColor: theme.colors.background }]}>
@@ -57,20 +29,7 @@ const LoginScreen: React.FC = () => {
 
       {/* 하단 영역 - 버튼 + 약관 */}
       <View style={styles.bottomSection}>
-        <Button
-          mode="outlined"
-          icon="google"
-          onPress={handleGoogleLogin}
-          loading={isSigningIn}
-          disabled={isSigningIn}
-          style={[styles.googleButton, { borderColor: theme.colors.outline }]}
-          contentStyle={styles.googleButtonContent}
-          textColor={theme.colors.onSurface}>
-          {t('login.continueGoogle')}
-        </Button>
-        <Text variant="bodySmall" style={[styles.footer, { color: theme.colors.outline }]}>
-          {t('login.footer')}
-        </Text>
+        <GoogleLogin />
       </View>
     </View>
   );
@@ -104,16 +63,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'flex-end',
     paddingBottom: 32,
-  },
-  googleButton: {
-    borderRadius: 12,
-  },
-  googleButtonContent: {
-    height: 56,
-  },
-  footer: {
-    textAlign: 'center',
-    marginTop: 16,
   },
 });
 
