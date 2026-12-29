@@ -57,6 +57,7 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
       setSearchResults([]);
       setShowResults(false);
       setAddress('');
+      setIsLoadingAddress(false);
       setHasInteracted(false);
       placeRef.current = initialLocation || null;
       if (initialLocation) {
@@ -72,7 +73,10 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
         setShowResults(!initialLocation);
       }
     }
-    return () => clearTimeout(searchDebounceRef.current);
+    return () => {
+      clearTimeout(searchDebounceRef.current);
+      cancelAddress();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
 
@@ -102,20 +106,23 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
     searchDebounceRef.current = setTimeout(() => searchLocation(text), 300);
   };
 
+  // 그사이 다른 곳을 골랐을 때 늦게 온 주소로 덮지 않게 한다
+  const cancelAddress = () => {
+    clearTimeout(addressDebounceRef.current);
+    addressRequestRef.current++;
+  };
+
   // 역지오코딩
   const reverseGeocode = useCallback(async (lat: number, lng: number) => {
     const request = ++addressRequestRef.current;
-    setIsLoadingAddress(true);
     const found = await findAddress(lat, lng);
-    // 그사이 다른 곳을 골랐으면 늦게 온 주소로 덮지 않는다
     if (request !== addressRequestRef.current) return;
     setAddress(found);
     setIsLoadingAddress(false);
   }, []);
 
   const showPlace = useCallback((place: Location) => {
-    if (addressDebounceRef.current) clearTimeout(addressDebounceRef.current);
-    addressRequestRef.current++;
+    cancelAddress();
     mapLatRef.current = place.latitude;
     mapLngRef.current = place.longitude;
     setAddress(place.address || '');
@@ -133,10 +140,13 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
     setIsOnPlace(false);
     mapLatRef.current = lat;
     mapLngRef.current = lng;
-    if (!hasInteracted) setHasInteracted(true);
-    if (addressDebounceRef.current) clearTimeout(addressDebounceRef.current);
+    setHasInteracted(true);
+    // 새 주소가 올 때까지 고를 수 없게 한다. 그대로 두면 옮기기 전 주소가 저장된다
+    cancelAddress();
+    setAddress('');
+    setIsLoadingAddress(true);
     addressDebounceRef.current = setTimeout(() => reverseGeocode(lat, lng), 500);
-  }, [reverseGeocode, showPlace, hasInteracted]);
+  }, [reverseGeocode, showPlace]);
 
   // 검색 결과 선택 → 지도 이동
   const handleSelectResult = (location: Location) => {
@@ -210,7 +220,7 @@ const LocationSheet: React.FC<LocationSheetProps> = ({
               onPress={handleConfirm}
               style={styles.button}
               buttonColor={theme.colors.primary}
-              disabled={!hasInteracted}>
+              disabled={!hasInteracted || isLoadingAddress}>
               {t('location.select')}
             </Button>
           </View>

@@ -11,16 +11,24 @@ interface Found {
   y: string;
 }
 
+// 신호가 약한 곳에서 끝없이 기다리지 않게 한다
+const TIMEOUT_MS = 5000;
+
 /** 찾지 못하면 빈 배열, 요청이 실패하면 null */
 const askKakao = async <T>(path: string): Promise<T[] | null> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
     const response = await fetch(`https://dapi.kakao.com/v2/local/${path}`, {
       headers: {Authorization: `KakaoAK ${KAKAO_API_KEY}`},
+      signal: controller.signal,
     });
     // 요청이 거절되면 documents 없이 오류 내용만 온다
     return (await response.json()).documents || null;
   } catch {
     return null;
+  } finally {
+    clearTimeout(timer);
   }
 };
 
@@ -52,8 +60,13 @@ interface Spot {
   address: {address_name: string} | null;
 }
 
-/** 좌표의 주소. 찾지 못했거나 요청이 실패하면 빈 글자 */
+/** 좌표의 주소. 번지가 없는 바닷가나 매립지는 마을 이름까지만, 해외처럼 그것도 없으면 빈 글자 */
 export const findAddress = async (latitude: number, longitude: number): Promise<string> => {
-  const [spot] = (await askKakao<Spot>(`geo/coord2address.json?x=${longitude}&y=${latitude}`)) || [];
-  return spot?.road_address?.address_name || spot?.address?.address_name || '';
+  const at = `x=${longitude}&y=${latitude}`;
+  const spots = await askKakao<Spot>(`geo/coord2address.json?${at}`);
+  if (!spots) return '';
+  const address = spots[0]?.road_address?.address_name || spots[0]?.address?.address_name;
+  if (address) return address;
+  const areas = await askKakao<{address_name: string}>(`geo/coord2regioncode.json?${at}`);
+  return areas?.[0]?.address_name || '';
 };

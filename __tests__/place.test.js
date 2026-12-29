@@ -161,6 +161,39 @@ describe('장소', () => {
     expect(saved().location).toEqual(location);
   });
 
+  describe('주소가 없는 곳', () => {
+    const VILLAGE = '인천광역시 옹진군 덕적면 굴업리';
+    // 바닷가나 매립지는 마을 이름만, 해외는 그것도 오지 않는다
+    const reply = areas => {
+      global.fetch = jest.fn(async url => ({
+        json: async () => (url.includes('coord2regioncode') ? { documents: areas } : { documents: [] }),
+      }));
+    };
+
+    it('번지가 없으면 마을 이름을 넣는다', async () => {
+      reply([{ region_type: 'B', address_name: VILLAGE }, { region_type: 'H', address_name: '인천광역시 옹진군 덕적면' }]);
+      await editPlan();
+      await app.press('Seoul');
+      await app.moveMap(37.187, 125.985);
+      await app.press('선택');
+      await app.press('저장');
+      expect(saved().location).toEqual({ name: VILLAGE, address: VILLAGE, latitude: 37.187, longitude: 125.985 });
+    });
+  });
+
+  it('지도를 옮긴 뒤 주소를 찾는 동안에는 고를 수 없어, 옮기기 전 주소가 저장되지 않는다', async () => {
+    let answer;
+    const { fetch } = global;
+    await editPlan();
+    await pickPlace();
+    global.fetch = jest.fn(url => new Promise(done => { answer = () => done(fetch(url)); }));
+    await app.moveMap(37.75, 128.8);
+    expect([app.has(ADDRESS), app.has('주소 확인 중...'), app.canPress('선택')]).toEqual([false, true, false]);
+    answer();
+    await app.wait(50);
+    expect([app.has(MOVED), app.canPress('선택')]).toEqual([true, true]);
+  });
+
   it('장소가 없으면 지도는 서울에서 시작한다', async () => {
     await editPlan();
     await app.press('Seoul');
