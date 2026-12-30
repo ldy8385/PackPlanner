@@ -1,0 +1,9 @@
+@font-face {
+  font-family: 'MaterialCommunityIcons';
+  src: url('virtual:icon-font') format('woff2');
+  font-display: block;
+}
+@font-face {
+  font-family: 'BlackHanSans-Regular';
+  src: url('../../android/app/src/main/assets/fonts/BlackHanSans-Regular.ttf');
+}

@@ -1,0 +1,12 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "packplanner",
+  "main": "./worker/index.js",
+  "compatibility_date": "2026-10-08",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application",
+    // 장소 찾기와 날씨만 서버 코드가 받는다. 나머지는 파일이라 무료이고 횟수 제한이 없다.
+    "run_worker_first": ["/api/*"]
+  }
+}

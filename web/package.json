@@ -1,0 +1,22 @@
+{
+  "name": "packplanner-web",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node build.mjs --serve",
+    "build": "node build.mjs",
+    "test": "node --test test/*.test.mjs",
+    "deploy": "npm run build && wrangler deploy",
+    "secrets": "node secrets.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "subset-font": "2.10.0",
+    "wrangler": "4.148.0"
+  },
+  "dependencies": {
+    "leaflet": "1.9.4",
+    "react-dom": "18.3.1",
+    "react-native-web": "0.20.0"
+  }
+}
