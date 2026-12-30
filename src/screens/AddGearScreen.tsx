@@ -9,6 +9,7 @@ import BottomSheet from '../components/BottomSheet';
 import ManufacturerSheet from '../components/ManufacturerSheet';
 import ScreenHeader from '../components/ScreenHeader';
 import SearchBox from '../components/SearchBox';
+import { hasServer } from '../config/server';
 import { getManufacturerName, Product, searchProducts, sortedBrands, useCatalog } from '../data/catalog';
 import { refreshCatalog } from '../utils/catalogSync';
 import { createGearId, formatGearWeight, holdsGear } from '../utils/gearHierarchy';
@@ -118,13 +119,17 @@ const AddGearScreen: React.FC<AddGearScreenProps> = ({ gears, onAdd, onRemove, o
       <Text variant="titleMedium" style={[styles.bold, { color: colors.onSurface }]}>
         {t('gearPreset.missingTitle')}
       </Text>
-      <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
-        {t('gearPreset.missingBody')}
-      </Text>
+      {hasServer && (
+        <Text variant="bodyMedium" style={{ color: colors.onSurfaceVariant }}>
+          {t('gearPreset.missingBody')}
+        </Text>
+      )}
       <View style={styles.writeButtons}>
         {[
           { icon: 'pencil-outline', label: t('gearPreset.write'), onPress: onWrite },
-          { icon: 'send-outline', label: t('gearPreset.request'), onPress: () => onRequest(query.trim()) },
+          ...(hasServer
+            ? [{ icon: 'send-outline', label: t('gearPreset.request'), onPress: () => onRequest(query.trim()) }]
+            : []),
         ].map(({ icon, label, onPress }) => (
           <Button
             key={icon}

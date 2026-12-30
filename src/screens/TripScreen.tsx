@@ -14,6 +14,7 @@ import ShareSheet from '../components/ShareSheet';
 import TripMemo from '../components/TripMemo';
 import TripPhotos from '../components/TripPhotos';
 import TripWeather from '../components/TripWeather';
+import { hasServer } from '../config/server';
 import { useDialog } from '../contexts/DialogContext';
 import { getCalendarUrl } from '../utils/calendar';
 import { formatDateRange } from '../utils/date';
@@ -142,7 +143,7 @@ const TripScreen: React.FC<TripScreenProps> = ({
         {!isPast && <TripWeather plan={plan} />}
 
         <TripMemo memo={plan.description} onPress={onEdit} />
-        <TripPhotos plan={plan} onChange={onChange} />
+        {hasServer && <TripPhotos plan={plan} onChange={onChange} />}
       </ScrollView>
 
       {hasGear && (

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, Linking, StyleSheet, View } from 'react-native';
+import { BackHandler, Linking, Platform, StyleSheet, View } from 'react-native';
 import { ActivityIndicator, Text, useTheme } from 'react-native-paper';
 import { useTranslation } from 'react-i18next';
 
@@ -140,6 +140,8 @@ const AppNavigator = () => {
       setActiveTab('camp');
       return true;
     }
+    // 브라우저에서는 묻지 않고 앞 페이지로 보낸다
+    if (Platform.OS === 'web') return false;
     showConfirm({
       title: t('app.exitTitle'),
       message: t('app.exitMessage'),

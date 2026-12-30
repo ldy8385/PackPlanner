@@ -6,6 +6,7 @@ import { Button, IconButton, Switch, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
+import { hasServer } from '../config/server';
 import { useDialog } from '../contexts/DialogContext';
 import { useUnsavedGuard } from '../hooks/useUnsavedGuard';
 import { Gear, GearCategory } from '../types';
@@ -142,6 +143,7 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
           <TouchableOpacity
             style={[styles.photo, { backgroundColor: colors.primaryContainer }]}
             activeOpacity={0.7}
+            disabled={!hasServer}
             accessibilityRole="button"
             accessibilityLabel={t(imageUri ? 'createGear.changePhoto' : 'plan.addPhoto')}
             onPress={() => (imageUri ? setOpened('photo') : pickPhoto())}>
@@ -150,9 +152,11 @@ const CreateGearScreen: React.FC<CreateGearScreenProps> = ({ onSave, onCancel, e
             ) : (
               <Icon name={getCategoryIcon(category)} size={32} color={colors.onPrimaryContainer} />
             )}
-            <View style={[styles.camera, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
-              <Icon name="camera-outline" size={16} color={colors.onSurface} />
-            </View>
+            {hasServer && (
+              <View style={[styles.camera, { backgroundColor: colors.surface, borderColor: colors.outlineVariant }]}>
+                <Icon name="camera-outline" size={16} color={colors.onSurface} />
+              </View>
+            )}
           </TouchableOpacity>
           <View
             style={[styles.name, { borderBottomColor: focused === 'name' ? colors.primary : colors.outlineVariant }]}>

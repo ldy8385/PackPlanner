@@ -15,6 +15,7 @@ import MaterialCommunityIcons from 'react-native-vector-icons/MaterialCommunityI
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { ThemeMode } from '../contexts/ThemeContext';
+import { hasServer } from '../config/server';
 import { useAuth } from '../contexts/AuthContext';
 import { useDialog } from '../contexts/DialogContext';
 import BottomSheet from '../components/BottomSheet';
@@ -346,76 +347,82 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
               />
             </TouchableOpacity>
 
-            <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
+            {hasServer && (
+              <>
+                <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
 
-            <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={onInquire}>
-              <View style={styles.settingRowLeft}>
-                <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.primaryContainer }]}>
+                <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={onInquire}>
+                  <View style={styles.settingRowLeft}>
+                    <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.primaryContainer }]}>
+                      <MaterialCommunityIcons
+                        name="message-text-outline"
+                        size={20}
+                        color={theme.colors.primary}
+                      />
+                    </View>
+                    <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
+                      {t('inquiry.title')}
+                    </Text>
+                  </View>
                   <MaterialCommunityIcons
-                    name="message-text-outline"
-                    size={20}
-                    color={theme.colors.primary}
+                    name="chevron-right"
+                    size={24}
+                    color={theme.colors.outline}
                   />
-                </View>
-                <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
-                  {t('inquiry.title')}
-                </Text>
-              </View>
-              <MaterialCommunityIcons
-                name="chevron-right"
-                size={24}
-                color={theme.colors.outline}
-              />
-            </TouchableOpacity>
+                </TouchableOpacity>
+              </>
+            )}
           </Surface>
         </View>
 
         {/* 로그아웃 */}
-        <View style={styles.section}>
-          <Surface style={[styles.settingsCard, { backgroundColor: theme.colors.surface }]} elevation={0}>
-            <TouchableOpacity style={styles.settingRow} onPress={handleLogout} activeOpacity={0.7}>
-              <View style={styles.settingRowLeft}>
-                <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.errorContainer }]}>
-                  <MaterialCommunityIcons
-                    name="logout"
-                    size={20}
-                    color={theme.colors.error}
-                  />
+        {hasServer && (
+          <View style={styles.section}>
+            <Surface style={[styles.settingsCard, { backgroundColor: theme.colors.surface }]} elevation={0}>
+              <TouchableOpacity style={styles.settingRow} onPress={handleLogout} activeOpacity={0.7}>
+                <View style={styles.settingRowLeft}>
+                  <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.errorContainer }]}>
+                    <MaterialCommunityIcons
+                      name="logout"
+                      size={20}
+                      color={theme.colors.error}
+                    />
+                  </View>
+                  <Text variant="bodyLarge" style={{ color: theme.colors.error }}>
+                    {t('mypage.logout')}
+                  </Text>
                 </View>
-                <Text variant="bodyLarge" style={{ color: theme.colors.error }}>
-                  {t('mypage.logout')}
-                </Text>
-              </View>
-              <MaterialCommunityIcons
-                name="chevron-right"
-                size={24}
-                color={theme.colors.error}
-              />
-            </TouchableOpacity>
+                <MaterialCommunityIcons
+                  name="chevron-right"
+                  size={24}
+                  color={theme.colors.error}
+                />
+              </TouchableOpacity>
 
-            <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
+              <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
 
-            <TouchableOpacity style={styles.settingRow} onPress={handleDeleteAccount} activeOpacity={0.7}>
-              <View style={styles.settingRowLeft}>
-                <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.errorContainer }]}>
-                  <MaterialCommunityIcons
-                    name="account-remove"
-                    size={20}
-                    color={theme.colors.error}
-                  />
+              <TouchableOpacity style={styles.settingRow} onPress={handleDeleteAccount} activeOpacity={0.7}>
+                <View style={styles.settingRowLeft}>
+                  <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.errorContainer }]}>
+                    <MaterialCommunityIcons
+                      name="account-remove"
+                      size={20}
+                      color={theme.colors.error}
+                    />
+                  </View>
+                  <Text variant="bodyLarge" style={{ color: theme.colors.error }}>
+                    {t('mypage.deleteAccount')}
+                  </Text>
                 </View>
-                <Text variant="bodyLarge" style={{ color: theme.colors.error }}>
-                  {t('mypage.deleteAccount')}
-                </Text>
-              </View>
-              <MaterialCommunityIcons
-                name="chevron-right"
-                size={24}
-                color={theme.colors.error}
-              />
-            </TouchableOpacity>
-          </Surface>
-        </View>
+                <MaterialCommunityIcons
+                  name="chevron-right"
+                  size={24}
+                  color={theme.colors.error}
+                />
+              </TouchableOpacity>
+            </Surface>
+          </View>
+        )}
 
         {/* 정보 섹션 */}
         <View style={[styles.section, styles.lastSection]}>
@@ -499,13 +506,17 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
       <BottomSheet visible={showDataMenu} title={t('mypage.dataManagement')} onClose={() => setShowDataMenu(false)}>
         <View style={styles.dataMenu}>
           {[
-            {
-              icon: 'cloud-sync-outline',
-              label: t('mypage.dataSync'),
-              color: theme.colors.primary,
-              backgroundColor: theme.colors.primaryContainer,
-              onPress: handleDataSync,
-            },
+            ...(hasServer
+              ? [
+                  {
+                    icon: 'cloud-sync-outline',
+                    label: t('mypage.dataSync'),
+                    color: theme.colors.primary,
+                    backgroundColor: theme.colors.primaryContainer,
+                    onPress: handleDataSync,
+                  },
+                ]
+              : []),
             {
               icon: 'delete-sweep-outline',
               label: t('mypage.dataReset'),
