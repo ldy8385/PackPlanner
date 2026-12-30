@@ -9,7 +9,7 @@
 | `npm install` | 처음 한 번. 저장소 맨 위에서도 `npm install` 을 해 두어야 한다 |
 | `npm run dev` | 고치면서 보기 (http://localhost:5180, 날씨와 장소 찾기는 안 됨) |
 | `npm run build && npx wrangler pages dev` | 날씨와 장소 찾기까지 되는 실제와 같은 환경. 처음 한 번 `ln -s ../.env .dev.vars` |
-| `npm test` | 서버 코드와 뒤로 가기 시험 |
+| `npm test` | 서버 코드, 뒤로 가기, 소개와 가이드 글 시험 |
 | `npm run deploy` | 묶어서 Cloudflare Pages(https://packplanner.pages.dev)에 올리기. 먼저 `npx wrangler login` |
 | `npm run secrets` | `../.env` 의 카카오와 날씨 열쇠를 Cloudflare 에 등록하고 다시 올리기. 처음 한 번, 열쇠를 바꿨을 때 |
 
@@ -25,6 +25,6 @@
 
 - 이용약관과 개인정보처리방침은 `src/legal.js` 의 글로 바꾼다. 앱의 글은 `../src/i18n` 에 따로 있다.
 
-## 정식 공개 전에 할 일
+## 소개와 가이드 글
 
-- `index.html` 의 `noindex` 를 지운다. 지금은 검색에 나오지 않는다.
+`/about`, `/guide/...`, `/terms`, `/privacy` 는 묶을 때 HTML 로 만든다. 글은 `pages/content.mjs`, 모양은 `pages/layout.mjs` 에 있다. 표의 무게는 `../docs/products-v1.json` 에서 뽑으므로 제품을 더하면 다시 올릴 때 숫자가 바뀐다.

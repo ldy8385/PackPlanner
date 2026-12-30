@@ -10,6 +10,7 @@ import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import esbuild from 'esbuild';
 import subsetFont from 'subset-font';
+import { writePages } from './pages/layout.mjs';
 
 const web = dirname(fileURLToPath(import.meta.url));
 const app = resolve(web, '..');
@@ -156,6 +157,7 @@ const finish = async ({ metafile }) => {
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(join(web, 'public'), dist, { recursive: true });
+await writePages(dist);
 
 if (isServing) {
   const context = await esbuild.context({

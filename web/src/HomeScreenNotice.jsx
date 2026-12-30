@@ -1,5 +1,5 @@
 /**
- * src/components/AdBanner.tsx 자리에 넣는다. 광고는 아직 없다.
+ * src/components/AdBanner.tsx 자리에 넣는다. 광고는 아직 없고, 소개와 가이드로 가는 링크가 있다.
  * 아이폰 브라우저는 7일 동안 열지 않은 사이트의 자료를 지우고, 홈 화면에 추가한 앱은 지우지 않는다.
  * 둘은 자료를 나눠 쓰지 않으므로 장비를 넣기 전에 알린다.
  */
@@ -21,10 +21,33 @@ const TEXT = {
   },
 };
 
+/** pages/content.mjs 의 글. 한국어로만 있어 영어 화면에는 보이지 않는다. */
+const PAGES = [
+  ['/about', '소개'],
+  ['/guide/packing-list', '준비물 목록'],
+  ['/guide/tent-weight', '텐트 무게'],
+  ['/guide/backpack-weight', '배낭 무게'],
+  ['/privacy', '개인정보'],
+];
+const isInstalled = navigator.standalone || window.matchMedia('(display-mode: standalone)').matches;
+
 /** 아이폰과 아이패드에만 있는 값이다. 홈 화면에서 열었으면 true 라서 알릴 것이 없다. */
 const isBrowserOnIos = navigator.standalone === false;
 
-const HomeScreenNotice = () => {
+const PageLinks = () => {
+  const { colors } = useTheme();
+  return (
+    <View style={styles.links}>
+      {PAGES.map(([href, title]) => (
+        <Text key={href} href={href} variant="bodySmall" style={{ color: colors.outline }}>
+          {title}
+        </Text>
+      ))}
+    </View>
+  );
+};
+
+const Notice = () => {
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const [isShown, setIsShown] = useState(false);
@@ -55,7 +78,18 @@ const HomeScreenNotice = () => {
   );
 };
 
+const HomeScreenNotice = () => {
+  const { i18n } = useTranslation();
+  return (
+    <>
+      <Notice />
+      {!isInstalled && i18n.language === 'ko' && <PageLinks />}
+    </>
+  );
+};
+
 const styles = StyleSheet.create({
+  links: { flexDirection: 'row', justifyContent: 'center', gap: 16, paddingVertical: 8 },
   box: { flexDirection: 'row', marginHorizontal: 12, marginVertical: 8, borderRadius: 14, paddingLeft: 16 },
   text: { flex: 1, paddingVertical: 12, gap: 4 },
   title: { fontWeight: '700' },
