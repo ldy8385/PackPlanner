@@ -2,6 +2,8 @@
  * src/components/AdBanner.tsx 자리에 넣는다. 광고는 아직 없고, 소개와 가이드로 가는 링크가 있다.
  * 아이폰 브라우저는 7일 동안 열지 않은 사이트의 자료를 지우고, 홈 화면에 추가한 앱은 지우지 않는다.
  * 둘은 자료를 나눠 쓰지 않으므로 장비를 넣기 전에 알린다.
+ * 인스타그램에서 누른 링크는 인스타그램 안에서 열린다. 거기에는 '홈 화면에 추가'가 없고 자료도 사파리와 따로라서,
+ * 먼저 사파리로 나가라고 알린다. 나가는 버튼은 인스타그램이 막아서 메뉴를 알려 준다. 메뉴 이름은 판마다 다르다.
  */
 import React, { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native-web';
@@ -10,7 +12,19 @@ import { useTranslation } from 'react-i18next';
 import asyncStorage from './asyncStorage';
 
 const SEEN_KEY = 'packplanner_home_screen_notice_seen';
-const TEXT = {
+/** 안드로이드는 플레이스토어로 보내므로(index.html) 여기까지 오는 것은 아이폰과 아이패드다. */
+const isInstagram = /Instagram/.test(navigator.userAgent);
+const OPEN_SAFARI = {
+  ko: {
+    title: '사파리로 열기',
+    body: '여기서 넣은 장비와 캠핑은 사파리로 옮겨지지 않습니다. 오른쪽 위 ⋯ 메뉴에서 사파리나 외부 브라우저로 연 다음 시작해 주세요.',
+  },
+  en: {
+    title: 'Open in Safari',
+    body: 'Gear and trips you add here will not carry over to Safari. Tap ⋯ at the top right, open this page in your browser, and start there.',
+  },
+};
+const ADD_TO_HOME = {
   ko: {
     title: '홈 화면에 추가해 쓰기',
     body: '브라우저에서만 쓰면 7일 동안 열지 않았을 때 장비와 캠핑이 지워질 수 있습니다. 공유 버튼의 ‘홈 화면에 추가’를 누르고, 새로 생긴 앱에서 시작해 주세요.',
@@ -33,6 +47,7 @@ const isInstalled = navigator.standalone || window.matchMedia('(display-mode: st
 
 /** 아이폰과 아이패드에만 있는 값이다. 홈 화면에서 열었으면 true 라서 알릴 것이 없다. */
 const isBrowserOnIos = navigator.standalone === false;
+const TEXT = isInstagram ? OPEN_SAFARI : ADD_TO_HOME;
 
 const PageLinks = () => {
   const { colors } = useTheme();
@@ -53,7 +68,7 @@ const Notice = () => {
   const [isShown, setIsShown] = useState(false);
 
   useEffect(() => {
-    if (!isBrowserOnIos) {return;}
+    if (!isBrowserOnIos && !isInstagram) {return;}
     asyncStorage.getItem(SEEN_KEY).then(seen => setIsShown(!seen), () => {});
   }, []);
 
