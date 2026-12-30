@@ -37,6 +37,12 @@ export const launch = async () => {
   const app = {
     has: label => nodes(label).length > 0,
     texts: () => findVisible(tree.root, n => n.type === 'Text').map(textOf),
+    /** 공유 이미지 미리보기에 그려진 글자. 미리보기는 자리의 크기를 알아야 그려진다. */
+    drawn: async () => {
+      const area = tree.root.findAll(n => n.type === 'View' && n.props.onLayout).pop();
+      await act(async () => { area.props.onLayout({ nativeEvent: { layout: { x: 0, y: 0, width: 360, height: 450 } } }); });
+      return tree.root.findAll(n => n.type === 'RNSVGTSpan').map(n => n.props.content);
+    },
     colorOf: label => StyleSheet.flatten(nodes(label)[0].props.style).color,
     images: () => findVisible(tree.root, n => n.type === 'Image').map(n => n.props.source?.uri),
     press: async (label, index = 0) => {
@@ -61,7 +67,6 @@ export const launch = async () => {
       await app.press(label);
     },
     pressImage: async uri => {
-      // 공유용 숨은 화면에도 같은 사진이 있어 첫 번째(목록)를 누른다
       let node = tree.root.findAll(n => n.type === 'Image' && n.props.source?.uri === uri)[0];
       while (typeof node.props.onPress !== 'function') { node = node.parent; }
       await act(async () => { node.props.onPress(); });

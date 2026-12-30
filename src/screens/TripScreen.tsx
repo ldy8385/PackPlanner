@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ActivityIndicator, Dimensions, Linking, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Dimensions, Linking, Modal, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
 import { Button, Text, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -9,13 +9,12 @@ import ActionMenu from '../components/ActionMenu';
 import AfterTripCard from '../components/AfterTripCard';
 import KakaoMap from '../components/KakaoMap';
 import PackingCard from '../components/PackingCard';
-import PlanShareImage from '../components/PlanShareImage';
 import ScreenHeader from '../components/ScreenHeader';
+import ShareSheet from '../components/ShareSheet';
 import TripMemo from '../components/TripMemo';
 import TripPhotos from '../components/TripPhotos';
 import TripWeather from '../components/TripWeather';
 import { useDialog } from '../contexts/DialogContext';
-import { useSharePlanImage } from '../hooks/useSharePlanImage';
 import { getCalendarUrl } from '../utils/calendar';
 import { formatDateRange } from '../utils/date';
 import { getSubAddress } from '../utils/place';
@@ -54,7 +53,7 @@ const TripScreen: React.FC<TripScreenProps> = ({
   const { colors } = useTheme();
   const { t, i18n } = useTranslation();
   const { showConfirm } = useDialog();
-  const { viewShotRef, isGenerating, sharePlanAsImage } = useSharePlanImage();
+  const [showShare, setShowShare] = useState(false);
   const [showFullMap, setShowFullMap] = useState(false);
   const { location } = plan;
   const address = getSubAddress(location);
@@ -85,7 +84,9 @@ const TripScreen: React.FC<TripScreenProps> = ({
             ...(isPast && hasGear
               ? [{ icon: 'bag-personal-outline', label: t('pack.chooseGear'), onPress: onChooseGear }]
               : []),
-            { icon: 'share-variant-outline', label: t('trip.share'), onPress: () => sharePlanAsImage(plan) },
+            ...(hasGear
+              ? [{ icon: 'share-variant-outline', label: t('trip.share'), onPress: () => setShowShare(true) }]
+              : []),
             {
               icon: 'calendar-export',
               label: t('trip.addToCalendar'),
@@ -158,16 +159,7 @@ const TripScreen: React.FC<TripScreenProps> = ({
         </View>
       )}
 
-      {/* 이미지로 공유할 때 찍는, 화면 밖에 둔 그림 */}
-      <PlanShareImage plan={plan} viewShotRef={viewShotRef} />
-      {isGenerating && (
-        <View style={styles.generating}>
-          <ActivityIndicator size="large" color="#FFFFFF" />
-          <Text variant="bodyMedium" style={styles.generatingText}>
-            {t('plan.generatingImage')}
-          </Text>
-        </View>
-      )}
+      {showShare && <ShareSheet plan={plan} onClose={() => setShowShare(false)} />}
 
       {location && showFullMap && (
         <Modal visible animationType="fade" onRequestClose={() => setShowFullMap(false)}>
@@ -197,13 +189,6 @@ const styles = StyleSheet.create({
   button: { borderRadius: 14 },
   buttonContent: { height: 54 },
   buttonLabel: { fontSize: 17, fontWeight: '700' },
-  generating: {
-    ...StyleSheet.absoluteFillObject,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: 'rgba(0, 0, 0, 0.6)',
-  },
-  generatingText: { marginTop: 12, color: '#FFFFFF' },
 });
 
 export default TripScreen;

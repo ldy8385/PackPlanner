@@ -61,8 +61,7 @@ describe('장소', () => {
     fake.write(`${U}/plans/p1/location`, location);
     await openPlan();
     const count = () => app.texts().filter(s => s === ADDRESS).length;
-    // 상세에 하나, 같은 화면에 숨겨 둔 공유 이미지 지도에 하나
-    expect(count()).toBe(2);
+    expect(count()).toBe(1);
     await app.menu('캠핑 고치기');
     expect(count()).toBe(1);
     await app.press('저장');

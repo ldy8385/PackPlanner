@@ -40,7 +40,11 @@ jest.mock('react-native-date-picker', () => () => null);
 jest.mock('react-native-webview', () => ({ WebView: () => null }));
 jest.mock('react-native-image-picker', () => ({ launchImageLibrary: jest.fn() }));
 jest.mock('react-native-share', () => ({ open: jest.fn() }));
-jest.mock('react-native-view-shot', () => ({ children }) => children);
+jest.mock('react-native-view-shot', () => ({
+  __esModule: true,
+  default: require('react').forwardRef(({ children }, _ref) => children),
+  captureRef: jest.fn(async () => '/tmp/share.png'),
+}));
 jest.mock('react-native-safe-area-context', () => {
   const insets = { top: 0, right: 0, bottom: 0, left: 0 };
   return {

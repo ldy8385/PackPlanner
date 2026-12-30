@@ -80,8 +80,6 @@ export default {
     deletePhotoTitle: 'Delete this photo?',
     deletePhotoMessage: 'You can\'t undo this.',
     shareError: 'Failed to create share image.',
-    generatingImage: 'Generating image...',
-    poweredBy: 'Made with PackPlanner',
   },
   trip: {
     share: 'Share as image',
@@ -91,6 +89,14 @@ export default {
     deleteTitle: 'Delete this trip?',
     deleteMessage: 'The packing list and photos for {{name}} will be deleted too.',
     nothingYet: 'None yet',
+  },
+  share: {
+    bag: 'Backpack',
+    mountain: 'Mountain',
+    button: 'Share',
+    outside: 'Packed outside',
+    emptyBag: 'Empty bag',
+    more: '+{{count}} more',
   },
   pack: {
     left: '{{count}} left to pack',

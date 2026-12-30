@@ -1,5 +1,5 @@
 import fake from '../jest/fakeFirebase';
-import { U, at, plan, seedApp } from '../jest/seededApp';
+import { U, at, plan, seedApp, item } from '../jest/seededApp';
 
 const screens = seedApp();
 let app;
@@ -29,15 +29,18 @@ describe('영어로 바꾸면 날짜도 영어로 나온다', () => {
   };
 
   it('첫 화면, 캠핑 상세, 공유 이미지', async () => {
-    fake.write(`${U}/plans/p1`, plan('p1', at(12, 31), new Date(2027, 0, 2, 12).toISOString()));
+    fake.write(`${U}/plans/p1`, plan('p1', at(12, 31), new Date(2027, 0, 2, 12).toISOString(), [item('a', 'g1')]));
     app = await screens.open();
     expect(app.has('12월 31일 ~ 1월 2일')).toBe(true);
     await useLanguage('English');
     expect(app.has('Dec 31 – Jan 2')).toBe(true);
     await app.press('plan-p1');
-    // 상세와, 같은 화면에 숨겨 둔 공유 이미지
-    expect(['Thu, Dec 31 – Sat, Jan 2', 'Dec 31 – Jan 2'].map(app.has)).toEqual([true, true]);
+    expect(app.has('Thu, Dec 31 – Sat, Jan 2')).toBe(true);
     expect(app.texts().filter(s => KOREAN_DATE.test(s))).toEqual([]);
+    await app.menu('Share as image');
+    const drawn = await app.drawn();
+    expect(drawn).toContain('Dec 31 – Jan 2');
+    expect([...app.texts(), ...drawn].filter(s => KOREAN_DATE.test(s))).toEqual([]);
   });
 
   it('계획 작성의 날짜 칸', async () => {

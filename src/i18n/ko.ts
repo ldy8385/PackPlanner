@@ -79,8 +79,6 @@ export default {
     deletePhotoTitle: '사진을 지울까요?',
     deletePhotoMessage: '지운 사진은 되돌릴 수 없습니다.',
     shareError: '공유 이미지 생성에 실패했습니다.',
-    generatingImage: '이미지 생성 중...',
-    poweredBy: 'Made with PackPlanner',
   },
   trip: {
     share: '이미지로 공유',
@@ -90,6 +88,14 @@ export default {
     deleteTitle: '캠핑을 지울까요?',
     deleteMessage: '{{name}}의 짐 목록과 사진도 함께 지워집니다.',
     nothingYet: '아직 없음',
+  },
+  share: {
+    bag: '배낭',
+    mountain: '산',
+    button: '공유하기',
+    outside: '외부패킹',
+    emptyBag: '빈 가방',
+    more: '외 {{count}}개',
   },
   pack: {
     left: '{{count}}개 남음',
