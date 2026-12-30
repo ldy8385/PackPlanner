@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path';
 import { EMAIL } from '../src/legal.js';
 import { pages } from './content.mjs';
 
-const SITE = 'https://packplanner.pages.dev';
+const SITE = 'https://packplanner.dongstudio.link';
 
 const STYLE = `
 :root { color-scheme: light dark; --bg: #f9fafb; --card: #fff; --text: #1f2937; --sub: #6b7280; --line: #e5e7eb; --main: #4f46e5; --warn: #fef3c7; }
@@ -40,11 +40,15 @@ footer { margin-top: 64px; padding-top: 24px; padding-bottom: 48px; border-top: 
 footer ul { display: flex; flex-wrap: wrap; gap: 4px 18px; padding: 0; list-style: none; }
 `.trim();
 
+// 처음 쓰던 무료 주소로 들어오면 새 주소로 보낸다
+const MOVE = `<script>if (/\\.(workers|pages)\\.dev$/.test(location.hostname)) location.replace('${SITE}' + location.pathname);</script>`;
+
 const render = ({ path, title, description, body }) => `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+${MOVE}
 <title>${title.includes('PackPlanner') ? title : `${title} - PackPlanner`}</title>
 <meta name="description" content="${description}">
 ${path === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canonical" href="${SITE}/${path}">`}

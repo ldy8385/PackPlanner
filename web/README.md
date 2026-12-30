@@ -8,10 +8,10 @@
 | --- | --- |
 | `npm install` | 처음 한 번. 저장소 맨 위에서도 `npm install` 을 해 두어야 한다 |
 | `npm run dev` | 고치면서 보기 (http://localhost:5180, 날씨와 장소 찾기는 안 됨) |
-| `npm run build && npx wrangler pages dev` | 날씨와 장소 찾기까지 되는 실제와 같은 환경. 처음 한 번 `ln -s ../.env .dev.vars` |
+| `npx wrangler dev --env-file ../.env` | 날씨와 장소 찾기까지 되는 실제와 같은 환경 |
 | `npm test` | 서버 코드, 뒤로 가기, 소개와 가이드 글 시험 |
-| `npm run deploy` | 묶어서 Cloudflare Pages(https://packplanner.pages.dev)에 올리기. 먼저 `npx wrangler login` |
-| `npm run secrets` | `../.env` 의 카카오와 날씨 열쇠를 Cloudflare 에 등록하고 다시 올리기. 처음 한 번, 열쇠를 바꿨을 때 |
+| `npm run deploy` | 묶어서 https://packplanner.dongstudio.link 에 올리기. 먼저 `npx wrangler login` |
+| `npm run secrets` | `../.env` 의 카카오와 날씨 열쇠를 Cloudflare 에 등록. 처음 한 번, 열쇠를 바꿨을 때 |
 
 ## 앱과 다른 점
 
@@ -31,5 +31,5 @@
 
 ## 광고
 
-- 애드센스 계정 번호가 `public/ads.txt`, `index.html`, `pages/layout.mjs` 에 있다. 광고 코드는 승인을 받은 뒤에 넣는다.
-- 주소를 바꾸면 `pages/layout.mjs` 의 `SITE` 와 `index.html` 의 `canonical` 을 함께 고친다. 장비와 캠핑은 주소마다 따로 저장되어 새 주소로 옮겨 가지 않는다.
+- 애드센스 계정 번호가 `index.html` 과 `pages/layout.mjs` 에 있다. `ads.txt` 는 맨 위 주소에 있어야 해서 `../../dongstudio` 의 https://dongstudio.link/ads.txt 를 쓴다. 광고 코드는 승인을 받은 뒤에 넣는다.
+- 주소를 바꾸면 `wrangler.jsonc`, `pages/layout.mjs` 의 `SITE`, `index.html` 을 함께 고친다. 장비와 캠핑은 주소마다 따로 저장되어 새 주소로 옮겨 가지 않는다.

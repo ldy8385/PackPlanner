@@ -13,10 +13,10 @@ test('빈 값이 섞인 글이 없다', () => {
   }
 });
 
-test('광고 계정 번호가 ads.txt 와 페이지에서 같다', () => {
-  const [, id] = read('../public/ads.txt').match(/(pub-\d+)/);
-  for (const file of ['../index.html', '../pages/layout.mjs']) {
-    assert.ok(read(file).includes(`content="ca-${id}"`), file);
+test('광고 계정 번호와 주소가 앱 화면과 글 페이지에서 같다', () => {
+  const [app, layout] = ['../index.html', '../pages/layout.mjs'].map(read);
+  for (const pattern of [/ca-pub-\d+/, /https:\/\/packplanner\.[a-z.]+/]) {
+    assert.equal(app.match(pattern)[0], layout.match(pattern)[0]);
   }
 });
 

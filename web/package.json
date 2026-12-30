@@ -6,8 +6,8 @@
     "dev": "node build.mjs --serve",
     "build": "node build.mjs",
     "test": "node --test test/*.test.mjs",
-    "deploy": "npm run build && wrangler pages deploy --branch main --commit-dirty true",
-    "secrets": "node secrets.mjs && npm run deploy"
+    "deploy": "npm run build && wrangler deploy",
+    "secrets": "node secrets.mjs"
   },
   "devDependencies": {
     "esbuild": "0.28.2",

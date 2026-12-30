@@ -3,9 +3,13 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <script>
+      // 처음 쓰던 무료 주소로 들어오면 새 주소로 보낸다
+      if (/\.(workers|pages)\.dev$/.test(location.hostname)) location.replace('https://packplanner.dongstudio.link' + location.pathname);
+    </script>
     <title>PackPlanner - 캠핑 짐 목록과 장비 무게 정리</title>
     <meta name="description" content="캠핑 장비 무게와 짐 목록을 정리하는 무료 웹앱. 회원 가입 없이 브라우저에서 바로 씁니다." />
-    <link rel="canonical" href="https://packplanner.pages.dev/" />
+    <link rel="canonical" href="https://packplanner.dongstudio.link/" />
     <!-- 애드센스가 사이트 주인을 확인하는 줄. ads.txt 와 번호가 같아야 한다 -->
     <meta name="google-adsense-account" content="ca-pub-8725652445501420" />
     <link rel="manifest" href="/manifest.webmanifest" />
