@@ -51,6 +51,7 @@ ${path === '404' ? '<meta name="robots" content="noindex">' : `<link rel="canoni
 <meta property="og:title" content="${title}">
 <meta property="og:description" content="${description}">
 <meta property="og:image" content="${SITE}/icon-512.png">
+<meta name="google-adsense-account" content="ca-pub-8725652445501420">
 <link rel="icon" href="/icon-192.png">
 <style>${STYLE}</style>
 </head>

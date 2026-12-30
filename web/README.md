@@ -28,3 +28,8 @@
 ## 소개와 가이드 글
 
 `/about`, `/guide/...`, `/terms`, `/privacy` 는 묶을 때 HTML 로 만든다. 글은 `pages/content.mjs`, 모양은 `pages/layout.mjs` 에 있다. 표의 무게는 `../docs/products-v1.json` 에서 뽑으므로 제품을 더하면 다시 올릴 때 숫자가 바뀐다.
+
+## 광고
+
+- 애드센스 계정 번호가 `public/ads.txt`, `index.html`, `pages/layout.mjs` 에 있다. 광고 코드는 승인을 받은 뒤에 넣는다.
+- 주소를 바꾸면 `pages/layout.mjs` 의 `SITE` 와 `index.html` 의 `canonical` 을 함께 고친다. 장비와 캠핑은 주소마다 따로 저장되어 새 주소로 옮겨 가지 않는다.

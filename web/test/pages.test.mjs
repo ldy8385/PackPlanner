@@ -13,6 +13,13 @@ test('빈 값이 섞인 글이 없다', () => {
   }
 });
 
+test('광고 계정 번호가 ads.txt 와 페이지에서 같다', () => {
+  const [, id] = read('../public/ads.txt').match(/(pub-\d+)/);
+  for (const file of ['../index.html', '../pages/layout.mjs']) {
+    assert.ok(read(file).includes(`content="ca-${id}"`), file);
+  }
+});
+
 test('문의 주소가 앱과 같다', () => {
   assert.ok(read('../../src/config/server.ts').includes(`'${EMAIL}'`));
 });
