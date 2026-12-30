@@ -31,12 +31,32 @@
       * { -webkit-tap-highlight-color: transparent; }
       /* 공유 이미지의 글씨. 앱에서는 휴대폰 글꼴로 나온다 */
       svg text { font-family: -apple-system, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif; }
+      .store { margin: auto; padding: 24px; color: #1f2937; font: 17px/1.6 -apple-system, 'Noto Sans KR', sans-serif; text-align: center; word-break: keep-all; }
+      .store p { margin: 0 0 16px; }
+      .store a { display: inline-block; padding: 12px 24px; border-radius: 12px; background: #4f46e5; color: #fff; font-weight: 700; text-decoration: none; }
+      @media (prefers-color-scheme: dark) { .store { color: #e5e7eb; } }
       .map-pin { font-size: 36px; line-height: 36px; text-align: center; filter: drop-shadow(0 2px 4px rgb(0 0 0 / 0.3)); }
       .map-center-pin { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -100%); z-index: 1000; pointer-events: none; }
     </style>
   </head>
   <body>
     <div id="root"></div>
-    <script type="module" src="%JS%"></script>
+    <script>
+      // 안드로이드는 앱으로 쓰도록 플레이스토어로 보낸다. 소개와 가이드 글은 넘기지 않는다
+      if (/Android/.test(navigator.userAgent)) {
+        const store = 'https://play.google.com/store/apps/details?id=com.packplanner';
+        const [text, button] = navigator.language.startsWith('ko')
+          ? ['안드로이드에서는 앱으로 이용해 주세요', '플레이스토어 열기']
+          : ['On Android, please use the app', 'Open Google Play'];
+        // 스토어 앱이 따로 열리면 브라우저에는 이 화면이 남는다
+        document.getElementById('root').innerHTML = `<div class="store"><p>${text}</p><a href="${store}">${button}</a></div>`;
+        location.replace(store);
+      } else {
+        const app = document.createElement('script');
+        app.type = 'module';
+        app.src = '%JS%';
+        document.body.append(app);
+      }
+    </script>
   </body>
 </html>
