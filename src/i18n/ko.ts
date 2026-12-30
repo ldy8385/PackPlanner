@@ -94,7 +94,7 @@ export default {
     mountain: '산',
     button: '공유하기',
     outside: '외부패킹',
-    emptyBag: '빈 가방',
+    emptyBag: '가방 무게',
     more: '외 {{count}}개',
   },
   pack: {
