@@ -34,9 +34,16 @@ const CloseOnBack = ({ onRequestClose }) => {
   return null;
 };
 
-/** 안드로이드처럼 뒤로 가기를 하면 창부터 닫는다 */
-export const Modal = ({ children, visible = true, onRequestClose, ...props }) => (
-  <WebModal {...props} visible={visible} onRequestClose={onRequestClose}>
+/**
+ * 안드로이드처럼 뒤로 가기를 하면 창부터 닫는다.
+ * 서서히 닫히는 동안에는 뒤 화면의 입력 칸을 눌러도 닫히던 창이 초점을 도로 가져가므로, 닫을 때는 바로 없앤다.
+ */
+export const Modal = ({ children, visible = true, animationType, onRequestClose, ...props }) => (
+  <WebModal
+    {...props}
+    animationType={visible ? animationType : 'none'}
+    visible={visible}
+    onRequestClose={onRequestClose}>
     {visible && <CloseOnBack onRequestClose={onRequestClose} />}
     {children}
   </WebModal>
