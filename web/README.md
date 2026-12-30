@@ -8,10 +8,10 @@
 | --- | --- |
 | `npm install` | 처음 한 번. 저장소 맨 위에서도 `npm install` 을 해 두어야 한다 |
 | `npm run dev` | 고치면서 보기 (http://localhost:5180, 날씨와 장소 찾기는 안 됨) |
-| `npx wrangler dev --env-file ../.env` | 날씨와 장소 찾기까지 되는 실제와 같은 환경 |
+| `npm run build && npx wrangler pages dev` | 날씨와 장소 찾기까지 되는 실제와 같은 환경. 처음 한 번 `ln -s ../.env .dev.vars` |
 | `npm test` | 서버 코드와 뒤로 가기 시험 |
-| `npm run deploy` | 묶어서 Cloudflare 에 올리기. 먼저 `npx wrangler login` |
-| `npm run secrets` | `../.env` 의 카카오와 날씨 열쇠를 Cloudflare 에 등록. 처음 한 번, 열쇠를 바꿨을 때 |
+| `npm run deploy` | 묶어서 Cloudflare Pages(https://packplanner.pages.dev)에 올리기. 먼저 `npx wrangler login` |
+| `npm run secrets` | `../.env` 의 카카오와 날씨 열쇠를 Cloudflare 에 등록하고 다시 올리기. 처음 한 번, 열쇠를 바꿨을 때 |
 
 ## 앱과 다른 점
 
@@ -22,6 +22,7 @@
 - 지도는 OpenStreetMap 이다. 공개해도 되는 열쇠가 따로 필요 없다.
 - 날씨와 장소 찾기는 `worker/index.js` 가 열쇠를 붙여 대신 묻는다. 열쇠는 묶음에 들어가지 않는다.
 - 아이폰 브라우저에서는 홈 화면에 추가하라는 안내가 나온다. 사파리는 7일 동안 열지 않은 사이트의 자료를 지운다.
+
 
 ## 정식 공개 전에 할 일
 
