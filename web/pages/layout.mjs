@@ -1,4 +1,4 @@
-/** 글을 HTML 로 만들고 sitemap.xml 과 robots.txt 를 함께 적는다 */
+/** 글을 HTML 로 만들고 sitemap.xml 과 robots.txt 를 함께 적는다. sw.js 가 간직할 주소와 내용을 돌려준다 */
 import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { EMAIL } from '../src/legal.js';
@@ -94,4 +94,5 @@ export const writePages = async dist => {
     `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${addresses.join('\n')}\n</urlset>\n`,
   );
   await writeFile(join(dist, 'robots.txt'), `User-agent: *\nDisallow: /api/\n\nSitemap: ${SITE}/sitemap.xml\n`);
+  return { paths: pages.map(({ path }) => `/${path}`), html: pages.map(render).join('') };
 };

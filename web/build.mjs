@@ -144,12 +144,12 @@ const finish = async ({ metafile }) => {
   const named = extension => files.find(file => /\/main-/.test(file) && file.endsWith(extension));
   const html = (await readFile(join(web, 'index.html'), 'utf8')).replace('%CSS%', named('.css')).replace('%JS%', named('.js'));
   await writeFile(join(dist, 'index.html'), html);
-  const version = createHash('sha256').update(html).digest('hex').slice(0, 12);
+  const version = createHash('sha256').update(html).update(articles.html).digest('hex').slice(0, 12);
   await esbuild.build({
     entryPoints: [join(web, 'src/sw.js')],
     outfile: join(dist, 'sw.js'),
     minify: true,
-    define: { FILES: JSON.stringify(files), VERSION: JSON.stringify(version) },
+    define: { FILES: JSON.stringify(files), PAGES: JSON.stringify(articles.paths), VERSION: JSON.stringify(version) },
   });
   return files;
 };
@@ -157,7 +157,7 @@ const finish = async ({ metafile }) => {
 await rm(dist, { recursive: true, force: true });
 await mkdir(dist, { recursive: true });
 await cp(join(web, 'public'), dist, { recursive: true });
-await writePages(dist);
+const articles = await writePages(dist);
 
 if (isServing) {
   const context = await esbuild.context({

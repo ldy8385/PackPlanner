@@ -27,7 +27,7 @@
 
 ## 소개와 가이드 글
 
-`/about`, `/guide/...`, `/terms`, `/privacy` 는 묶을 때 HTML 로 만든다. 글은 `pages/content.mjs`, 모양은 `pages/layout.mjs` 에 있다. 표의 무게는 `../docs/products-v1.json` 에서 뽑으므로 제품을 더하면 다시 올릴 때 숫자가 바뀐다.
+`/about`, `/guide/...`, `/terms`, `/privacy` 는 묶을 때 HTML 로 만든다. 글은 `pages/content.mjs`, 모양은 `pages/layout.mjs` 에 있다. 표의 무게는 `../docs/products-v1.json` 에서 뽑으므로 제품을 더하면 다시 올릴 때 숫자가 바뀐다. 앱을 한 번 연 브라우저에는 글도 저장되어 인터넷이 없어도 열린다(`src/sw.js`).
 
 ## 광고
 
