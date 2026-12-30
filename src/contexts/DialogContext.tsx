@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, ReactNode } from 'react';
-import { View, StyleSheet, Modal, TouchableOpacity } from 'react-native';
+import { View, StyleSheet, Modal, Platform, TouchableOpacity } from 'react-native';
 import { Text, Button, useTheme } from 'react-native-paper';
 import Icon from 'react-native-vector-icons/MaterialCommunityIcons';
 
@@ -100,7 +100,11 @@ export const DialogProvider: React.FC<{ children: ReactNode }> = ({ children }) 
             <Text variant="titleMedium" style={[styles.title, { color: theme.colors.onSurface }]}>
               {config?.title}
             </Text>
-            <Text variant="bodyMedium" style={[styles.message, { color: theme.colors.onSurfaceVariant }]}>
+            {/* 웹에는 메일 앱이 없을 수 있어, 안내한 이메일 주소를 긁어 복사할 수 있게 한다 */}
+            <Text
+              variant="bodyMedium"
+              selectable={Platform.OS === 'web'}
+              style={[styles.message, { color: theme.colors.onSurfaceVariant }]}>
               {config?.message}
             </Text>
             <View style={styles.buttons}>

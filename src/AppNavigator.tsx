@@ -33,6 +33,7 @@ import PackingScreen from './screens/PackingScreen';
 import PastTripsScreen from './screens/PastTripsScreen';
 import TripFormScreen from './screens/TripFormScreen';
 import TripScreen from './screens/TripScreen';
+import { CONTACT_EMAIL, hasServer } from './config/server';
 import { Gear, GearTemplate, Plan, PlanItem } from './types';
 import { firestoreService } from './utils/firestore';
 import { addMissingItems, toggleChecked } from './utils/gearHierarchy';
@@ -278,6 +279,24 @@ const AppNavigator = () => {
     );
   };
 
+  /** 제품 찾기에서 부르면 찾던 말이 온다 */
+  const inquire = (product?: string) => {
+    if (hasServer) {
+      open({ name: 'inquiry', product });
+      return;
+    }
+    const isGear = product !== undefined;
+    const subject = [t(isGear ? 'inquiry.mailGearSubject' : 'inquiry.mailSubject'), product].filter(Boolean).join(': ');
+    showConfirm({
+      title: t(isGear ? 'inquiry.gear' : 'inquiry.title'),
+      message: `${t(isGear ? 'inquiry.mailGearGuide' : 'inquiry.mailGuide')}\n\n${CONTACT_EMAIL}`,
+      icon: 'info',
+      confirmText: t('inquiry.mailWrite'),
+      cancelText: t('common.close'),
+      onConfirm: () => Linking.openURL(`mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`),
+    });
+  };
+
   const renderRoute = (route: Route) => {
     switch (route.name) {
       case 'mypage':
@@ -289,7 +308,7 @@ const AppNavigator = () => {
             onChangeReminder={setReminder}
             onResetData={resetData}
             onShowIntro={() => open({ name: 'intro' })}
-            onInquire={() => open({ name: 'inquiry' })}
+            onInquire={() => inquire()}
             onOpenLegal={document => open({ name: 'legal', document })}
             onBack={goBack}
           />
@@ -368,7 +387,7 @@ const AppNavigator = () => {
             onAdd={saveGear}
             onRemove={deleteGear}
             onWrite={() => open({ name: 'editGear' })}
-            onRequest={product => open({ name: 'inquiry', product })}
+            onRequest={inquire}
             onClose={goBack}
           />
         );

@@ -347,31 +347,27 @@ const MyPageScreen: React.FC<MyPageScreenProps> = ({
               />
             </TouchableOpacity>
 
-            {hasServer && (
-              <>
-                <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
+            <Divider style={{ backgroundColor: theme.colors.outlineVariant }} />
 
-                <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={onInquire}>
-                  <View style={styles.settingRowLeft}>
-                    <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.primaryContainer }]}>
-                      <MaterialCommunityIcons
-                        name="message-text-outline"
-                        size={20}
-                        color={theme.colors.primary}
-                      />
-                    </View>
-                    <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
-                      {t('inquiry.title')}
-                    </Text>
-                  </View>
+            <TouchableOpacity style={styles.settingRow} activeOpacity={0.7} onPress={onInquire}>
+              <View style={styles.settingRowLeft}>
+                <View style={[styles.settingIconContainer, { backgroundColor: theme.colors.primaryContainer }]}>
                   <MaterialCommunityIcons
-                    name="chevron-right"
-                    size={24}
-                    color={theme.colors.outline}
+                    name="message-text-outline"
+                    size={20}
+                    color={theme.colors.primary}
                   />
-                </TouchableOpacity>
-              </>
-            )}
+                </View>
+                <Text variant="bodyLarge" style={{ color: theme.colors.onSurface }}>
+                  {t('inquiry.title')}
+                </Text>
+              </View>
+              <MaterialCommunityIcons
+                name="chevron-right"
+                size={24}
+                color={theme.colors.outline}
+              />
+            </TouchableOpacity>
           </Surface>
         </View>
 

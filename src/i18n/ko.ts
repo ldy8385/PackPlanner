@@ -423,6 +423,11 @@ export default {
     queued: '인터넷에 연결되면 보냅니다.',
     failed: '문의를 보내지 못했습니다. 잠시 후 다시 보내 주세요.',
     badEmail: '이메일 주소를 확인해 주세요.',
+    mailGuide: '아래 주소로 이메일을 보내 주세요.',
+    mailGearGuide: '브랜드와 제품 이름을 적어 보내 주세요.',
+    mailWrite: '이메일 쓰기',
+    mailSubject: '[PackPlanner] 문의',
+    mailGearSubject: '[PackPlanner] 장비 추가 요청',
   },
   legal: {
     termsEffectiveDate: '시행일: 2025년 1월 1일',

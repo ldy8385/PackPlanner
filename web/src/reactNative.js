@@ -1,11 +1,18 @@
 /** 'react-native' 대신 쓴다. react-native-web 에 없거나 웹에서 다르게 움직여야 하는 것만 바꾼다. */
 import React, { useEffect, useRef } from 'react';
-import { Modal as WebModal, useWindowDimensions as useWebDimensions } from 'react-native-web';
+import { Linking, Modal as WebModal, useWindowDimensions as useWebDimensions } from 'react-native-web';
 import { BackHandler } from './backHandler';
 
 export * from 'react-native-web';
 export { BackHandler };
 export const PermissionsAndroid = {};
+
+const openInNewTab = Linking.openURL.bind(Linking);
+/** 이메일은 새 탭으로 열면 빈 탭이 남는다 */
+Linking.openURL = async url => {
+  if (url.startsWith('mailto:')) window.location.href = url;
+  else await openInNewTab(url);
+};
 
 /** 넓은 화면에서는 가운데에 휴대폰 너비로 그린다. index.html 의 body 너비와 같다. */
 const MAX_WIDTH = 480;

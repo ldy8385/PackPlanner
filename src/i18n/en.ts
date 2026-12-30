@@ -425,6 +425,11 @@ export default {
     queued: 'Your message will be sent when you are back online.',
     failed: 'Your message was not sent. Please try again in a moment.',
     badEmail: 'Please check the email address.',
+    mailGuide: 'Email us at the address below.',
+    mailGearGuide: 'Email us the brand and product name.',
+    mailWrite: 'Write email',
+    mailSubject: '[PackPlanner] Message',
+    mailGearSubject: '[PackPlanner] Gear request',
   },
   legal: {
     termsEffectiveDate: 'Effective Date: January 1, 2025',
