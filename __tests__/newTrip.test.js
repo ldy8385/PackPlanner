@@ -90,14 +90,17 @@ describe('새 캠핑', () => {
     await app.press('오토캠핑');
     await pickDates();
     await app.press('3개로 짐 목록 만들기');
-    expect(created('p1').name).toBe('송년 캠핑');
+    const first = created('p1');
+    expect(first.name).toBe('송년 캠핑');
     await app.back();
+    jest.setSystemTime(Date.now() + 60000); // 번호가 만든 시각이라, 시계가 멈춰 있으면 앞의 캠핑을 덮어쓴다
     await app.press('새 캠핑');
     await app.press('바꾸기');
     await app.type('예: 주말 캠핑', '  ');
     await app.press('오토캠핑');
     await pickDates();
     await app.press('3개로 짐 목록 만들기');
+    expect(created('p1', first.id).name).toBe('오토캠핑');
     expect(app.has('오토캠핑')).toBe(true);
   });
 
