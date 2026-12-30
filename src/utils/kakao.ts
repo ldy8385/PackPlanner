@@ -1,4 +1,4 @@
-import {KAKAO_API_KEY} from '../config/apiKeys';
+import {KAKAO_API_KEY, KAKAO_LOCAL_URL} from '../config/apiKeys';
 import {Location} from '../types';
 
 /** 카카오가 찾아 준 장소나 주소. 장소에만 id 와 place_name 이, 주소에만 address_type 이 있다 */
@@ -19,7 +19,7 @@ const askKakao = async <T>(path: string): Promise<T[] | null> => {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
   try {
-    const response = await fetch(`https://dapi.kakao.com/v2/local/${path}`, {
+    const response = await fetch(`${KAKAO_LOCAL_URL}/${path}`, {
       headers: {Authorization: `KakaoAK ${KAKAO_API_KEY}`},
       signal: controller.signal,
     });

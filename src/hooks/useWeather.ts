@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
 import {useTranslation} from 'react-i18next';
-import {OPENWEATHER_KEY} from '../config/apiKeys';
+import {OPENWEATHER_KEY, WEATHER_URL} from '../config/apiKeys';
 import {Plan} from '../types';
 import {fromDateKey, toDateKey} from '../utils/date';
 
@@ -63,7 +63,7 @@ const fetchDays = async (
   language: string,
 ): Promise<DayWeather[]> => {
   const response = await fetch(
-    `https://api.openweathermap.org/data/2.5/forecast?${place}&appid=${OPENWEATHER_KEY}&units=metric&lang=${
+    `${WEATHER_URL}?${place}&appid=${OPENWEATHER_KEY}&units=metric&lang=${
       language === 'ko' ? 'kr' : 'en'
     }`,
   );
