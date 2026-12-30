@@ -137,17 +137,17 @@ describe('장비 더하기', () => {
     expect(shown).toHaveLength(brands.length);
     // 한글은 글자 번호 순서가 곧 가나다순이다
     expect(shown.slice(0, latin)).toEqual(shown.slice(0, latin).sort());
-    expect(shown.slice(latin)).toEqual(['cayl', 'GSI', 'HMG', 'JR기어', 'MSR', 'NEMO', 'PHD', 'Rab', 'SOTO', 'TFS', 'ULA']);
+    expect(shown.slice(latin)).toEqual(['cayl', 'GSI', 'HMG', 'JR기어', 'MSR', 'PHD', 'Rab', 'SOTO', 'TFS', 'ULA']);
   });
 
   it('제품 이름을 적어도 브랜드 단추와 목록 단추가 그대로 있고, 누르면 그 브랜드로 바뀐다', async () => {
     await app.type(SEARCH, '체어제로');
-    expect(['타프텐트', 'NEMO', 'icon:menu'].filter(s => !app.has(s))).toEqual([]);
+    expect(['타프텐트', '니모', 'icon:menu'].filter(s => !app.has(s))).toEqual([]);
     await app.press('타프텐트');
     const rows = app.texts().filter(s => /, [\d.]+k?g$/.test(s));
     expect(rows.length).toBeGreaterThan(0);
     expect(rows.filter(s => !s.startsWith('타프텐트, '))).toEqual([]);
-    expect(app.has('NEMO')).toBe(true);
+    expect(app.has('니모')).toBe(true);
   });
 
   it('브랜드를 누르면 그 브랜드 제품만 나온다', async () => {

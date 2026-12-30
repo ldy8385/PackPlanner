@@ -1,7 +1,7 @@
 {
   "brands": [
     {
-      "key": "nemo", "ko": "NEMO", "en": "NEMO", "also": "니모",
+      "key": "nemo", "ko": "니모", "en": "NEMO",
       "source": "nemoequipment.com (Packed Weight). 2026-12 에 더한 것: nemoequipment.co.kr. 매트 무게: web.archive.org",
       "products": [
         ["호넷 OSMO 1P", "Hornet OSMO 1P", "TENT", 1020],

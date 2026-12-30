@@ -191,7 +191,7 @@ ${table(
   {
     path: 'guide/tent-weight',
     title: '1인용, 2인용 텐트 무게 비교',
-    description: `NEMO, MSR, 제로그램, 네이처하이크 등 백패킹 텐트의 풀패킹 무게를 1인용과 2인용으로 나눠 비교했습니다.`,
+    description: `니모, MSR, 제로그램, 네이처하이크 등 백패킹 텐트의 풀패킹 무게를 1인용과 2인용으로 나눠 비교했습니다.`,
     body: `
 <h1>1인용, 2인용 텐트 무게 비교</h1>
 <p class="lead">PackPlanner에 실린 제품 가운데 이름에 1인용이나 2인용이라고 적힌 텐트를 모았습니다. 무게순으로 세웠을 때 가운데 오는 값은 1인용이 ${kg(median(tents(1)))}, 2인용이 ${kg(median(tents(2)))}입니다.</p>
