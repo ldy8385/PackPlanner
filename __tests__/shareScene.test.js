@@ -4,7 +4,7 @@ const labels = {
   title: '선자령 백패킹',
   dates: '1월 1일 ~ 2일',
   outside: '외부패킹',
-  emptyBag: '빈 가방',
+  emptyBag: '가방 무게',
   count: count => `${count}개`,
   more: count => `외 ${count}개`,
 };
@@ -36,6 +36,11 @@ describe.each(scenes)('%s 그림', (_name, draw) => {
     expect(text).toContain('8개');
     expect(text).toContain('3.6kg');
     expect(text).toMatch(/외부패킹.*1\.9kg/);
+  });
+
+  it('가방 밖 짐이 무거워 가방이 좁게 그려져도 가방 자체의 무게를 적는다', () => {
+    const items = [gear('60L 배낭', 1600, [gear('침낭', 1100), gear('옷', 2175)]), gear('텐트', 1900), gear('의자', 2290)];
+    expect(read(draw({ items }, labels))).toContain('가방무게1.6kg');
   });
 
   it('무게를 모르는 장비는 이름만 적고, 모두 모르면 개수를 크게 쓴다', () => {

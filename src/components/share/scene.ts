@@ -506,7 +506,7 @@ const layLid = (group: Group, bag: Box, labels: SceneLabels): { height: number; 
   const beside = width - (weight ? measure(weight, weightSize, true) + 16 : 0);
   const besideSize = fitSize(group.name, beside, 42, 1);
   if (besideSize >= 28) {
-    const ownSize = clamp(besideSize * 0.76, MIN_FONT, 30);
+    const ownSize = fitSize(own, beside, clamp(besideSize * 0.76, MIN_FONT, 30), MIN_FONT);
     const hasOwn = !!own && measure(own, ownSize) <= beside;
     const textHeight = besideSize * 1.25 + (hasOwn ? ownSize * 1.35 : 0);
     const height = Math.max(textHeight, weightSize) + 30;
