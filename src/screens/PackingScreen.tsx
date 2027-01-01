@@ -10,6 +10,7 @@ import { isPastTrip } from '../utils/trips';
 import FilterChip from '../components/FilterChip';
 import PackingSummary from '../components/PackingSummary';
 import ScreenHeader from '../components/ScreenHeader';
+import WeightSheet from '../components/WeightSheet';
 
 interface PackingScreenProps {
   plan: Plan;
@@ -23,6 +24,7 @@ const PackingScreen: React.FC<PackingScreenProps> = ({ plan, onToggle, onChooseG
   const { colors } = useTheme();
   const { t } = useTranslation();
   const [onlyLeft, setOnlyLeft] = useState(false);
+  const [showWeights, setShowWeights] = useState(false);
   const isPast = isPastTrip(plan);
   const { total, checked, weight } = countAllItems(plan.items);
   const left = total - checked;
@@ -47,6 +49,7 @@ const PackingScreen: React.FC<PackingScreenProps> = ({ plan, onToggle, onChooseG
         note={t('pack.progress', { total, checked, weight: formatWeight(weight) })}
         checked={checked}
         total={total}
+        onPressNote={weight > 0 ? () => setShowWeights(true) : undefined}
       />
       {!isPast && (
         <View style={styles.chips}>
@@ -128,6 +131,7 @@ const PackingScreen: React.FC<PackingScreenProps> = ({ plan, onToggle, onChooseG
           </Button>
         </View>
       )}
+      <WeightSheet visible={showWeights} items={plan.items} onClose={() => setShowWeights(false)} />
     </SafeAreaView>
   );
 };

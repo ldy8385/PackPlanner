@@ -109,6 +109,11 @@ export default {
     summary: '{{count}} items, {{weight}}',
     chooseGear: 'Choose gear',
     seeGear: 'See gear',
+    weightTitle: 'Weight by category',
+    weightTotal: '{{weight}} in total',
+    weightTiny: 'Under 1%',
+    weightUnknown_one: 'Leaves out {{count}} item with no weight',
+    weightUnknown_other: 'Leaves out {{count}} items with no weight',
   },
   packUp: {
     title: 'Packing up {{name}}',

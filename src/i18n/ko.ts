@@ -108,6 +108,10 @@ export default {
     summary: '{{count}}개, {{weight}}',
     chooseGear: '장비 고르기',
     seeGear: '장비 보기',
+    weightTitle: '분류별 무게',
+    weightTotal: '모두 {{weight}}',
+    weightTiny: '1% 미만',
+    weightUnknown: '무게를 적지 않은 장비 {{count}}개 제외',
   },
   packUp: {
     title: '{{name}} 철수',
