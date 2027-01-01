@@ -86,6 +86,39 @@ export const countAllItems = (
   return {total, checked, weight};
 };
 
+export interface CategoryWeight {
+  category: GearCategory;
+  weight: number;
+  /** 무거운 순. 같은 장비를 여러 개 담았으면 한 줄로 묶는다. */
+  gears: {gear: Gear; count: number; weight: number}[];
+}
+
+/** 가방 안까지 분류별로 더한 무게. 무거운 분류부터이고, 무게를 모르는 장비는 빼고 개수만 센다. */
+export const getCategoryWeights = (items: PlanItem[]): {categories: CategoryWeight[]; unknown: number} => {
+  const categories = new Map<GearCategory, CategoryWeight>();
+  let unknown = 0;
+  flattenPlanItems(items).forEach(({gear, quantity}) => {
+    if (!gear.weight) {
+      unknown += quantity;
+      return;
+    }
+    const weight = gear.weight * quantity;
+    const group = categories.get(gear.category) || {category: gear.category, weight: 0, gears: []};
+    const row = group.gears.find(g => g.gear.id === gear.id);
+    if (row) {
+      row.count += quantity;
+      row.weight += weight;
+    } else {
+      group.gears.push({gear, count: quantity, weight});
+    }
+    group.weight += weight;
+    categories.set(gear.category, group);
+  });
+  const sorted = [...categories.values()].sort((a, b) => b.weight - a.weight);
+  sorted.forEach(({gears}) => gears.sort((a, b) => b.weight - a.weight));
+  return {categories: sorted, unknown};
+};
+
 /** 담은 장비를 한 번씩만 늘어놓는다 */
 export const listPlanGears = (items: PlanItem[]): Gear[] => [
   ...new Map(flattenPlanItems(items).map(item => [item.gearId, item.gear])).values(),
