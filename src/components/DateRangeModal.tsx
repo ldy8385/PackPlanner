@@ -44,7 +44,8 @@ const DateRangeModal: React.FC<DateRangeModalProps> = ({ visible, start, end, on
             selectYearTitle={t('tripForm.selectYear')}
             startFromMonday={false}
             allowRangeSelection
-            initialDate={start || undefined}
+            // 비워 두면 앱을 켠 날의 달이 계속 나온다
+            initialDate={start || new Date()}
             selectedStartDate={start || undefined}
             selectedEndDate={end || undefined}
             onDateChange={(date, type) => {
